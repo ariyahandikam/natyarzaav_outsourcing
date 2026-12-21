@@ -19,7 +19,7 @@
         <input type="number" name="max_sessions_per_day" class="form-control" min="1" max="5" value="{{ old('max_sessions_per_day', $schedule?->max_sessions_per_day ?? 1) }}" required>
     </div>
     <div class="col-md-3">
-        <label class="form-label small fw-medium">Buka Check-in Sebelum (mnt)</label>
+        <label class="form-label small fw-medium">Buka Absen Masuk Sebelum (mnt)</label>
         <input type="number" name="checkin_open_before_minutes" class="form-control" min="0" max="360" value="{{ old('checkin_open_before_minutes', $schedule?->checkin_open_before_minutes ?? 60) }}" required>
     </div>
     <div class="col-md-3">

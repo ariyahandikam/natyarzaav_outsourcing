@@ -19,8 +19,8 @@
                         <thead>
                             <tr>
                                 <th>Tanggal</th>
-                                <th>Check-in</th>
-                                <th>Check-out</th>
+                                <th>Masuk</th>
+                                <th>Pulang</th>
                                 <th>Durasi</th>
                                 <th>Status</th>
                             </tr>
@@ -97,7 +97,7 @@
                 <div class="mb-2">
                     <label class="form-label small">Sesi Terkait (opsional)</label>
                     <select name="attendance_session_id" class="form-select form-select-sm">
-                        <option value="">— Tanpa sesi / Lupa Check-in —</option>
+                        <option value="">— Tanpa sesi / Lupa Masuk —</option>
                         @foreach($sessions as $s)
                             <option value="{{ $s->id }}">{{ $s->work_date->format('d/m/Y') }} (Sesi #{{ $s->session_no }} - {{ $s->status }})</option>
                         @endforeach
@@ -106,18 +106,18 @@
                 <div class="mb-2">
                     <label class="form-label small">Jenis Koreksi *</label>
                     <select name="type" class="form-select form-select-sm" required>
-                        <option value="missing_out">Lupa Check-out</option>
-                        <option value="missing_in">Lupa Check-in</option>
+                        <option value="missing_out">Lupa Pulang</option>
+                        <option value="missing_in">Lupa Masuk</option>
                         <option value="wrong_time">Koreksi Jam</option>
                         <option value="other">Lainnya</option>
                     </select>
                 </div>
                 <div class="mb-2">
-                    <label class="form-label small">Usulan Jam Check-in</label>
+                    <label class="form-label small">Usulan Jam Masuk</label>
                     <input type="datetime-local" name="requested_check_in" class="form-control form-control-sm">
                 </div>
                 <div class="mb-2">
-                    <label class="form-label small">Usulan Jam Check-out</label>
+                    <label class="form-label small">Usulan Jam Pulang</label>
                     <input type="datetime-local" name="requested_check_out" class="form-control form-control-sm">
                 </div>
                 <div class="mb-3">

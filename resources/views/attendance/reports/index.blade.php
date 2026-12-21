@@ -87,8 +87,8 @@
                         <th>Tanggal</th>
                         <th>Driver</th>
                         <th>Lokasi</th>
-                        <th>Check-in</th>
-                        <th>Check-out</th>
+                        <th>Masuk</th>
+                        <th>Pulang</th>
                         <th>Status Kehadiran</th>
                         <th>Durasi</th>
                         <th>Status Sesi</th>

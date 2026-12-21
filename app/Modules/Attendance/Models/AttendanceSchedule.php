@@ -114,8 +114,8 @@ class AttendanceSchedule extends Model
         $now = ($now ?? now())->copy()->timezone($tz);
         $rules = $this->relationLoaded('rules') ? $this->rules : $this->rules()->get();
 
-        // 1. Sesi terbuka -> hitung mundur menuju jam Check-out
-        if ($action === 'check_out') {
+        // 1. Sesi terbuka -> hitung mundur menuju jam Check-out (baik saat menunggu jam pulang maupun siap check-out)
+        if (in_array($action, ['check_out', 'waiting_checkout'], true)) {
             $workDate = $openSession?->work_date?->copy()->timezone($tz) ?? $now->copy();
             $rule = $rules->first(fn ($r) => $r->day_of_week === $workDate->dayOfWeekIso && $r->sequence === 1);
 
@@ -127,7 +127,7 @@ class AttendanceSchedule extends Model
 
                 return [
                     'mode' => 'check_out',
-                    'title' => 'Target Check-out Hari Ini',
+                    'title' => 'Target Pulang Hari Ini',
                     'target_label' => $target->format('H:i').' WIB',
                     'deadline_label' => $target->format('H:i').' WIB',
                     'target_ms' => $target->getTimestampMs(),
@@ -139,7 +139,7 @@ class AttendanceSchedule extends Model
 
             return [
                 'mode' => 'flexible_checkout',
-                'title' => 'Jam Check-out Fleksibel',
+                'title' => 'Jam Pulang Fleksibel',
                 'target_label' => 'Sesuai selesai tugas',
                 'deadline_label' => null,
                 'target_ms' => null,
@@ -149,7 +149,28 @@ class AttendanceSchedule extends Model
             ];
         }
 
-        // 2. Siap Check-in hari ini -> cek apakah hari ini hari kerja
+        // 2a. Belum waktunya Check-in -> hitung mundur ke jam buka Check-in (misal 05:00 untuk masuk 06:00)
+        if ($action === 'waiting_checkin') {
+            $rule = $rules->first(fn ($r) => $r->day_of_week === $now->dayOfWeekIso && $r->sequence === 1);
+            if ($rule && $rule->is_working_day && $rule->start_time) {
+                $startAt = Carbon::parse($now->toDateString().' '.$rule->start_time, $tz);
+                $openBefore = max(0, (int) $this->checkin_open_before_minutes);
+                $openAt = $startAt->copy()->subMinutes($openBefore);
+
+                return [
+                    'mode' => 'waiting_checkin',
+                    'title' => 'Absen Masuk Dibuka Mulai',
+                    'target_label' => $openAt->format('H:i').' WIB',
+                    'deadline_label' => $startAt->format('H:i').' WIB',
+                    'target_ms' => $openAt->getTimestampMs(),
+                    'deadline_ms' => $startAt->getTimestampMs(),
+                    'server_now_ms' => $now->getTimestampMs(),
+                    'schedule_name' => $this->name,
+                ];
+            }
+        }
+
+        // 2b. Siap Check-in hari ini -> cek apakah hari ini hari kerja
         if ($action === 'check_in') {
             $rule = $rules->first(fn ($r) => $r->day_of_week === $now->dayOfWeekIso && $r->sequence === 1);
             if ($rule && $rule->is_working_day && $rule->start_time) {
@@ -166,7 +187,7 @@ class AttendanceSchedule extends Model
 
                 return [
                     'mode' => 'check_in',
-                    'title' => $isFlex ? 'Target Check-in Fleksibel' : 'Target Check-in Hari Ini',
+                    'title' => $isFlex ? 'Target Masuk Fleksibel' : 'Target Masuk Hari Ini',
                     'target_label' => $isFlex ? "{$startHi} – {$latestHi} WIB" : "{$startHi} WIB",
                     'deadline_label' => $deadlineAt->format('H:i').' WIB',
                     'end_label' => $rule->end_time ? substr((string) $rule->end_time, 0, 5).' WIB' : null,
@@ -193,7 +214,7 @@ class AttendanceSchedule extends Model
                 return [
                     'mode' => 'next_check_in',
                     'is_day_off' => $action !== 'completed',
-                    'title' => $action === 'completed' ? 'Jadwal Check-in Berikutnya' : 'Hari Libur · Check-in Berikutnya',
+                    'title' => $action === 'completed' ? 'Jadwal Masuk Berikutnya' : 'Hari Libur · Masuk Berikutnya',
                     'target_label' => $dayLabel.' · '.$nextStart->format('H:i').' WIB',
                     'deadline_label' => null,
                     'target_ms' => $nextStart->getTimestampMs(),

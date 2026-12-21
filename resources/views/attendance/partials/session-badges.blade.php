@@ -11,7 +11,3 @@
 @elseif($session->validation_status === 'rejected')
     <span class="badge bg-danger">Ditolak</span>
 @endif
-
-@if($session->is_flagged)
-    <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-flag-fill"></i> Sinyal</span>
-@endif

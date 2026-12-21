@@ -4,6 +4,7 @@ namespace App\Modules\Attendance\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Attendance\Models\AttendanceCorrectionRequest;
+use App\Modules\Attendance\Models\AttendanceGeoPreflight;
 use App\Modules\Attendance\Services\AttendanceService;
 use App\Modules\Attendance\Services\ChallengeService;
 use App\Modules\Attendance\Services\FaceServiceClient;
@@ -11,6 +12,9 @@ use App\Modules\Attendance\Services\GeofenceService;
 use App\Support\SettingsRepository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ClockController extends Controller
@@ -141,6 +145,98 @@ class ClockController extends Controller
     }
 
     /**
+     * Terbitkan challenge wajah baru sekali pakai tanpa mengulang GPS selama preflight masih aktif & valid.
+     */
+    public function retryChallenge(
+        Request $request,
+        AttendanceService $attendanceService,
+        ChallengeService $challenges
+    ): JsonResponse {
+        $validated = $request->validate([
+            'preflight_id' => ['required', 'uuid'],
+        ]);
+
+        $user = $request->user();
+        if (Cache::has('face_lockout_user_'.$user->id)) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Percobaan verifikasi wajah dikunci sementara karena beberapa kali gagal berturut-turut. Coba lagi beberapa menit lagi.',
+            ], 429);
+        }
+
+        $statusInfo = $attendanceService->determineStatus($user);
+        if (! in_array($statusInfo['action'], ['check_in', 'check_out'], true)) {
+            return response()->json([
+                'ok' => false,
+                'message' => $statusInfo['message'],
+            ], 422);
+        }
+
+        $sessionHash = hash('sha256', (string) $request->session()->getId());
+
+        $preflight = AttendanceGeoPreflight::query()
+            ->where('id', $validated['preflight_id'])
+            ->where('user_id', $user->id)
+            ->where('session_hash', $sessionHash)
+            ->where('action', $statusInfo['action'])
+            ->whereIn('status', ['passed_inside', 'passed_boundary'])
+            ->whereNull('consumed_at')
+            ->first();
+
+        if (! $preflight || $preflight->isExpired()) {
+            return response()->json([
+                'ok' => false,
+                'reason_code' => 'GEO_EXPIRED',
+                'message' => 'Validasi lokasi GPS sudah kedaluwarsa. Silakan cek lokasi GPS kembali.',
+            ], 422);
+        }
+
+        [$newPreflight, $challenge] = DB::transaction(function () use ($preflight, $user, $sessionHash, $statusInfo, $challenges) {
+            // Kunci & tandai preflight lama agar 1:1 unique(geo_preflight_id) & anti-replay tetap ketat,
+            // lalu kloning preflight terverifikasi dengan expires_at asli (tanpa memperpanjang masa berlaku GPS)
+            $origStatus = $preflight->status;
+            $preflight->update(['status' => 'expired']);
+
+            $cloned = AttendanceGeoPreflight::create([
+                'id' => Str::uuid()->toString(),
+                'user_id' => $preflight->user_id,
+                'session_hash' => $preflight->session_hash,
+                'action' => $preflight->action,
+                'latitude' => $preflight->latitude,
+                'longitude' => $preflight->longitude,
+                'accuracy_m' => $preflight->accuracy_m,
+                'gps_time' => $preflight->gps_time,
+                'nearest_location_id' => $preflight->nearest_location_id,
+                'distance_m' => $preflight->distance_m,
+                'radius_m' => $preflight->radius_m,
+                'geo_zone' => $preflight->geo_zone,
+                'retry_count' => $preflight->retry_count,
+                'status' => $origStatus,
+                'expires_at' => $preflight->expires_at,
+            ]);
+
+            $newChallenge = $challenges->issue(
+                user: $user,
+                sessionHash: $sessionHash,
+                action: $statusInfo['action'],
+                preflight: $cloned
+            );
+
+            return [$cloned, $newChallenge];
+        });
+
+        return response()->json([
+            'ok' => true,
+            'preflight_id' => $newPreflight->id,
+            'challenge' => [
+                'id' => $challenge->id,
+                'steps' => $challenge->steps,
+                'expires_at' => $challenge->expires_at->toIso8601String(),
+            ],
+        ]);
+    }
+
+    /**
      * Tahap 7–8 alur absensi: submit frame kamera + challenge untuk verifikasi wajah di server.
      */
     public function submit(Request $request, AttendanceService $attendanceService): JsonResponse
@@ -191,5 +287,46 @@ class ClockController extends Controller
             ->get();
 
         return view('attendance.clock.history', compact('sessions', 'corrections'));
+    }
+
+    public function schedule(Request $request, AttendanceService $attendanceService): View
+    {
+        $user = $request->user();
+        $today = now()->toDateString();
+
+        $statusInfo = $attendanceService->determineStatus($user);
+
+        $activeScheduleAssignment = $user->scheduleAssignments()
+            ->with('schedule.rules')
+            ->activeOn($today)
+            ->latest('effective_from')
+            ->first();
+
+        $scheduleHistory = $user->scheduleAssignments()
+            ->with('schedule')
+            ->latest('effective_from')
+            ->limit(10)
+            ->get();
+
+        $activeLocations = $user->locationAssignments()
+            ->with('location')
+            ->activeOn($today)
+            ->whereHas('location', fn ($q) => $q->where('is_active', true))
+            ->get();
+
+        $countdown = $activeScheduleAssignment?->schedule?->countdownPayload(
+            $statusInfo['action'] ?? 'check_in',
+            $statusInfo['open_session'] ?? null
+        );
+
+        return view('attendance.clock.schedule', compact(
+            'user',
+            'today',
+            'statusInfo',
+            'activeScheduleAssignment',
+            'scheduleHistory',
+            'activeLocations',
+            'countdown'
+        ));
     }
 }

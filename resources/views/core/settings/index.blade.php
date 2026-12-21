@@ -26,10 +26,20 @@
                                 <option value="after_tolerance" @selected($setting->value === 'after_tolerance')>after_tolerance (Dihitung setelah melewati batas toleransi)</option>
                                 <option value="from_start" @selected($setting->value === 'from_start')>from_start (Dihitung dari jam masuk apabila melewati toleransi)</option>
                             </select>
+                        @elseif($setting->key === 'early_checkout_policy')
+                            <select name="settings[{{ $setting->key }}]" class="form-select form-select-sm">
+                                <option value="block" @selected($setting->value === 'block')>block — Kunci Absen Pulang hingga jam pulang (Ketat)</option>
+                                <option value="pending_review" @selected($setting->value === 'pending_review')>pending_review — Izinkan pulang awal &amp; masuk antrean Review Admin</option>
+                            </select>
                         @elseif($setting->key === 'temp_password_mode')
                             <select name="settings[{{ $setting->key }}]" class="form-select form-select-sm">
                                 <option value="fixed" @selected($setting->value === 'fixed')>fixed — Password Awal Seragam Sementara (tetap wajib ganti saat login pertama)</option>
                                 <option value="random" @selected($setting->value === 'random')>random — Kode Acak 12 Karakter (Paling Aman)</option>
+                            </select>
+                        @elseif($setting->key === 'face_liveness_mode')
+                            <select name="settings[{{ $setting->key }}]" class="form-select form-select-sm">
+                                <option value="passive" @selected($setting->value === 'passive')>passive — Hadap Lurus Saja (Cepat &amp; Mudah untuk Driver, tetap Anti-Spoof Pasif)</option>
+                                <option value="active" @selected($setting->value === 'active')>active — Gerakan Kepala Terpandu (Ketat: Hadap Lurus + Toleh/Angguk)</option>
                             </select>
                         @elseif($setting->type === 'boolean')
                             <select name="settings[{{ $setting->key }}]" class="form-select form-select-sm">

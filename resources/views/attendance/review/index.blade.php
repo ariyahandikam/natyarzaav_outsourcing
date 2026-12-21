@@ -96,11 +96,11 @@
                                                 <div class="fw-semibold small mb-2">Koreksi Manual Admin (Menyimpan Revisi)</div>
                                                 <div class="row g-2">
                                                     <div class="col-6">
-                                                        <label class="form-label small mb-0">Check-in</label>
+                                                        <label class="form-label small mb-0">Masuk</label>
                                                         <input type="datetime-local" name="check_in_at" class="form-control form-control-sm" value="{{ $sess->check_in_at?->format('Y-m-d\TH:i') }}" required>
                                                     </div>
                                                     <div class="col-6">
-                                                        <label class="form-label small mb-0">Check-out</label>
+                                                        <label class="form-label small mb-0">Pulang</label>
                                                         <input type="datetime-local" name="check_out_at" class="form-control form-control-sm" value="{{ $sess->check_out_at?->format('Y-m-d\TH:i') }}">
                                                     </div>
                                                     <div class="col-4">

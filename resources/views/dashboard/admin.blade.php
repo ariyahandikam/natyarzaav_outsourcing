@@ -29,9 +29,9 @@
     <div class="col">
         <div class="kb-stat-card h-100 d-flex align-items-center justify-content-between">
             <div>
-                <div class="text-muted small">Sudah Check-in</div>
+                <div class="text-muted small">Sudah Masuk</div>
                 <div class="fs-3 fw-bold text-success">{{ $checkedInCount }}</div>
-                <div class="small text-muted">Belum check-in: {{ $notCheckedInCount }}</div>
+                <div class="small text-muted">Belum masuk: {{ $notCheckedInCount }}</div>
             </div>
             <span class="kb-stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-check-circle"></i></span>
         </div>
@@ -39,7 +39,7 @@
     <div class="col">
         <div class="kb-stat-card h-100 d-flex align-items-center justify-content-between">
             <div>
-                <div class="text-muted small">Sudah Check-out</div>
+                <div class="text-muted small">Sudah Pulang</div>
                 <div class="fs-3 fw-bold text-info">{{ $checkedOutCount }}</div>
                 <div class="small text-muted">Masih bertugas: {{ $stillOnDutyCount }}</div>
             </div>
@@ -79,7 +79,7 @@
                 <div class="kb-empty-state">
                     <i class="bi bi-calendar2-x"></i>
                     <div class="fw-medium text-dark mb-1">Belum ada catatan absensi</div>
-                    <div class="small">Data check-in dan check-out driver akan tampil otomatis di sini.</div>
+                    <div class="small">Data absen masuk dan pulang driver akan tampil otomatis di sini.</div>
                 </div>
             @else
                 <div class="table-responsive">
@@ -88,8 +88,8 @@
                             <tr>
                                 <th>Driver</th>
                                 <th>Tanggal</th>
-                                <th>Check-in</th>
-                                <th>Check-out</th>
+                                <th>Masuk</th>
+                                <th>Pulang</th>
                                 <th>Status</th>
                             </tr>
                         </thead>

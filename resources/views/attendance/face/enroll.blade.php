@@ -65,29 +65,68 @@
             @endif
         </div>
 
-        {{-- Tahap 2: Pengambilan Sampel Wajah dengan Challenge Liveness --}}
-        <div class="kb-card p-4 {{ $activeConsent ? '' : 'opacity-50' }}">
-            <h2 class="h6 fw-bold mb-2">2. Pengambilan Sampel Wajah (Quality Gate &amp; Cek 1:N Server)</h2>
+        {{-- Tahap 2: Pengambilan Sampel Wajah 4 Arah (Lurus -> Kiri -> Kanan -> Atas/Bawah) --}}
+        <div class="kb-card p-3 p-sm-4 {{ $activeConsent ? '' : 'opacity-50' }}">
+            <h2 class="h6 fw-bold mb-1">2. Pendaftaran Wajah 4 Arah</h2>
             <p class="small text-muted mb-3">
-                Hadapkan wajah <strong>lurus ke kamera dengan ekspresi netral</strong> (tanpa masker/kacamata gelap, pencahayaan merata) pada 2 frame awal sebagai referensi, lalu ikuti instruksi liveness. Sistem akan mengekstrak template terenkripsi dan melakukan pengecekan kesesuaian untuk diverifikasi Admin.
+                Posisikan wajah di dalam oval, pencahayaan cukup (tanpa masker/kacamata gelap), lalu ikuti aba-aba 4 arah di layar kamera: <strong>Lurus → Kiri → Kanan → Atas/Bawah</strong> (cukup gerakkan sedikit ±15–25°).
             </p>
 
-            <div id="enrollStatus" class="alert alert-light border small mb-3">
-                Tekan "Mulai Registrasi Wajah" untuk membuka kamera dan menerima instruksi liveness.
+            {{-- Indikator 4 langkah registrasi --}}
+            <div class="row g-1 text-center small mb-3" id="enrollStepsBar">
+                <div class="col-3">
+                    <div class="border rounded py-1 px-1 bg-light text-muted" data-step-pill="0">
+                        <div class="fw-semibold" style="font-size: 0.72rem;">1. Lurus</div>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="border rounded py-1 px-1 bg-light text-muted" data-step-pill="1">
+                        <div class="fw-semibold" style="font-size: 0.72rem;">2. Kiri</div>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="border rounded py-1 px-1 bg-light text-muted" data-step-pill="2">
+                        <div class="fw-semibold" style="font-size: 0.72rem;">3. Kanan</div>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="border rounded py-1 px-1 bg-light text-muted" data-step-pill="3">
+                        <div class="fw-semibold" style="font-size: 0.72rem;">4. Atas/Bawah</div>
+                    </div>
+                </div>
             </div>
 
-            <div class="kb-camera-stage mb-3">
-                <video id="enrollVideo" autoplay playsinline muted></video>
-                <div class="kb-face-oval"></div>
+            <div id="enrollStatus" class="alert alert-light border py-2 px-3 small mb-3">
+                Tekan <strong>Buka Kamera</strong> untuk memulai pendaftaran wajah 4 arah.
             </div>
+
+            <div class="kb-camera-stage mb-2 position-relative">
+                <video id="enrollVideo" autoplay playsinline muted></video>
+                <div class="kb-face-oval" id="enrollFaceOval"></div>
+                <div id="enrollStepCountdown" class="position-absolute top-0 end-0 m-2 px-3 py-1 rounded-pill bg-dark bg-opacity-75 text-white fw-bold d-none" style="z-index: 6; font-size: 1.05rem; min-width: 68px; text-align: center;">
+                    <i class="bi bi-stopwatch me-1"></i><span id="enrollStepCountdownNum">3</span>s
+                </div>
+                <div id="enrollGuideBanner" class="position-absolute bottom-0 start-50 translate-middle-x mb-2 px-3 py-2 rounded-pill bg-dark bg-opacity-75 text-white small fw-bold text-center d-none" style="z-index: 5; max-width: 94%;"></div>
+            </div>
+
+            <div id="enrollProgressWrap" class="mb-3 d-none">
+                <div class="d-flex justify-content-between align-items-center small mb-1">
+                    <span class="fw-semibold text-primary" id="enrollStepLabel">Menyiapkan...</span>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="enrollStepTimerBadge">3 detik</span>
+                </div>
+                <div class="progress" style="height: 10px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" id="enrollProgressBar" role="progressbar" style="width: 0%; transition: width 0.1s linear;"></div>
+                </div>
+            </div>
+
             <canvas id="enrollCanvas" class="d-none" width="640" height="480"></canvas>
 
-            <div class="d-flex gap-2 justify-content-center">
+            <div class="d-grid d-sm-flex gap-2 justify-content-center">
                 <button type="button" id="btnStartEnroll" class="btn btn-primary" @disabled(! $activeConsent)>
-                    <i class="bi bi-camera me-1"></i> Mulai Registrasi Wajah
+                    <i class="bi bi-camera-video me-1"></i> Buka Kamera
                 </button>
-                <button type="button" id="btnSubmitEnroll" class="btn btn-success" disabled>
-                    <i class="bi bi-cloud-upload me-1"></i> Ambil Frame &amp; Ajukan Approval
+                <button type="button" id="btnSubmitEnroll" class="btn btn-success btn-lg d-none" disabled>
+                    <i class="bi bi-person-bounding-box me-1"></i> Mulai Rekam 4 Arah Wajah
                 </button>
             </div>
         </div>
@@ -104,35 +143,135 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnSubmit = document.getElementById('btnSubmitEnroll');
     const video = document.getElementById('enrollVideo');
     const canvas = document.getElementById('enrollCanvas');
+    const guideBanner = document.getElementById('enrollGuideBanner');
+    const stepCountdownBadge = document.getElementById('enrollStepCountdown');
+    const stepCountdownNum = document.getElementById('enrollStepCountdownNum');
+    const progressWrap = document.getElementById('enrollProgressWrap');
+    const progressBar = document.getElementById('enrollProgressBar');
+    const stepLabelEl = document.getElementById('enrollStepLabel');
+    const stepTimerBadge = document.getElementById('enrollStepTimerBadge');
+    const stepPills = Array.from(document.querySelectorAll('[data-step-pill]'));
+
     let challenge = null;
     let stream = null;
 
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
     const setStatus = (type, html) => {
-        statusBox.className = `alert alert-${type} small mb-3`;
+        statusBox.className = `alert alert-${type} py-2 px-3 small mb-3`;
         statusBox.innerHTML = html;
+    };
+
+    const setGuide = (text, bgClass = 'bg-primary') => {
+        guideBanner.className = `position-absolute bottom-0 start-50 translate-middle-x mb-2 px-3 py-2 rounded-pill ${bgClass} bg-opacity-75 text-white small fw-bold text-center`;
+        guideBanner.innerHTML = text;
+    };
+
+    const hideGuide = () => {
+        guideBanner.classList.add('d-none');
+        stepCountdownBadge.classList.add('d-none');
+    };
+
+    /**
+     * Jalankan hitung mundur visual per gerakan (mis. 3 detik) dengan progress bar halus,
+     * opsional callback pada midpoint (untuk mengambil frame tambahan di tahap lurus).
+     */
+    const runTimedPose = async ({ stepIndex, label, statusHtml, guideHtml, guideBg = 'bg-primary', durationMs = 3000, onMidpoint = null }) => {
+        highlightStep(stepIndex);
+        setStatus('info', statusHtml);
+        setGuide(guideHtml, guideBg);
+        stepCountdownBadge.classList.remove('d-none');
+        stepLabelEl.textContent = label;
+        progressBar.className = 'progress-bar progress-bar-striped progress-bar-animated bg-primary';
+        progressBar.style.width = '0%';
+
+        const started = Date.now();
+        let midCalled = false;
+
+        while (true) {
+            const elapsed = Date.now() - started;
+            const remainingMs = Math.max(0, durationMs - elapsed);
+            const secLeft = Math.max(1, Math.ceil(remainingMs / 1000));
+            const pct = Math.min(100, Math.round((elapsed / durationMs) * 100));
+
+            stepCountdownNum.textContent = String(secLeft);
+            stepTimerBadge.textContent = `Sisa ${secLeft} detik`;
+            progressBar.style.width = `${pct}%`;
+
+            if (onMidpoint && !midCalled && elapsed >= durationMs * 0.65) {
+                midCalled = true;
+                onMidpoint();
+            }
+
+            if (elapsed >= durationMs) break;
+            await sleep(100);
+        }
+
+        progressBar.style.width = '100%';
+    };
+
+    const flashCaptured = async (label) => {
+        stepCountdownBadge.classList.add('d-none');
+        setGuide(`<i class="bi bi-check-circle-fill me-1"></i>${label} terekam!`, 'bg-success');
+        progressBar.className = 'progress-bar bg-success';
+        stepTimerBadge.textContent = 'Terekam ✓';
+        await sleep(500);
+    };
+
+    const highlightStep = (activeIdx) => {
+        stepPills.forEach((pill, i) => {
+            if (activeIdx < 0) {
+                pill.className = 'border rounded py-1 px-1 bg-light text-muted';
+            } else if (i < activeIdx) {
+                pill.className = 'border border-success rounded py-1 px-1 bg-success-subtle text-success';
+            } else if (i === activeIdx) {
+                pill.className = 'border border-primary rounded py-1 px-1 bg-primary text-white';
+            } else {
+                pill.className = 'border rounded py-1 px-1 bg-light text-muted';
+            }
+        });
+    };
+
+    const snapFrame = () => {
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/jpeg', 0.8);
+    };
+
+    const requestChallenge = async () => {
+        const res = await fetch('{{ route('attendance.face.enroll-challenge') }}', {
+            method: 'POST',
+            headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+        });
+        const data = await res.json();
+        if (!data.ok || !data.challenge) {
+            throw new Error(data.message || 'Gagal meminta sesi registrasi wajah.');
+        }
+        challenge = data.challenge;
+        return challenge;
+    };
+
+    const openCameraIfNeeded = async () => {
+        if (stream) return;
+        stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+            audio: false,
+        });
+        video.srcObject = stream;
     };
 
     btnStart?.addEventListener('click', async () => {
         btnStart.disabled = true;
-        setStatus('info', 'Meminta challenge liveness dan membuka kamera...');
+        setStatus('info', '<span class="spinner-border spinner-border-sm me-2"></span>Menyiapkan kamera...');
         try {
-            const res = await fetch('{{ route('attendance.face.enroll-challenge') }}', {
-                method: 'POST',
-                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
-            });
-            const data = await res.json();
-            if (!data.ok) throw new Error(data.message || 'Gagal meminta challenge.');
-            challenge = data.challenge;
+            await requestChallenge();
+            await openCameraIfNeeded();
 
-            stream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
-                audio: false,
-            });
-            video.srcObject = stream;
-
-            const stepsHtml = challenge.steps.map((s, i) => `<li><strong>Langkah ${i + 1}:</strong> ${s.label}</li>`).join('');
-            setStatus('primary', `<div class="fw-semibold mb-1">Kamera aktif. Ikuti instruksi berikut lalu tekan Ambil Frame:</div><ol class="mb-0 ps-3">${stepsHtml}</ol>`);
+            highlightStep(-1);
+            btnStart.classList.add('d-none');
+            btnSubmit.classList.remove('d-none');
             btnSubmit.disabled = false;
+            setStatus('primary', 'Kamera siap. Posisikan wajah di dalam oval, lalu tekan <strong>Mulai Rekam 4 Arah Wajah</strong> (masing-masing 3 detik per gerakan).');
         } catch (err) {
             setStatus('danger', err.message || 'Tidak dapat mengakses kamera.');
             btnStart.disabled = false;
@@ -140,18 +279,69 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     btnSubmit?.addEventListener('click', async () => {
-        if (!challenge) return;
         btnSubmit.disabled = true;
-        setStatus('info', '<span class="spinner-border spinner-border-sm me-2"></span>Mengambil 4 frame dan mengirim ke Face Service...');
+        progressWrap.classList.remove('d-none');
 
         try {
-            const ctx = canvas.getContext('2d');
-            const frames = [];
-            for (let i = 0; i < 4; i++) {
-                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-                frames.push(canvas.toDataURL('image/jpeg', 0.8));
-                if (i < 3) await new Promise((r) => setTimeout(r, 550));
+            if (!challenge) {
+                await requestChallenge();
             }
+
+            const frames = [];
+
+            // Tahap 1/4: Hadap lurus ke kamera (3 detik, ambil 2 frame frontal)
+            await runTimedPose({
+                stepIndex: 0,
+                label: 'Tahap 1/4 · Hadap Lurus',
+                statusHtml: '<strong>Tahap 1/4:</strong> Hadap lurus ke kamera dengan ekspresi netral dan tahan sampai hitungan selesai...',
+                guideHtml: '<i class="bi bi-person-bounding-box me-1"></i>1/4 · HADAP LURUS',
+                durationMs: 3000,
+                onMidpoint: () => frames.push(snapFrame()),
+            });
+            frames.push(snapFrame());
+            await flashCaptured('Hadap lurus');
+
+            // Tahap 2/4: Toleh sedikit ke kiri (3 detik)
+            await runTimedPose({
+                stepIndex: 1,
+                label: 'Tahap 2/4 · Toleh Sedikit ke Kiri',
+                statusHtml: '<strong>Tahap 2/4:</strong> Tolehkan kepala <strong>sedikit ke KIRI</strong> dan tahan sampai hitungan selesai...',
+                guideHtml: '<i class="bi bi-arrow-left-circle-fill me-1"></i>2/4 · TOLEH SEDIKIT KE KIRI',
+                durationMs: 3000,
+            });
+            frames.push(snapFrame());
+            await flashCaptured('Arah kiri');
+
+            // Tahap 3/4: Toleh sedikit ke kanan (3 detik)
+            await runTimedPose({
+                stepIndex: 2,
+                label: 'Tahap 3/4 · Toleh Sedikit ke Kanan',
+                statusHtml: '<strong>Tahap 3/4:</strong> Sekarang tolehkan kepala <strong>sedikit ke KANAN</strong> dan tahan sampai hitungan selesai...',
+                guideHtml: '<i class="bi bi-arrow-right-circle-fill me-1"></i>3/4 · TOLEH SEDIKIT KE KANAN',
+                durationMs: 3000,
+            });
+            frames.push(snapFrame());
+            await flashCaptured('Arah kanan');
+
+            // Tahap 4/4: Angkat / anggukkan kepala sedikit (3 detik)
+            await runTimedPose({
+                stepIndex: 3,
+                label: 'Tahap 4/4 · Angkat / Angguk Kepala',
+                statusHtml: '<strong>Tahap 4/4:</strong> Angkat atau anggukkan kepala <strong>sedikit ke ATAS / BAWAH</strong> dan tahan sebentar...',
+                guideHtml: '<i class="bi bi-arrow-down-up me-1"></i>4/4 · ANGGUK / ATAS-BAWAH',
+                guideBg: 'bg-success',
+                durationMs: 3000,
+            });
+            frames.push(snapFrame());
+            await flashCaptured('Atas/Bawah');
+
+            highlightStep(4);
+            hideGuide();
+            stepLabelEl.textContent = 'Memproses di server...';
+            stepTimerBadge.textContent = 'Mohon tunggu';
+            progressBar.className = 'progress-bar progress-bar-striped progress-bar-animated bg-success';
+            progressBar.style.width = '100%';
+            setStatus('info', '<span class="spinner-border spinner-border-sm me-2"></span>Memproses 4 arah wajah di server...');
 
             const res = await fetch('{{ route('attendance.face.enroll.store') }}', {
                 method: 'POST',
@@ -163,16 +353,26 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: JSON.stringify({ challenge_id: challenge.id, frames }),
             });
             const data = await res.json();
+            challenge = null;
+
             if (data.ok) {
                 setStatus('success', `<strong>Berhasil!</strong> ${data.message}`);
                 setTimeout(() => window.location.reload(), 1500);
             } else {
-                setStatus('danger', `<strong>Gagal:</strong> ${data.message || 'Registrasi wajah ditolak Face Service.'}`);
-                btnStart.disabled = false;
+                highlightStep(-1);
+                progressWrap.classList.add('d-none');
+                setStatus('danger', `<strong>Gagal:</strong> ${data.message || 'Registrasi wajah belum berhasil. Silakan coba lagi.'}`);
+                btnSubmit.innerHTML = '<i class="bi bi-arrow-clockwise me-1"></i> Coba Ulang Rekam 4 Arah';
+                btnSubmit.disabled = false;
             }
         } catch (err) {
-            setStatus('danger', err.message);
-            btnStart.disabled = false;
+            challenge = null;
+            hideGuide();
+            highlightStep(-1);
+            progressWrap.classList.add('d-none');
+            setStatus('danger', err.message || 'Terjadi kesalahan saat mengirim data wajah.');
+            btnSubmit.innerHTML = '<i class="bi bi-arrow-clockwise me-1"></i> Coba Ulang Rekam 4 Arah';
+            btnSubmit.disabled = false;
         }
     });
 });

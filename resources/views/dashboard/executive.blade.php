@@ -14,14 +14,14 @@
     </div>
     <div class="col">
         <div class="kb-stat-card h-100">
-            <div class="text-muted small">Sudah Check-in</div>
+            <div class="text-muted small">Sudah Masuk</div>
             <div class="fs-3 fw-bold text-success">{{ $checkedInToday }}</div>
             <div class="small text-muted">Belum hadir: {{ max(0, $activeDriversCount - $checkedInToday) }}</div>
         </div>
     </div>
     <div class="col">
         <div class="kb-stat-card h-100">
-            <div class="text-muted small">Sudah Check-out</div>
+            <div class="text-muted small">Sudah Pulang</div>
             <div class="fs-3 fw-bold text-info">{{ $checkedOutToday }}</div>
             <div class="small text-muted">Masih bertugas: {{ $stillOnDutyToday }}</div>
         </div>
@@ -61,9 +61,9 @@
                 <thead>
                     <tr>
                         <th>Driver</th>
-                        <th>Lokasi Check-in</th>
+                        <th>Lokasi Masuk</th>
                         <th>Jam Masuk</th>
-                        <th>Jam Keluar</th>
+                        <th>Jam Pulang</th>
                         <th>Keterlambatan</th>
                         <th>Status</th>
                     </tr>

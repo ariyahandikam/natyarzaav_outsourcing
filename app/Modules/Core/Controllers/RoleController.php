@@ -162,7 +162,7 @@ class RoleController extends Controller
             ],
             'Presensi & Laporan Absensi' => [
                 'attendance.clock' => [
-                    'label' => 'Lakukan Absensi (Check-in & Check-out)',
+                    'label' => 'Lakukan Absensi (Masuk & Pulang)',
                     'desc' => 'Menggunakan fitur absensi GPS dan wajah melalui HP',
                 ],
                 'attendance.monitor' => [

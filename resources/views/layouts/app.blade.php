@@ -154,6 +154,9 @@
                 <a href="{{ route('attendance.clock.index') }}" class="kb-nav-link {{ request()->routeIs('attendance.clock.*') ? 'active' : '' }}">
                     <i class="bi bi-geo-alt-fill"></i> Absensi
                 </a>
+                <a href="{{ route('attendance.my-schedule') }}" class="kb-nav-link {{ request()->routeIs('attendance.my-schedule') ? 'active' : '' }}">
+                    <i class="bi bi-calendar-week"></i> Jadwal Kerja
+                </a>
                 <a href="{{ route('attendance.history.index') }}" class="kb-nav-link {{ request()->routeIs('attendance.history.*', 'attendance.corrections.*') ? 'active' : '' }}">
                     <i class="bi bi-clock-history"></i> Riwayat Absensi
                 </a>
@@ -401,9 +404,9 @@
             <i class="bi bi-person-bounding-box"></i>
             <span>Wajah</span>
         </a>
-        <a href="{{ route('profile.show') }}" class="kb-bottom-nav-item {{ request()->routeIs('profile.*', 'password.change*') ? 'active' : '' }}">
-            <i class="bi {{ request()->routeIs('profile.*', 'password.change*') ? 'bi-person-fill' : 'bi-person' }}"></i>
-            <span>Profil</span>
+        <a href="{{ route('attendance.my-schedule') }}" class="kb-bottom-nav-item {{ request()->routeIs('attendance.my-schedule') ? 'active' : '' }}">
+            <i class="bi {{ request()->routeIs('attendance.my-schedule') ? 'bi-calendar-week-fill' : 'bi-calendar-week' }}"></i>
+            <span>Jadwal</span>
         </a>
     </nav>
 @endif

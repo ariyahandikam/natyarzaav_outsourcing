@@ -60,7 +60,21 @@
                     function tick() {
                         const nowMs = Date.now() + offsetMs;
 
-                        if (mode === 'check_in') {
+                        if (mode === 'waiting_checkin') {
+                            if (nowMs < targetMs) {
+                                timerEl.textContent = formatDuration(targetMs - nowMs);
+                                timerEl.className = 'fs-4 fw-bold font-monospace lh-1 text-dark';
+                                statusEl.textContent = 'Absen Masuk dibuka ' + targetLabel + ' (masuk ' + deadlineLabel + ')';
+                                box.style.background = '#f8fafc';
+                                box.style.borderColor = '#dee2e6';
+                            } else {
+                                timerEl.textContent = 'Masuk Dibuka!';
+                                timerEl.className = 'fs-5 fw-bold lh-1 text-success';
+                                statusEl.textContent = 'Muat ulang halaman untuk absen Masuk';
+                                box.style.background = '#eefaf3';
+                                box.style.borderColor = '#a3cfbb';
+                            }
+                        } else if (mode === 'check_in') {
                             if (nowMs < targetMs) {
                                 timerEl.textContent = formatDuration(targetMs - nowMs);
                                 timerEl.className = 'fs-4 fw-bold font-monospace lh-1 text-primary';
@@ -70,13 +84,13 @@
                             } else if (nowMs <= deadlineMs) {
                                 timerEl.textContent = formatDuration(deadlineMs - nowMs);
                                 timerEl.className = 'fs-4 fw-bold font-monospace lh-1 text-success';
-                                statusEl.textContent = 'Waktunya Check-in! Batas tepat waktu ' + deadlineLabel;
+                                statusEl.textContent = 'Waktunya Masuk! Batas tepat waktu ' + deadlineLabel;
                                 box.style.background = '#eefaf3';
                                 box.style.borderColor = '#a3cfbb';
                             } else {
                                 timerEl.textContent = '+' + formatDuration(nowMs - deadlineMs);
                                 timerEl.className = 'fs-4 fw-bold font-monospace lh-1 text-danger';
-                                statusEl.textContent = 'Terlambat dari batas ' + deadlineLabel + ' — segera Check-in';
+                                statusEl.textContent = 'Terlambat dari batas ' + deadlineLabel + ' — segera Masuk';
                                 box.style.background = '#fff5f5';
                                 box.style.borderColor = '#f1aeb5';
                             }
@@ -88,7 +102,7 @@
                                 box.style.background = '#f0f7ff';
                                 box.style.borderColor = '#b6d4fe';
                             } else {
-                                timerEl.textContent = 'Waktunya Check-out!';
+                                timerEl.textContent = 'Waktunya Pulang!';
                                 timerEl.className = 'fs-5 fw-bold lh-1 text-success';
                                 statusEl.textContent = 'Lewat +' + formatDuration(nowMs - targetMs) + ' dari ' + targetLabel;
                                 box.style.background = '#eefaf3';
@@ -98,13 +112,13 @@
                             if (nowMs < targetMs) {
                                 timerEl.textContent = formatDuration(targetMs - nowMs);
                                 timerEl.className = 'fs-4 fw-bold font-monospace lh-1 text-dark';
-                                statusEl.textContent = 'menuju jadwal Check-in berikutnya';
+                                statusEl.textContent = 'menuju jadwal Masuk berikutnya';
                                 box.style.background = '#f8fafc';
                                 box.style.borderColor = '#dee2e6';
                             } else {
-                                timerEl.textContent = 'Waktunya Check-in!';
+                                timerEl.textContent = 'Waktunya Masuk!';
                                 timerEl.className = 'fs-5 fw-bold lh-1 text-success';
-                                statusEl.textContent = 'Muat ulang halaman untuk mulai Check-in';
+                                statusEl.textContent = 'Muat ulang halaman untuk absen Masuk';
                                 box.style.background = '#eefaf3';
                                 box.style.borderColor = '#a3cfbb';
                             }

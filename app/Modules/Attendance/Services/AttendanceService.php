@@ -31,13 +31,16 @@ class AttendanceService
     ) {}
 
     /**
-     * Tentukan aksi yang diizinkan oleh server: check_in | check_out | completed | blocked.
+     * Tentukan aksi yang diizinkan oleh server:
+     * check_in | waiting_checkin | check_out | waiting_checkout | completed | blocked.
      *
      * @return array<string, mixed>
      */
     public function determineStatus(User $user): array
     {
-        $today = now()->toDateString();
+        $tz = config('app.timezone', 'Asia/Jakarta');
+        $now = now()->timezone($tz);
+        $today = $now->toDateString();
         $contractEligibility = $this->contractService->evaluateAttendanceEligibility($user);
         $openSession = $user->openAttendanceSession()->with('checkInLocation')->first();
 
@@ -48,6 +51,7 @@ class AttendanceService
 
         $schedule = $activeScheduleAssignment?->schedule;
         $maxSessionsPerDay = $schedule?->max_sessions_per_day ?? 1;
+        $enforceWindow = (bool) SettingsRepository::get('enforce_schedule_time_window', true);
 
         $todaySessionsCount = $user->attendanceSessions()
             ->whereDate('work_date', $today)
@@ -67,6 +71,41 @@ class AttendanceService
         }
 
         if ($openSession) {
+            $earlyCheckout = false;
+            $earlyNotice = null;
+
+            if ($enforceWindow && $schedule) {
+                $workDate = $openSession->work_date?->copy()->timezone($tz) ?? $now->copy();
+                $rule = $schedule->rules->first(fn ($r) => $r->day_of_week === $workDate->dayOfWeekIso && $r->sequence === 1);
+
+                if ($rule && $rule->end_time) {
+                    $checkoutOpenAt = Carbon::parse($workDate->toDateString().' '.$rule->end_time, $tz);
+                    if ($rule->crosses_midnight || ($rule->start_time && $rule->end_time < $rule->start_time)) {
+                        $checkoutOpenAt->addDay();
+                    }
+
+                    if ($now->lt($checkoutOpenAt)) {
+                        $earlyPolicy = (string) SettingsRepository::get('early_checkout_policy', 'block');
+                        if ($earlyPolicy === 'block') {
+                            return [
+                                'action' => 'waiting_checkout',
+                                'reason_code' => 'CHECKOUT_NOT_OPEN_YET',
+                                'opens_at' => $checkoutOpenAt,
+                                'open_session' => $openSession,
+                                'schedule' => $schedule,
+                                'contract_eligibility' => $contractEligibility,
+                                'today_sessions_count' => $todaySessionsCount,
+                                'max_sessions_per_day' => $maxSessionsPerDay,
+                                'message' => "Absen Pulang baru dibuka mulai pukul {$checkoutOpenAt->format('H:i')} WIB sesuai jadwal pulang Anda.",
+                            ];
+                        }
+
+                        $earlyCheckout = true;
+                        $earlyNotice = "Absen Pulang dilakukan lebih awal sebelum jam pulang ({$checkoutOpenAt->format('H:i')} WIB). Sesi akan masuk antrean Review Admin.";
+                    }
+                }
+            }
+
             return [
                 'action' => 'check_out',
                 'open_session' => $openSession,
@@ -74,7 +113,9 @@ class AttendanceService
                 'contract_eligibility' => $contractEligibility,
                 'today_sessions_count' => $todaySessionsCount,
                 'max_sessions_per_day' => $maxSessionsPerDay,
-                'message' => 'Anda memiliki sesi kerja terbuka. Silakan lakukan Check-out.',
+                'early_checkout' => $earlyCheckout,
+                'early_checkout_notice' => $earlyNotice,
+                'message' => $earlyNotice ?? 'Anda memiliki sesi kerja terbuka. Silakan lakukan absen Pulang.',
             ];
         }
 
@@ -90,6 +131,29 @@ class AttendanceService
             ];
         }
 
+        if ($enforceWindow && $schedule) {
+            $rule = $schedule->rules->first(fn ($r) => $r->day_of_week === $now->dayOfWeekIso && $r->sequence === 1);
+            if ($rule && $rule->is_working_day && $rule->start_time) {
+                $startAt = Carbon::parse($today.' '.$rule->start_time, $tz);
+                $openBefore = max(0, (int) $schedule->checkin_open_before_minutes);
+                $checkinOpenAt = $startAt->copy()->subMinutes($openBefore);
+
+                if ($now->lt($checkinOpenAt)) {
+                    return [
+                        'action' => 'waiting_checkin',
+                        'reason_code' => 'CHECKIN_NOT_OPEN_YET',
+                        'opens_at' => $checkinOpenAt,
+                        'open_session' => null,
+                        'schedule' => $schedule,
+                        'contract_eligibility' => $contractEligibility,
+                        'today_sessions_count' => $todaySessionsCount,
+                        'max_sessions_per_day' => $maxSessionsPerDay,
+                        'message' => "Absen Masuk belum dibuka. Dapat dilakukan mulai pukul {$checkinOpenAt->format('H:i')} WIB ({$openBefore} menit sebelum jam masuk {$startAt->format('H:i')} WIB).",
+                    ];
+                }
+            }
+        }
+
         return [
             'action' => 'check_in',
             'open_session' => null,
@@ -97,7 +161,7 @@ class AttendanceService
             'contract_eligibility' => $contractEligibility,
             'today_sessions_count' => $todaySessionsCount,
             'max_sessions_per_day' => $maxSessionsPerDay,
-            'message' => 'Siap melakukan Check-in.',
+            'message' => 'Siap melakukan absen Masuk.',
         ];
     }
 
@@ -190,6 +254,16 @@ class AttendanceService
             ];
         }
 
+        // Tambahkan flag jika Check-out dilakukan sebelum jam pulang (mode pending_review)
+        $isEarlyCheckout = $expectedAction === 'check_out' && ! empty($statusInfo['early_checkout']);
+        if ($isEarlyCheckout) {
+            $fraudSignals[] = [
+                'code' => 'early_checkout',
+                'severity' => 'medium',
+                'detail' => $statusInfo['early_checkout_notice'] ?? 'Absen Pulang sebelum jam pulang jadwal.',
+            ];
+        }
+
         // 5. Simpan 1 foto bukti terkompresi di private storage terenkripsi
         $evidencePath = null;
         if (! empty($framesBase64[0])) {
@@ -209,6 +283,7 @@ class AttendanceService
             $faceResult,
             $faceOk,
             $fraudSignals,
+            $isEarlyCheckout,
             $evidencePath,
             $clientMetrics,
             $request,
@@ -262,9 +337,12 @@ class AttendanceService
             // Reset counter kegagalan wajah
             Cache::forget('face_fail_count_user_'.$user->id);
 
-            $validationStatus = $preflight->status === 'passed_boundary' ? 'pending_review' : 'valid';
+            $validationStatus = ($preflight->status === 'passed_boundary' || $isEarlyCheckout) ? 'pending_review' : 'valid';
             $eventResult = $validationStatus === 'pending_review' ? 'pending_review' : 'accepted';
             $isFlagged = count($fraudSignals) > 0;
+            $eventReasonCode = $preflight->status === 'passed_boundary'
+                ? 'GEO_BOUNDARY_PENDING_REVIEW'
+                : ($isEarlyCheckout ? 'EARLY_CHECKOUT_PENDING_REVIEW' : null);
 
             $event = AttendanceEvent::create([
                 'user_id' => $user->id,
@@ -272,7 +350,7 @@ class AttendanceService
                 'challenge_id' => $challenge->id,
                 'action' => $expectedAction,
                 'result' => $eventResult,
-                'reason_code' => $validationStatus === 'pending_review' ? 'GEO_BOUNDARY_PENDING_REVIEW' : null,
+                'reason_code' => $eventReasonCode,
                 'server_time' => $serverTime,
                 'latitude' => $preflight->latitude,
                 'longitude' => $preflight->longitude,
@@ -316,9 +394,11 @@ class AttendanceService
                 'event' => $event,
                 'message' => $expectedAction === 'check_in'
                     ? ($validationStatus === 'pending_review'
-                        ? 'Check-in tercatat pada '.$serverTime->format('H:i:s').' WIB (menunggu review Admin karena berada di zona batas).'
-                        : 'Check-in berhasil pada '.$serverTime->format('H:i:s').' WIB.')
-                    : 'Check-out berhasil pada '.$serverTime->format('H:i:s').' WIB.',
+                        ? 'Absen Masuk tercatat pada '.$serverTime->format('H:i:s').' WIB (menunggu review Admin karena berada di zona batas).'
+                        : 'Absen Masuk berhasil pada '.$serverTime->format('H:i:s').' WIB.')
+                    : ($isEarlyCheckout
+                        ? 'Absen Pulang awal tercatat pada '.$serverTime->format('H:i:s').' WIB (menunggu review Admin karena sebelum jam pulang).'
+                        : 'Absen Pulang berhasil pada '.$serverTime->format('H:i:s').' WIB.'),
             ];
         });
     }
@@ -336,7 +416,7 @@ class AttendanceService
         // Pastikan tidak ada sesi terbuka (penjagaan ganda selain unique open_marker)
         if ($user->openAttendanceSession()->exists()) {
             throw ValidationException::withMessages([
-                'session' => ['Anda masih memiliki sesi kerja terbuka. Lakukan check-out terlebih dahulu.'],
+                'session' => ['Anda masih memiliki sesi kerja terbuka. Lakukan absen Pulang terlebih dahulu.'],
             ]);
         }
 
@@ -391,7 +471,7 @@ class AttendanceService
 
         if (! $session) {
             throw ValidationException::withMessages([
-                'session' => ['Tidak ditemukan sesi kerja terbuka untuk check-out.'],
+                'session' => ['Tidak ditemukan sesi kerja terbuka untuk absen Pulang.'],
             ]);
         }
 

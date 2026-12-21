@@ -105,15 +105,20 @@ function cosineSimilarity(a, b) {
   return dot / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
-function averageNormalizedEmbedding(embeddings) {
+function averageNormalizedEmbedding(embeddings, weights = null) {
   const dim = embeddings[0].length;
   const avg = new Array(dim).fill(0);
-  for (const emb of embeddings) {
-    for (let i = 0; i < dim; i++) avg[i] += emb[i];
+  let totalWeight = 0;
+  for (let k = 0; k < embeddings.length; k++) {
+    const emb = embeddings[k];
+    const w = Array.isArray(weights) && typeof weights[k] === 'number' ? weights[k] : 1;
+    totalWeight += w;
+    for (let i = 0; i < dim; i++) avg[i] += emb[i] * w;
   }
+  totalWeight = totalWeight || 1;
   let norm = 0;
   for (let i = 0; i < dim; i++) {
-    avg[i] /= embeddings.length;
+    avg[i] /= totalWeight;
     norm += avg[i] * avg[i];
   }
   norm = Math.sqrt(norm) || 1;
@@ -121,20 +126,46 @@ function averageNormalizedEmbedding(embeddings) {
 }
 
 function evaluateChallengeSteps(frameDetails, steps) {
-  if (!Array.isArray(steps) || steps.length === 0) return { passed: true, detail: 'No steps' };
+  if (!Array.isArray(steps) || steps.length === 0) return { passed: true, detail: 'Passive mode' };
   const yaws = frameDetails.map((f) => f.yaw ?? 0);
-  const yawRange = Math.max(...yaws) - Math.min(...yaws);
+  const pitches = frameDetails.map((f) => f.pitch ?? 0);
+  const minYaw = Math.min(...yaws);
+  const maxYaw = Math.max(...yaws);
+  const yawRange = maxYaw - minYaw;
+  const pitchRange = Math.max(...pitches) - Math.min(...pitches);
+  const baseYaw = frameDetails.length >= 2
+    ? ((frameDetails[0].yaw ?? 0) + (frameDetails[1].yaw ?? 0)) / 2
+    : (frameDetails[0]?.yaw ?? 0);
 
-  for (const step of steps) {
-    const code = step?.code;
-    if (code === 'turn_left' || code === 'turn_right') {
-      // Pada PoC, cek adanya perubahan sudut yaw kepala antar-frame (>= 0.06 rad ~ 3.5 deg)
-      if (yawRange < 0.05) {
-        return { passed: false, detail: `Perubahan arah kepala terlalu kecil (range yaw ${yawRange.toFixed(3)} rad).` };
-      }
+  const codes = new Set(steps.map((s) => s?.code).filter(Boolean));
+
+  if (codes.has('turn_left') && codes.has('turn_right')) {
+    const movedBothSides = (maxYaw - baseYaw >= 0.035 && baseYaw - minYaw >= 0.035) || yawRange >= 0.12;
+    if (!movedBothSides) {
+      return {
+        passed: false,
+        detail: 'Gerakan menoleh ke kiri dan kanan belum terdeteksi jelas. Hadap lurus di Tahap 1, lalu tolehkan kepala sedikit ke kiri (Tahap 2) dan ke kanan (Tahap 3).',
+      };
+    }
+  } else if (codes.has('turn_left') || codes.has('turn_right')) {
+    if (yawRange < 0.05) {
+      return {
+        passed: false,
+        detail: 'Gerakan menoleh kepala belum terdeteksi. Hadap lurus dulu saat mulai, lalu tolehkan kepala sedikit saat aba-aba Tahap 2 muncul.',
+      };
     }
   }
-  return { passed: true, detail: `yawRange=${yawRange.toFixed(3)}` };
+
+  if (codes.has('nod')) {
+    if (pitchRange < 0.045) {
+      return {
+        passed: false,
+        detail: 'Gerakan kepala ke atas-bawah (angguk) belum terdeteksi. Angkat atau anggukkan kepala sedikit saat aba-aba muncul.',
+      };
+    }
+  }
+
+  return { passed: true, detail: `yawRange=${yawRange.toFixed(3)},pitchRange=${pitchRange.toFixed(3)}` };
 }
 
 async function analyzeFrames(frames, options = {}) {
@@ -226,29 +257,55 @@ async function analyzeFrames(frames, options = {}) {
     ? frontalIndices
     : frameDetails.map((f) => f.index);
 
-  // Cek konsistensi identitas antar-frame (lebih ketat saat registrasi)
+  // Cek konsistensi identitas antar-frame (frontal ketat; sudut ringan kiri/kanan/atas lebih toleran)
   let minInternalSim = 1.0;
-  const minConsistencyThreshold = strictEnrollment ? 0.62 : 0.55;
+  const minFrontalSim = strictEnrollment ? 0.60 : 0.55;
+  const minPoseSim = strictEnrollment ? 0.45 : 0.50;
   const refEmb = embeddings[templateIndices[0]];
+  const pairSims = new Array(embeddings.length).fill(1.0);
 
   for (let i = 0; i < embeddings.length; i++) {
     if (i === templateIndices[0]) continue;
     const pairSim = cosineSimilarity(refEmb, embeddings[i]);
+    pairSims[i] = pairSim;
     if (pairSim < minInternalSim) minInternalSim = pairSim;
     const isTemplateFrame = templateIndices.includes(i);
-    const requiredSim = isTemplateFrame ? minConsistencyThreshold : 0.52;
+    const requiredSim = isTemplateFrame ? minFrontalSim : minPoseSim;
     if (pairSim < requiredSim) {
       return {
         ok: false,
         reason_code: 'INCONSISTENT_FRAMES',
         message: strictEnrollment
-          ? 'Ekspresi atau posisi wajah berubah terlalu drastis saat registrasi (skor konsistensi ' + pairSim.toFixed(2) + '). Pertahankan ekspresi netral menghadap kamera.'
+          ? 'Wajah antar-tahap tidak konsisten atau menoleh terlalu jauh (skor ' + pairSim.toFixed(2) + '). Cukup gerakkan kepala sedikit saja (±15–25°) dengan pencahayaan merata.'
           : 'Wajah antar-frame tidak konsisten (skor internal ' + pairSim.toFixed(2) + ').',
       };
     }
   }
 
-  const templateEmbeddings = templateIndices.map((idx) => embeddings[idx]);
+  // Bangun embedding berbobot: frame frontal bobot utama (1.0), ditambah variasi sudut ringan (0.35) saat registrasi
+  const chosenEmbeddings = [];
+  const chosenWeights = [];
+  let multiAngleFramesUsed = 0;
+
+  if (strictEnrollment) {
+    for (let i = 0; i < embeddings.length; i++) {
+      const f = frameDetails[i];
+      if (templateIndices.includes(i)) {
+        chosenEmbeddings.push(embeddings[i]);
+        chosenWeights.push(1.0);
+      } else if (Math.abs(f.yaw) <= 0.55 && Math.abs(f.pitch) <= 0.45 && pairSims[i] >= 0.50) {
+        chosenEmbeddings.push(embeddings[i]);
+        chosenWeights.push(0.35);
+        multiAngleFramesUsed++;
+      }
+    }
+  } else {
+    for (const idx of templateIndices) {
+      chosenEmbeddings.push(embeddings[idx]);
+      chosenWeights.push(1.0);
+    }
+  }
+
   const sortedFrontal = [...frameDetails].sort((a, b) => a.poseDeviation - b.poseDeviation);
   const bestFrontalIndex = sortedFrontal[0]?.index ?? 0;
 
@@ -261,7 +318,7 @@ async function analyzeFrames(frames, options = {}) {
   return {
     ok: true,
     faceCounts,
-    embedding: averageNormalizedEmbedding(templateEmbeddings),
+    embedding: averageNormalizedEmbedding(chosenEmbeddings, chosenWeights),
     bestFrontalIndex,
     antispoofScore: avgAntispoof !== null ? Number(avgAntispoof.toFixed(4)) : null,
     livenessScore: avgLiveness !== null ? Number(avgLiveness.toFixed(4)) : null,
@@ -269,7 +326,8 @@ async function analyzeFrames(frames, options = {}) {
     qualityMetrics: {
       total_frames: frames.length,
       frontal_frames_count: frontalIndices.length,
-      template_frames_used: templateIndices.length,
+      template_frames_used: chosenEmbeddings.length,
+      multi_angle_frames_used: multiAngleFramesUsed,
       best_frontal_index: bestFrontalIndex,
       avg_confidence: Number(avgConfidence.toFixed(4)),
       avg_box_ratio: Number(avgBoxRatio.toFixed(4)),
@@ -364,6 +422,16 @@ const server = http.createServer(async (req, res) => {
       }
 
       const ch = evaluateChallengeSteps(analyzed.frameDetails, body.steps || []);
+      if (!ch.passed) {
+        return sendJson(res, 422, {
+          ok: false,
+          reason_code: 'ENROLL_LIVENESS_FAILED',
+          message: ch.detail,
+          challenge_passed: false,
+          challenge_detail: ch.detail,
+          duration_ms: Date.now() - startedAt,
+        });
+      }
 
       return sendJson(res, 200, {
         ok: true,

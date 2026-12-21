@@ -56,10 +56,14 @@ Route::middleware(['web', 'auth', 'active.user', 'password.changed'])
             Route::post('/preflight-geo', [ClockController::class, 'preflightGeo'])
                 ->middleware('throttle:30,1')
                 ->name('clock.preflight-geo');
+            Route::post('/retry-challenge', [ClockController::class, 'retryChallenge'])
+                ->middleware('throttle:15,1')
+                ->name('clock.retry-challenge');
             Route::post('/submit', [ClockController::class, 'submit'])
                 ->middleware('throttle:15,1')
                 ->name('clock.submit');
             Route::get('/riwayat', [ClockController::class, 'history'])->name('history.index');
+            Route::get('/jadwal', [ClockController::class, 'schedule'])->name('my-schedule');
 
             // Koreksi
             Route::post('/koreksi', [CorrectionController::class, 'store'])

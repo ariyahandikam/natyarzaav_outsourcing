@@ -13,12 +13,12 @@
                     <div class="text-muted small">Status Absensi Saat Ini</div>
                     @if($openSession)
                         <div class="h5 fw-bold text-primary mb-0">Sesi Kerja Terbuka</div>
-                        <div class="small text-muted">Check-in pukul {{ $openSession->check_in_at->format('H:i') }} WIB ({{ $openSession->checkInLocation?->name ?? '-' }})</div>
+                        <div class="small text-muted">Masuk pukul {{ $openSession->check_in_at->format('H:i') }} WIB ({{ $openSession->checkInLocation?->name ?? '-' }})</div>
                     @elseif($todaySessions->isNotEmpty())
                         <div class="h5 fw-bold text-success mb-0">Absensi Hari Ini Selesai</div>
                         <div class="small text-muted">{{ $todaySessions->count() }} sesi tercatat hari ini</div>
                     @else
-                        <div class="h5 fw-bold mb-0">Belum Check-in</div>
+                        <div class="h5 fw-bold mb-0">Belum Masuk</div>
                         <div class="small text-muted">Silakan lakukan absensi saat berada di lokasi tugas</div>
                     @endif
                 </div>
@@ -28,10 +28,35 @@
             @include('attendance.partials.schedule-countdown', ['countdown' => $countdown ?? null])
 
             <div class="d-grid gap-2">
-                <a href="{{ route('attendance.clock.index') }}" class="btn btn-primary btn-lg">
-                    <i class="bi bi-fingerprint me-1"></i>
-                    {{ $openSession ? 'Lakukan Check-out' : 'Buka Halaman Absensi' }}
-                </a>
+                @if(($statusInfo['action'] ?? null) === 'waiting_checkin')
+                    <a href="{{ route('attendance.clock.index') }}" class="btn btn-outline-secondary btn-lg">
+                        <i class="bi bi-lock-fill me-1"></i>
+                        Masuk Dibuka {{ $statusInfo['opens_at']?->format('H:i') ?? '' }} WIB
+                    </a>
+                    <div class="small text-muted bg-light border rounded px-3 py-2">
+                        <i class="bi bi-info-circle-fill text-primary me-1"></i>{{ $statusInfo['message'] }}
+                    </div>
+                @elseif(($statusInfo['action'] ?? null) === 'waiting_checkout')
+                    <a href="{{ route('attendance.clock.index') }}" class="btn btn-outline-secondary btn-lg">
+                        <i class="bi bi-lock-fill me-1"></i>
+                        Pulang Dibuka {{ $statusInfo['opens_at']?->format('H:i') ?? '' }} WIB
+                    </a>
+                    <div class="small text-muted bg-light border rounded px-3 py-2">
+                        <i class="bi bi-info-circle-fill text-primary me-1"></i>{{ $statusInfo['message'] }} Jika darurat (mogok/sakit), hubungi Admin atau ajukan Koreksi.
+                    </div>
+                @elseif(($statusInfo['action'] ?? null) === 'blocked')
+                    <a href="{{ route('recruitment.certificates.mine') }}" class="btn btn-outline-danger btn-lg">
+                        <i class="bi bi-lock-fill me-1"></i> Absensi Diblokir (Cek Kontrak)
+                    </a>
+                    <div class="small text-danger bg-danger-subtle border border-danger-subtle rounded px-3 py-2">
+                        <i class="bi bi-exclamation-octagon-fill me-1"></i>{{ $statusInfo['message'] }}
+                    </div>
+                @else
+                    <a href="{{ route('attendance.clock.index') }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-fingerprint me-1"></i>
+                        {{ $openSession ? 'Lakukan Absen Pulang' : 'Buka Halaman Absensi' }}
+                    </a>
+                @endif
                 <a href="{{ route('attendance.history.index') }}" class="btn btn-outline-secondary">
                     <i class="bi bi-clock-history me-1"></i> Lihat Riwayat &amp; Koreksi
                 </a>
@@ -77,7 +102,7 @@
                         @if($todaySch['is_working_day'])
                             <div class="row g-2 small mt-1">
                                 <div class="col-6">
-                                    <div class="text-muted" style="font-size: 0.75rem;">Jam Check-in ({{ $todaySch['day_name'] }})</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">Jam Masuk ({{ $todaySch['day_name'] }})</div>
                                     <div class="fw-bold text-primary">
                                         @if($todaySch['type'] === 'flexible' && $todaySch['latest_check_in'])
                                             {{ $todaySch['start_time'] }} – {{ $todaySch['latest_check_in'] }} WIB
@@ -87,7 +112,7 @@
                                     </div>
                                 </div>
                                 <div class="col-6">
-                                    <div class="text-muted" style="font-size: 0.75rem;">Jam Check-out</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">Jam Pulang</div>
                                     <div class="fw-bold text-dark">{{ $todaySch['end_time'] ? $todaySch['end_time'].' WIB' : 'Fleksibel' }}</div>
                                 </div>
                             </div>

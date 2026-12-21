@@ -126,6 +126,7 @@ class AttendanceGeoAndSessionTest extends TestCase
 
     public function test_haversine_dan_validasi_gps_tiga_zona_serta_challenge_tidak_diterbitkan_saat_gagal(): void
     {
+        $this->travelTo(now()->setTime(6, 5));
         $geo = app(GeofenceService::class);
         $this->assertSame(0.0, $geo->haversineMeters(-6.9175, 107.6191, -6.9175, 107.6191));
 
@@ -201,6 +202,8 @@ class AttendanceGeoAndSessionTest extends TestCase
 
     public function test_checkin_checkout_penuh_anti_replay_dan_anti_ganda(): void
     {
+        $this->travelTo(now()->setTime(5, 50));
+
         Http::fake([
             '127.0.0.1:8090/verify' => Http::response([
                 'ok' => true,
@@ -250,6 +253,9 @@ class AttendanceGeoAndSessionTest extends TestCase
                 'frames' => $fakeFrames,
             ])
             ->assertStatus(422);
+
+        // Pindah waktu ke jam pulang (15:05) untuk Check-out sesuai jadwal
+        $this->travelTo(now()->setTime(15, 5));
 
         // Preflight Check-out & submit
         $pfOut = $this->postJson(route('attendance.clock.preflight-geo'), [
@@ -383,5 +389,127 @@ class AttendanceGeoAndSessionTest extends TestCase
         $this->assertSame('next_check_in', $next['mode']);
         $this->assertStringContainsString('Senin', $next['target_label']);
         $this->assertStringContainsString('06:00 WIB', $next['target_label']);
+    }
+
+    public function test_pembatasan_waktu_checkin_dan_checkout_opsi_b(): void
+    {
+        Http::fake([
+            '127.0.0.1:8090/verify' => Http::response([
+                'ok' => true,
+                'verified' => true,
+                'similarity' => 0.89,
+                'antispoof_score' => 0.92,
+                'challenge_passed' => true,
+            ], 200),
+        ]);
+
+        $this->actingAs($this->driver);
+        $this->startSession();
+        $this->withCredentials();
+        $this->withCookie(config('session.cookie'), session()->getId());
+
+        // 1. Jam 04:30 (lebih dari 60 menit sebelum 06:00) -> Check-in ditolak CHECKIN_NOT_OPEN_YET
+        $this->travelTo(now()->setTime(4, 30));
+        $this->postJson(route('attendance.clock.preflight-geo'), [
+                'latitude' => -6.9175,
+                'longitude' => 107.6191,
+                'accuracy' => 10,
+            ])
+            ->assertStatus(422)
+            ->assertJsonPath('reason_code', 'CHECKIN_NOT_OPEN_YET');
+
+        // 2. Jam 05:15 (sudah masuk 60 menit sebelum 06:00) -> Check-in berhasil
+        $this->travelTo(now()->setTime(5, 15));
+        $pfIn = $this->postJson(route('attendance.clock.preflight-geo'), [
+                'latitude' => -6.9175,
+                'longitude' => 107.6191,
+                'accuracy' => 10,
+            ])->assertOk();
+
+        $fakeFrames = [
+            'data:image/jpeg;base64,'.base64_encode(str_repeat('a', 200)),
+            'data:image/jpeg;base64,'.base64_encode(str_repeat('b', 200)),
+        ];
+
+        $this->postJson(route('attendance.clock.submit'), [
+                'challenge_id' => $pfIn->json('challenge.id'),
+                'frames' => $fakeFrames,
+            ])->assertOk();
+
+        // 3. Jam 13:00 (sebelum jam pulang 15:00) dengan default policy 'block' -> Check-out ditolak CHECKOUT_NOT_OPEN_YET
+        $this->travelTo(now()->setTime(13, 0));
+        $this->postJson(route('attendance.clock.preflight-geo'), [
+                'latitude' => -6.9175,
+                'longitude' => 107.6191,
+                'accuracy' => 10,
+            ])
+            ->assertStatus(422)
+            ->assertJsonPath('reason_code', 'CHECKOUT_NOT_OPEN_YET');
+
+        // 4. Ubah kebijakan ke 'pending_review' -> Check-out awal jam 13:00 diizinkan namun masuk pending_review + flagged
+        \App\Support\SettingsRepository::set('early_checkout_policy', 'pending_review', 'attendance', 'string');
+        \App\Support\SettingsRepository::clearCache();
+
+        $pfOut = $this->postJson(route('attendance.clock.preflight-geo'), [
+                'latitude' => -6.9175,
+                'longitude' => 107.6191,
+                'accuracy' => 10,
+            ])->assertOk()->assertJsonPath('action', 'check_out');
+
+        $this->postJson(route('attendance.clock.submit'), [
+                'challenge_id' => $pfOut->json('challenge.id'),
+                'frames' => $fakeFrames,
+            ])->assertOk();
+
+        $this->assertDatabaseHas('attendance_sessions', [
+            'user_id' => $this->driver->id,
+            'status' => 'closed',
+            'validation_status' => 'pending_review',
+            'is_flagged' => true,
+        ]);
+    }
+
+    public function test_mode_passive_default_dan_retry_challenge_wajah_tanpa_ulang_gps(): void
+    {
+        $this->travelTo(now()->setTime(5, 50));
+
+        $this->actingAs($this->driver);
+        $this->startSession();
+        $this->withCredentials();
+        $this->withCookie(config('session.cookie'), session()->getId());
+
+        // 1. Default face_liveness_mode = passive -> hanya 1 langkah look_straight
+        $pf = $this->postJson(route('attendance.clock.preflight-geo'), [
+                'latitude' => -6.9175,
+                'longitude' => 107.6191,
+                'accuracy' => 10,
+            ])
+            ->assertOk()
+            ->assertJsonCount(1, 'challenge.steps')
+            ->assertJsonPath('challenge.steps.0.code', 'look_straight');
+
+        $preflightId = $pf->json('preflight_id');
+        $firstChallengeId = $pf->json('challenge.id');
+
+        // 2. Retry challenge tanpa ulang GPS menerbitkan challenge baru yang masih terikat pada preflight sama
+        $retry = $this->postJson(route('attendance.clock.retry-challenge'), [
+                'preflight_id' => $preflightId,
+            ])
+            ->assertOk()
+            ->assertJsonPath('ok', true);
+
+        $this->assertNotSame($firstChallengeId, $retry->json('challenge.id'));
+        $nextPreflightId = $retry->json('preflight_id');
+
+        // 3. Jika diubah ke active -> challenge memuat 2 langkah (look_straight + gerakan kepala)
+        \App\Support\SettingsRepository::set('face_liveness_mode', 'active', 'biometric', 'string');
+        \App\Support\SettingsRepository::clearCache();
+
+        $this->postJson(route('attendance.clock.retry-challenge'), [
+                'preflight_id' => $nextPreflightId,
+            ])
+            ->assertOk()
+            ->assertJsonCount(2, 'challenge.steps')
+            ->assertJsonPath('challenge.steps.0.code', 'look_straight');
     }
 }

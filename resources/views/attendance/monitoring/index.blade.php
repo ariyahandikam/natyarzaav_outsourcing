@@ -48,11 +48,11 @@
 <div class="row g-3">
     <div class="col-lg-8">
         <div class="kb-card">
-            <div class="p-3 border-bottom fw-semibold small">Sudah Check-in ({{ $sessions->count() }} sesi)</div>
+            <div class="p-3 border-bottom fw-semibold small">Sudah Masuk ({{ $sessions->count() }} sesi)</div>
             @if($sessions->isEmpty())
                 <div class="kb-empty-state">
                     <i class="bi bi-calendar2-check"></i>
-                    <div>Belum ada driver yang check-in pada tanggal ini.</div>
+                    <div>Belum ada driver yang absen masuk pada tanggal ini.</div>
                 </div>
             @else
                 <div class="table-responsive">
@@ -61,8 +61,8 @@
                             <tr>
                                 <th>Driver</th>
                                 <th>Lokasi</th>
-                                <th>Check-in</th>
-                                <th>Check-out</th>
+                                <th>Masuk</th>
+                                <th>Pulang</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
@@ -93,7 +93,7 @@
 
     <div class="col-lg-4">
         <div class="kb-card">
-            <div class="p-3 border-bottom fw-semibold small">Belum Check-in ({{ $absentDrivers->count() }} driver aktif)</div>
+            <div class="p-3 border-bottom fw-semibold small">Belum Masuk ({{ $absentDrivers->count() }} driver aktif)</div>
             @if($absentDrivers->isEmpty())
                 <div class="p-3 small text-success">Semua driver aktif sudah tercatat hadir.</div>
             @else
