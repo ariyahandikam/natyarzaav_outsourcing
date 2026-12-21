@@ -70,7 +70,7 @@
 
 <div class="kb-card">
     <div class="p-3 border-bottom d-none d-print-block">
-        <h2 class="h5 mb-0 fw-bold">Laporan Absensi Driver Angkot — KOBANTER</h2>
+        <h2 class="h5 mb-0 fw-bold">Laporan Absensi Driver — PT Natyarzaav</h2>
         <div class="small">Periode: {{ \Illuminate\Support\Carbon::parse($from)->format('d/m/Y') }} s/d {{ \Illuminate\Support\Carbon::parse($to)->format('d/m/Y') }} · Dicetak: {{ now()->format('d/m/Y H:i') }} WIB</div>
     </div>
 

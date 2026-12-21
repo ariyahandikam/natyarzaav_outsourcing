@@ -4,13 +4,13 @@
 @section('card_style', 'max-width: 560px;')
 
 @section('content')
-    <h2 class="h6 fw-semibold mb-1">Pendaftaran Mandiri Akun KOBANTER</h2>
+    <h2 class="h6 fw-semibold mb-1">Pendaftaran Mandiri Akun PT Natyarzaav</h2>
     <p class="text-muted small mb-3">
         Lengkapi data diri dan unggah dokumen pendukung. Pendaftaran akan diverifikasi oleh Admin sebelum akun diaktifkan dan password sementara diterbitkan.
     </p>
 
     @if($categories->isEmpty())
-        <div class="alert alert-info small mb-3">Pendaftaran mandiri sedang tidak dibuka. Hubungi Admin KOBANTER.</div>
+        <div class="alert alert-info small mb-3">Pendaftaran mandiri sedang tidak dibuka. Hubungi Admin PT Natyarzaav.</div>
     @else
         <form method="POST" action="{{ route('register.public.store') }}" enctype="multipart/form-data">
             @csrf
@@ -34,7 +34,7 @@
                     <input type="text" name="name" class="form-control" value="{{ old('name') }}" required>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label small fw-medium">Nomor Identitas KOBANTER (opsional)</label>
+                    <label class="form-label small fw-medium">Nomor Identitas PT Natyarzaav (opsional)</label>
                     <input type="text" name="identity_number" class="form-control" value="{{ old('identity_number') }}" placeholder="Isi jika sudah punya">
                 </div>
                 <div class="col-md-6">
@@ -47,14 +47,14 @@
                 </div>
 
                 <div class="col-12">
-                    <label class="form-label small fw-medium">Dokumen Pendukung (KTP / SIM / Kartu KOBANTER) *</label>
+                    <label class="form-label small fw-medium">Dokumen Pendukung (KTP / SIM / Kartu Identitas) *</label>
                     <div class="border rounded p-3 bg-light">
                         <div class="row g-2 mb-2">
                             <div class="col-5">
                                 <select name="document_types[]" class="form-select form-select-sm" required>
                                     <option value="ktp">KTP</option>
                                     <option value="sim">SIM</option>
-                                    <option value="kartu_kobanter">Kartu KOBANTER</option>
+                                    <option value="kartu_kobanter">Kartu Identitas PT Natyarzaav</option>
                                     <option value="lainnya">Lainnya</option>
                                 </select>
                             </div>
@@ -66,7 +66,7 @@
                             <div class="col-5">
                                 <select name="document_types[]" class="form-select form-select-sm">
                                     <option value="sim">SIM (opsional tambahan)</option>
-                                    <option value="kartu_kobanter">Kartu KOBANTER</option>
+                                    <option value="kartu_kobanter">Kartu Identitas PT Natyarzaav</option>
                                     <option value="ktp">KTP</option>
                                     <option value="lainnya">Lainnya</option>
                                 </select>

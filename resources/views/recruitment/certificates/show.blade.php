@@ -136,7 +136,7 @@
 @section('content')
 @php
     $effStatus = $certificate->effectiveStatus();
-    $orgName = $certificate->metadata_snapshot['organization_name'] ?? \App\Support\SettingsRepository::get('organization_name', 'Koperasi Bandung Tertib Baru (KOBANTER)');
+    $orgName = $certificate->metadata_snapshot['organization_name'] ?? \App\Support\SettingsRepository::get('organization_name', 'PT Natyarzaav');
 @endphp
 
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 no-print">
@@ -183,10 +183,10 @@
 
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom border-warning-subtle">
             <div class="d-flex align-items-center gap-2 text-start">
-                <div class="kb-cert-emblem d-inline-flex align-items-center justify-content-center rounded-circle text-white fw-bold">K</div>
+                <div class="kb-cert-emblem d-inline-flex align-items-center justify-content-center rounded-circle text-white fw-bold">N</div>
                 <div class="lh-sm">
                     <div class="kb-cert-org">{{ $orgName }}</div>
-                    <div class="text-muted" style="font-size: 0.75rem;">Sistem Informasi Terpadu KOBANTER</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">Natyarzaav Outsourcing</div>
                 </div>
             </div>
             <div class="text-center text-md-end small">
@@ -217,7 +217,7 @@
 
         <p class="mx-auto small text-dark mb-4" style="max-width: 720px; line-height: 1.6;">
             Telah memenuhi seluruh persyaratan rekrutmen, verifikasi identitas &amp; kelayakan mengemudi, serta mengikatkan diri dalam
-            <strong>Perjanjian Kemitraan Mitra Driver {{ $orgName }}</strong> dan dinyatakan berhak beroperasi sesuai ketentuan koperasi yang berlaku.
+            <strong>Perjanjian Kemitraan Mitra Driver {{ $orgName }}</strong> dan dinyatakan berhak beroperasi sesuai ketentuan perusahaan yang berlaku.
         </p>
 
         <div class="kb-cert-footer-grid text-start mt-3 pt-2 border-top border-warning-subtle">
@@ -227,7 +227,7 @@
                 </div>
                 <div class="small lh-sm text-start" style="max-width: 190px;">
                     <div class="fw-bold text-dark">Verifikasi Keaslian</div>
-                    <div class="text-muted" style="font-size: 0.73rem;">Pindai QR Code untuk memeriksa status aktif sertifikat secara langsung di server KOBANTER.</div>
+                    <div class="text-muted" style="font-size: 0.73rem;">Pindai QR Code untuk memeriksa status aktif sertifikat secara langsung di server PT Natyarzaav.</div>
                 </div>
             </div>
 

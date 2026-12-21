@@ -6,7 +6,7 @@
     <h2 class="h6 fw-semibold mb-1">Pemulihan Password</h2>
     <p class="text-muted small mb-3">
         Masukkan alamat email yang terdaftar pada akun Anda untuk menerima tautan reset password (apabila layanan SMTP aktif).
-        Jika akun Anda tidak menggunakan email, silakan hubungi <strong>Admin KOBANTER</strong> untuk penerbitan password sementara.
+        Jika akun Anda tidak menggunakan email, silakan hubungi <strong>Admin PT Natyarzaav</strong> untuk penerbitan password sementara.
     </p>
 
     <form method="POST" action="{{ route('password.email') }}">

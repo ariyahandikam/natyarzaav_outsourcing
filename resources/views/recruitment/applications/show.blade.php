@@ -266,7 +266,7 @@
                                 <input class="form-check-input" type="checkbox" name="check_orientation_completed" value="1" id="chkOri"
                                     @checked(old('check_orientation_completed', $application->check_orientation_completed))>
                                 <label class="form-check-label" for="chkOri">
-                                    <strong>Briefing Tata Tertib &amp; Orientasi KOBANTER</strong> telah diikuti calon mitra
+                                    <strong>Briefing Tata Tertib &amp; Orientasi PT Natyarzaav</strong> telah diikuti calon mitra
                                 </label>
                             </div>
                             <div class="row g-2 align-items-center mt-2">

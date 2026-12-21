@@ -4,7 +4,7 @@
 
 @section('content')
     <h2 class="h6 fw-semibold mb-1">Masuk ke Sistem</h2>
-    <p class="text-muted small mb-4">Gunakan username atau nomor identitas KOBANTER Anda.</p>
+    <p class="text-muted small mb-4">Gunakan username atau nomor identitas PT Natyarzaav Anda.</p>
 
     <form method="POST" action="{{ route('login') }}">
         @csrf

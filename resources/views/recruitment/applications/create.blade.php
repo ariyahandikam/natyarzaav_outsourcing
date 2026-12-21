@@ -2,7 +2,7 @@
 
 @section('title', 'Input Calon Mitra Driver')
 @section('page_title', 'Input Calon Mitra Driver (Kantor)')
-@section('page_subtitle', 'Pendaftaran langsung di kantor KOBANTER untuk calon driver baru')
+@section('page_subtitle', 'Pendaftaran langsung di kantor PT Natyarzaav untuk calon driver baru')
 
 @section('content')
 <div class="kb-card p-4">
@@ -68,7 +68,7 @@
                 <input type="number" name="experience_years" class="form-control form-control-sm" min="0" max="60" value="{{ old('experience_years') }}">
             </div>
             <div class="col-md-3">
-                <label class="form-label small fw-medium">No. Identitas KOBANTER (Opsional)</label>
+                <label class="form-label small fw-medium">No. Identitas PT Natyarzaav (Opsional)</label>
                 <input type="text" name="identity_number" class="form-control form-control-sm" value="{{ old('identity_number') }}" placeholder="Otomatis jika kosong">
             </div>
 

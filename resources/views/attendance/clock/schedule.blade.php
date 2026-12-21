@@ -20,7 +20,7 @@
                 <div class="text-muted mb-2"><i class="bi bi-calendar-x fs-1"></i></div>
                 <div class="fw-semibold mb-1">Belum Ada Jadwal Kerja Aktif</div>
                 <div class="small text-muted mb-3">
-                    Anda belum memiliki penugasan jadwal kerja untuk hari ini. Silakan hubungi Admin KOBANTER.
+                    Anda belum memiliki penugasan jadwal kerja untuk hari ini. Silakan hubungi Admin PT Natyarzaav.
                 </div>
                 <a href="{{ route('attendance.clock.index') }}" class="btn btn-sm btn-outline-primary">
                     <i class="bi bi-geo-alt me-1"></i> Ke Halaman Absensi

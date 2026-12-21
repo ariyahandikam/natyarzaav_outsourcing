@@ -1,18 +1,18 @@
 @extends('layouts.guest')
 
-@section('title', 'Verifikasi Sertifikat Mitra Driver KOBANTER')
+@section('title', 'Verifikasi Sertifikat Mitra Driver PT Natyarzaav')
 
 @section('content')
     <div class="text-center mb-3">
         <div class="small text-uppercase text-muted fw-semibold">Verifikasi Resmi Keaslian Sertifikat</div>
-        <h2 class="h6 fw-bold mb-0">Koperasi Bandung Tertib Baru (KOBANTER)</h2>
+        <h2 class="h6 fw-bold mb-0">PT Natyarzaav</h2>
     </div>
 
     @if(! $certificate)
         <div class="alert alert-danger text-center py-4">
             <i class="bi bi-x-octagon-fill fs-1 d-block mb-2"></i>
             <div class="fw-bold fs-6">SERTIFIKAT TIDAK DITEMUKAN</div>
-            <div class="small mt-1">Kode verifikasi tidak terdaftar pada sistem KOBANTER. Harap waspada terhadap sertifikat tidak resmi.</div>
+            <div class="small mt-1">Kode verifikasi tidak terdaftar pada sistem PT Natyarzaav. Harap waspada terhadap sertifikat tidak resmi.</div>
         </div>
     @else
         @php $status = $certificate->effectiveStatus(); @endphp
@@ -33,7 +33,7 @@
             <div class="alert alert-danger text-center py-3 mb-3">
                 <i class="bi bi-slash-circle-fill fs-1 d-block mb-1"></i>
                 <div class="fw-bold fs-5">DICABUT / TIDAK BERLAKU</div>
-                <div class="small">Sertifikat ini telah dicabut oleh KOBANTER dan tidak berlaku lagi.</div>
+                <div class="small">Sertifikat ini telah dicabut oleh PT Natyarzaav dan tidak berlaku lagi.</div>
             </div>
         @endif
 
@@ -43,10 +43,10 @@
                 <dd class="col-7 font-monospace fw-semibold">{{ $certificate->certificate_number }}</dd>
                 <dt class="col-5 text-muted">Nama Mitra</dt>
                 <dd class="col-7 fw-bold">{{ $certificate->holder_name }}</dd>
-                <dt class="col-5 text-muted">ID Mitra KOBANTER</dt>
+                <dt class="col-5 text-muted">ID Mitra PT Natyarzaav</dt>
                 <dd class="col-7 font-monospace">{{ $certificate->holder_identity_number ?? '-' }}</dd>
                 <dt class="col-5 text-muted">Trayek / Unit</dt>
-                <dd class="col-7">{{ $certificate->route_info ?? 'Mitra Driver KOBANTER' }}</dd>
+                <dd class="col-7">{{ $certificate->route_info ?? 'Mitra Driver PT Natyarzaav' }}</dd>
                 <dt class="col-5 text-muted">Tanggal Terbit</dt>
                 <dd class="col-7">{{ $certificate->issued_at->translatedFormat('d F Y') }}</dd>
                 <dt class="col-5 text-muted">Berlaku Hingga</dt>

@@ -2,7 +2,7 @@
 
 @section('title', 'Dashboard Admin')
 @section('page_title', 'Dashboard Operasional')
-@section('page_subtitle', 'Ringkasan aktual absensi Driver Angkot KOBANTER — ' . \Illuminate\Support\Carbon::parse($today)->translatedFormat('l, d F Y'))
+@section('page_subtitle', 'Ringkasan aktual absensi Driver PT Natyarzaav — ' . \Illuminate\Support\Carbon::parse($today)->translatedFormat('l, d F Y'))
 
 @section('content')
 @if($activeLocationsCount === 0)

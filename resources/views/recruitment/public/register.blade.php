@@ -1,6 +1,6 @@
 @extends('layouts.guest')
 
-@section('title', 'Rekrutmen Mitra Driver KOBANTER')
+@section('title', 'Rekrutmen Mitra Driver PT Natyarzaav')
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-2">
@@ -8,7 +8,7 @@
         <a href="{{ route('recruitment.public.status') }}" class="small text-decoration-none">Cek Status</a>
     </div>
     <p class="text-muted small mb-3">
-        Lengkapi biodata dan unggah dokumen KTP &amp; SIM aktif. Akun driver dan <strong>Sertifikat Mitra Driver</strong> akan diterbitkan setelah lolos seleksi dan kontrak ditandatangani di kantor KOBANTER.
+        Lengkapi biodata dan unggah dokumen KTP &amp; SIM aktif. Akun driver dan <strong>Sertifikat Mitra Driver</strong> akan diterbitkan setelah lolos seleksi dan kontrak ditandatangani di kantor PT Natyarzaav.
     </p>
 
     <form method="POST" action="{{ route('recruitment.public.store') }}" enctype="multipart/form-data">

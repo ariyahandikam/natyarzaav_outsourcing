@@ -20,7 +20,7 @@ class EnsureUserIsActive
 
             return redirect()
                 ->route('login')
-                ->withErrors(['login' => 'Akun Anda telah dinonaktifkan. Silakan hubungi Admin KOBANTER.']);
+                ->withErrors(['login' => 'Akun Anda telah dinonaktifkan. Silakan hubungi Admin PT Natyarzaav.']);
         }
 
         return $next($request);

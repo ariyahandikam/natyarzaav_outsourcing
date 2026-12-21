@@ -228,7 +228,7 @@ class RecruitmentController extends Controller
                 $errors['check_physical_id_verified'] = 'Verifikasi fisik KTP & SIM asli wajib dicentang sebelum meluluskan calon.';
             }
             if (! $orientationOk) {
-                $errors['check_orientation_completed'] = 'Briefing tata tertib & orientasi KOBANTER wajib dicentang sebelum meluluskan calon.';
+                $errors['check_orientation_completed'] = 'Briefing tata tertib & orientasi PT Natyarzaav wajib dicentang sebelum meluluskan calon.';
             }
             if ($drivingTest === 'failed' || $drivingTest === 'pending') {
                 $errors['check_driving_test'] = 'Status uji mengemudi harus Lulus atau Tidak Diperlukan (waived) sebelum meluluskan calon.';

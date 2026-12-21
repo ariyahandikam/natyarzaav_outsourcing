@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Masuk') — KOBANTER Integrated System</title>
+    <title>@yield('title', 'Masuk') — Natyarzaav Outsourcing</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
@@ -12,10 +12,10 @@
     <div class="kb-auth-card" style="@yield('card_style', '')">
         <div class="d-flex align-items-center justify-content-between gap-2 mb-4">
             <a href="{{ route('home') }}" class="d-flex align-items-center gap-3 text-decoration-none text-dark">
-                <span class="kb-brand-mark" style="width: 44px; height: 44px; font-size: 1.2rem;">K</span>
+                <span class="kb-brand-mark" style="width: 44px; height: 44px; font-size: 1.2rem;">N</span>
                 <div>
-                    <h1 class="h5 fw-bold mb-0">KOBANTER</h1>
-                    <div class="text-muted small">Koperasi Bandung Tertib Baru</div>
+                    <h1 class="h5 fw-bold mb-0">Natyarzaav Outsourcing</h1>
+                    <div class="text-muted small">PT Natyarzaav</div>
                 </div>
             </a>
             <a href="{{ route('home') }}" class="small text-muted text-decoration-none flex-shrink-0" title="Kembali ke Beranda">

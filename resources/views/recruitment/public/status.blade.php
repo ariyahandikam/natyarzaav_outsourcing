@@ -67,7 +67,7 @@
                 </form>
             @elseif($application->status === 'passed')
                 <div class="alert alert-success mt-3 mb-0 py-2">
-                    Selamat! Anda <strong>Lulus Seleksi</strong>. Silakan datang ke kantor KOBANTER dengan membawa KTP &amp; SIM asli untuk penandatanganan Kontrak Kerja Mitra Driver.
+                    Selamat! Anda <strong>Lulus Seleksi</strong>. Silakan datang ke kantor PT Natyarzaav dengan membawa KTP &amp; SIM asli untuk penandatanganan Kontrak Kerja Mitra Driver.
                 </div>
             @elseif($application->status === 'contracted' && $application->contract)
                 <div class="alert alert-info mt-3 mb-0 py-2">

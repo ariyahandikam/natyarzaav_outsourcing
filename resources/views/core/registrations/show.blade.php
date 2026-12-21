@@ -97,14 +97,14 @@
                 <form method="POST" action="{{ route('registrations.approve', $registration) }}">
                     @csrf
                     <div class="mb-2">
-                        <label class="form-label small">Nomor Identitas KOBANTER (dapat diisi/dikoreksi)</label>
+                        <label class="form-label small">Nomor Identitas PT Natyarzaav (dapat diisi/dikoreksi)</label>
                         <input type="text" name="identity_number" class="form-control form-control-sm" value="{{ old('identity_number', $registration->identity_number) }}">
                     </div>
                     <div class="mb-2">
                         <label class="form-label small">Status Verifikasi Identitas *</label>
                         <select name="identity_check" class="form-select form-select-sm" required>
                             <option value="verified">Terverifikasi Cocok dengan Dokumen</option>
-                            <option value="unverified">Belum Ada Nomor Identitas KOBANTER</option>
+                            <option value="unverified">Belum Ada Nomor Identitas PT Natyarzaav</option>
                         </select>
                     </div>
                     <div class="mb-3">

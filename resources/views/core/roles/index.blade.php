@@ -2,7 +2,7 @@
 
 @section('title', 'Hak Akses Role')
 @section('page_title', 'Hak Akses Role')
-@section('page_subtitle', 'Atur modul yang dapat diakses oleh setiap role di sistem KOBANTER')
+@section('page_subtitle', 'Atur modul yang dapat diakses oleh setiap role di sistem Natyarzaav Outsourcing')
 
 @section('content')
 @php

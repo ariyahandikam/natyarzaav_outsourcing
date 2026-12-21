@@ -21,7 +21,7 @@
                     <div>
                         <h2 class="h6 fw-bold mb-1">Selamat Datang, {{ auth()->user()->name }}!</h2>
                         <p class="small text-muted mb-0">
-                            Anda baru saja masuk menggunakan <strong>password sementara</strong> dari Admin KOBANTER. Silakan pilih salah satu opsi di bawah untuk melanjutkan:
+                            Anda baru saja masuk menggunakan <strong>password sementara</strong> dari Admin PT Natyarzaav. Silakan pilih salah satu opsi di bawah untuk melanjutkan:
                         </p>
                     </div>
                 </div>

@@ -2,7 +2,7 @@
 
 @section('title', 'Dashboard Pimpinan')
 @section('page_title', 'Dashboard Eksekutif Pimpinan')
-@section('page_subtitle', 'Ringkasan kehadiran Driver Angkot KOBANTER (mode baca saja) — ' . \Illuminate\Support\Carbon::parse($today)->translatedFormat('d F Y'))
+@section('page_subtitle', 'Ringkasan kehadiran Driver PT Natyarzaav (mode baca saja) — ' . \Illuminate\Support\Carbon::parse($today)->translatedFormat('d F Y'))
 
 @section('content')
 <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-3 mb-4">

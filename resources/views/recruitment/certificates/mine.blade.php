@@ -23,7 +23,7 @@
                 <div class="kb-empty-state py-4">
                     <i class="bi bi-award"></i>
                     <div class="fw-medium text-dark mb-1">Sertifikat belum tersedia</div>
-                    <div class="small">Sertifikat Mitra Driver akan muncul otomatis setelah Kontrak Kerja Anda ditandatangani di kantor dan diaktifkan oleh Admin KOBANTER.</div>
+                    <div class="small">Sertifikat Mitra Driver akan muncul otomatis setelah Kontrak Kerja Anda ditandatangani di kantor dan diaktifkan oleh Admin PT Natyarzaav.</div>
                 </div>
             @else
                 <div class="d-flex flex-column gap-3">

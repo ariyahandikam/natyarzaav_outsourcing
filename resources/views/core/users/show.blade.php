@@ -18,7 +18,7 @@
             </div>
 
             <dl class="row small mb-0">
-                <dt class="col-sm-4 text-muted">Nomor Identitas KOBANTER</dt>
+                <dt class="col-sm-4 text-muted">Nomor Identitas PT Natyarzaav</dt>
                 <dd class="col-sm-8 font-monospace">{{ $user->identity_number ?? '—' }}</dd>
                 <dt class="col-sm-4 text-muted">Role Sistem</dt>
                 <dd class="col-sm-8">{{ $user->getRoleNames()->implode(', ') }}</dd>

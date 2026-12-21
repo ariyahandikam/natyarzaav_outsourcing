@@ -101,7 +101,7 @@ class RegistrationController extends Controller
 
         return redirect()
             ->route('login')
-            ->with('success', 'Pendaftaran berhasil dikirim. Admin KOBANTER akan memverifikasi dokumen Anda sebelum mengaktifkan akun dan memberikan password awal.');
+            ->with('success', 'Pendaftaran berhasil dikirim. Admin PT Natyarzaav akan memverifikasi dokumen Anda sebelum mengaktifkan akun dan memberikan password awal.');
     }
 
     public function index(Request $request): View

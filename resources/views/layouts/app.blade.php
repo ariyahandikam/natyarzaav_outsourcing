@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Dashboard') — KOBANTER Integrated System</title>
+    <title>@yield('title', 'Dashboard') — Natyarzaav Outsourcing</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
@@ -22,7 +22,7 @@
     $canSystem = $authUser->can('roles.manage') || $authUser->can('settings.manage') || $authUser->can('audit.view');
     $hasManagementAccess = $canUsersDriver || $canRecruitment || $canLocations || $canPresensiAdmin || $canSystem;
     $isPengguna = ! $hasManagementAccess && $canSelfAttendance;
-    $orgName = \App\Support\SettingsRepository::get('organization_name', 'KOBANTER');
+    $orgName = \App\Support\SettingsRepository::get('organization_name', 'PT Natyarzaav');
 @endphp
 <body class="{{ $isPengguna ? 'kb-has-bottom-nav' : '' }}">
 
@@ -31,10 +31,10 @@
 <div class="kb-shell">
     <aside class="kb-sidebar" id="kbSidebar">
         <a href="{{ route('dashboard') }}" class="kb-sidebar-brand">
-            <span class="kb-brand-mark">K</span>
+            <span class="kb-brand-mark">N</span>
             <div class="lh-sm">
-                <div class="fw-bold" style="font-size: 0.95rem;">KOBANTER</div>
-                <small class="text-secondary" style="font-size: 0.72rem;">Integrated System</small>
+                <div class="fw-bold" style="font-size: 0.95rem;">Natyarzaav</div>
+                <small class="text-secondary" style="font-size: 0.72rem;">Outsourcing</small>
             </div>
         </a>
 
@@ -195,7 +195,7 @@
                         <i class="bi bi-list fs-5"></i>
                     </button>
                 @else
-                    <span class="kb-brand-mark d-lg-none" style="width: 32px; height: 32px; font-size: 0.9rem;">K</span>
+                    <span class="kb-brand-mark d-lg-none" style="width: 32px; height: 32px; font-size: 0.9rem;">N</span>
                 @endif
                 <div>
                     <h1 class="h6 mb-0 fw-semibold">@yield('page_title', 'Dashboard')</h1>
@@ -260,7 +260,7 @@
                     ];
                     $loginUrl = route('login');
                     $copyLines = [
-                        'Halo ' . ($tpInfo['name'] ?? 'Mitra KOBANTER') . ', akun KOBANTER Anda sudah aktif.',
+                        'Halo ' . ($tpInfo['name'] ?? 'Mitra PT Natyarzaav') . ', akun Natyarzaav Outsourcing Anda sudah aktif.',
                         'Link Login: ' . $loginUrl,
                     ];
                     if (! empty($tpInfo['username'])) {
@@ -391,7 +391,7 @@
 
         <footer class="px-4 py-2 border-top bg-white text-muted small d-flex justify-content-between no-print">
             <span>&copy; {{ date('Y') }} {{ $orgName }}</span>
-            <span>MVP Tahap 1 · Lokal Laragon</span>
+            <span>Natyarzaav Outsourcing</span>
         </footer>
     </div>
 </div>

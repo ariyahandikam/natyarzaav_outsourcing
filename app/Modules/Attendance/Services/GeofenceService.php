@@ -142,7 +142,7 @@ class GeofenceService
                 'needs_retry' => false,
                 'zone' => null,
                 'reason_code' => 'NO_ASSIGNED_LOCATION',
-                'message' => 'Anda belum memiliki penugasan lokasi absensi yang aktif hari ini. Hubungi Admin KOBANTER.',
+                'message' => 'Anda belum memiliki penugasan lokasi absensi yang aktif hari ini. Hubungi Admin PT Natyarzaav.',
                 'preflight' => $preflight,
             ];
         }

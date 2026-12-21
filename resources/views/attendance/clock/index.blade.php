@@ -14,7 +14,7 @@
     if ($statusInfo['action'] === 'blocked') {
         $lockReason = $statusInfo['message'] ?? 'Absensi diblokir sesuai status kontrak kerja Anda.';
     } elseif (! ($faceHealth['online'] ?? false)) {
-        $lockReason = 'Layanan verifikasi wajah sedang tidak aktif. Hubungi Admin KOBANTER.';
+        $lockReason = 'Layanan verifikasi wajah sedang tidak aktif. Hubungi Admin PT Natyarzaav.';
     } elseif (! $user->approvedFaceProfile) {
         $lockReason = 'Data wajah Anda belum terdaftar atau belum disetujui Admin.';
     } elseif ($activeLocations->isEmpty()) {

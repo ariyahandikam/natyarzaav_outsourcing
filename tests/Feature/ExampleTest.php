@@ -11,7 +11,7 @@ class ExampleTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk()
-            ->assertSee('KOBANTER')
+            ->assertSee('Natyarzaav')
             ->assertSee(route('login'), false)
             ->assertSee(route('recruitment.public.create'), false)
             ->assertSee(route('recruitment.public.status'), false);

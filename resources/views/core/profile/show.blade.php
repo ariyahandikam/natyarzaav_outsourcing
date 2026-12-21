@@ -29,7 +29,7 @@
         <div class="kb-card p-4">
             <h3 class="h6 fw-semibold mb-3">Detail Akun</h3>
             <dl class="row mb-0 small">
-                <dt class="col-sm-4 text-muted">Nomor Identitas KOBANTER</dt>
+                <dt class="col-sm-4 text-muted">Nomor Identitas PT Natyarzaav</dt>
                 <dd class="col-sm-8">{{ $user->identity_number ?? '—' }}</dd>
                 <dt class="col-sm-4 text-muted">Nomor HP</dt>
                 <dd class="col-sm-8">{{ $user->phone ?? '—' }}</dd>

@@ -54,7 +54,7 @@ class ReportController extends Controller
             'rows_count' => $rows->count(),
         ]);
 
-        $filename = "laporan-absensi-kobanter-{$from}-sd-{$to}.csv";
+        $filename = "laporan-absensi-natyarzaav-{$from}-sd-{$to}.csv";
 
         return response()->streamDownload(function () use ($rows) {
             $handle = fopen('php://output', 'w');

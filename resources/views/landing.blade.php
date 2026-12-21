@@ -1,13 +1,13 @@
 @php
-    $orgName = \App\Support\SettingsRepository::get('organization_name', 'Koperasi Bandung Tertib Baru (KOBANTER)');
+    $orgName = \App\Support\SettingsRepository::get('organization_name', 'PT Natyarzaav');
 @endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Portal resmi Koperasi Bandung Tertib Baru (KOBANTER) untuk presensi lapangan mitra driver, rekrutmen, kontrak kemitraan, dan verifikasi sertifikat.">
-    <title>KOBANTER — Portal Operasional &amp; Kemitraan Driver</title>
+    <meta name="description" content="Portal resmi PT Natyarzaav (Natyarzaav Outsourcing) untuk presensi lapangan mitra driver, rekrutmen, kontrak kemitraan, dan verifikasi sertifikat.">
+    <title>Natyarzaav Outsourcing — Portal Operasional &amp; Kemitraan Driver</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,10 +21,10 @@
     <div class="kb-lp-container">
         <div class="kb-lp-nav-inner">
             <a href="{{ route('home') }}" class="kb-lp-brand">
-                <span class="kb-lp-brand-mark" aria-hidden="true">K</span>
+                <span class="kb-lp-brand-mark" aria-hidden="true">N</span>
                 <div>
-                    <div class="kb-lp-brand-name">KOBANTER</div>
-                    <div class="kb-lp-brand-sub">Koperasi Bandung Tertib Baru</div>
+                    <div class="kb-lp-brand-name">Natyarzaav</div>
+                    <div class="kb-lp-brand-sub">PT Natyarzaav · Outsourcing</div>
                 </div>
             </a>
 
@@ -66,7 +66,7 @@
                 <div class="col-lg-7">
                     <div class="kb-lp-eyebrow kb-lp-mono">
                         <span class="kb-lp-eyebrow-rule" aria-hidden="true"></span>
-                        <span>Bandung · Portal Operasional Koperasi</span>
+                        <span>PT Natyarzaav · Portal Operasional Outsourcing</span>
                     </div>
 
                     <h1 class="kb-lp-h1">
@@ -95,7 +95,7 @@
                 </div>
 
                 <div class="col-lg-5">
-                    <div class="kb-lp-preview-frame" aria-label="Gambaran antarmuka operasional KOBANTER">
+                    <div class="kb-lp-preview-frame" aria-label="Gambaran antarmuka operasional PT Natyarzaav">
                         <div class="kb-lp-preview-topbar kb-lp-mono">
                             <span><span class="kb-lp-live-dot" aria-hidden="true"></span>OPERASIONAL HARIAN</span>
                             <span id="kbLpClock">{{ now()->timezone('Asia/Jakarta')->format('H:i') }} WIB</span>
@@ -136,7 +136,7 @@
 
                             <div class="kb-lp-sheet-foot">
                                 <span>Tersinkron ke monitoring admin</span>
-                                <span class="kb-lp-mono">KBT-SYS</span>
+                                <span class="kb-lp-mono">NTZ-SYS</span>
                             </div>
                         </div>
 
@@ -410,7 +410,7 @@
             <div class="row align-items-end justify-content-between g-3 mb-4 mb-lg-5 kb-rek-reveal">
                 <div class="col-lg-7">
                     <div class="kb-lp-section-kicker kb-lp-mono">Pendaftaran Calon Pengemudi</div>
-                    <h2 class="kb-lp-h2">Empat tahap terarah menuju kemitraan resmi KOBANTER.</h2>
+                    <h2 class="kb-lp-h2">Empat tahap terarah menuju kemitraan resmi PT Natyarzaav.</h2>
                     <p class="kb-lp-section-lead">
                         Mulai dari unggah berkas secara daring hingga penandatanganan kontrak di kantor — klik tiap tahap untuk melihat alurnya.
                     </p>
@@ -468,7 +468,7 @@
                                     <span class="kb-rek-step-title">Tanda Tangan Kontrak di Kantor</span>
                                     <span class="kb-rek-step-tag kb-lp-mono">Tatap Muka</span>
                                 </span>
-                                <span class="kb-rek-step-desc d-block">Pelamar yang lulus seleksi hadir ke kantor KOBANTER membawa KTP &amp; SIM asli untuk pengesahan Perjanjian Kemitraan.</span>
+                                <span class="kb-rek-step-desc d-block">Pelamar yang lulus seleksi hadir ke kantor PT Natyarzaav membawa KTP &amp; SIM asli untuk pengesahan Perjanjian Kemitraan.</span>
                             </span>
                             <span class="kb-rek-step-progress" aria-hidden="true"></span>
                         </button>
@@ -554,12 +554,12 @@
                                     <div class="d-flex align-items-center justify-content-between mb-2">
                                         <div>
                                             <div class="kb-lp-mono text-muted" style="font-size: 0.68rem;">PERJANJIAN KEMITRAAN MITRA DRIVER</div>
-                                            <div class="fw-bold small text-dark">No. PKM/KBT/{{ date('Y') }}/0142</div>
+                                            <div class="fw-bold small text-dark">No. NTZ/KMD/{{ date('Y') }}/0142</div>
                                         </div>
                                         <i class="bi bi-file-earmark-text fs-5 text-primary"></i>
                                     </div>
                                     <div class="small text-secondary" style="font-size: 0.76rem;">
-                                        Penandatanganan resmi di kantor KOBANTER dengan verifikasi KTP &amp; SIM asli sebelum aktivasi operasional.
+                                        Penandatanganan resmi di kantor PT Natyarzaav dengan verifikasi KTP &amp; SIM asli sebelum aktivasi operasional.
                                     </div>
                                     <div class="kb-rek-sig-box">
                                         <div>
@@ -579,8 +579,8 @@
                                     <div class="d-flex align-items-start justify-content-between gap-3">
                                         <div>
                                             <div class="kb-lp-cert-kicker kb-lp-mono">Sertifikat Mitra Driver Resmi</div>
-                                            <div class="fw-bold" style="font-size: 0.96rem;">KOBANTER · Bandung</div>
-                                            <div class="kb-lp-mono mt-1" style="font-size: 0.74rem; color: #99d5ce;">KBT-CERT-{{ date('Y') }}-0142</div>
+                                            <div class="fw-bold" style="font-size: 0.96rem;">PT Natyarzaav</div>
+                                            <div class="kb-lp-mono mt-1" style="font-size: 0.74rem; color: #99d5ce;">CERT/NTZ/MD/{{ date('Y') }}/0142</div>
                                             <div class="d-inline-flex align-items-center gap-2 mt-3 px-2 py-1 rounded" style="background: rgba(255,255,255,0.1); font-size: 0.72rem;">
                                                 <span class="kb-lp-live-dot m-0" style="background: #2dd4bf;"></span>
                                                 <span>Akun Aktif · Siap Absensi Lapangan</span>
@@ -643,7 +643,7 @@
                                 </a>
 
                                 <div class="d-flex align-items-center justify-content-between gap-2 small mt-3 pt-3 border-top" style="border-color: var(--lp-border) !important;">
-                                    <span class="text-secondary">Kategori anggota koperasi / lainnya?</span>
+                                    <span class="text-secondary">Kategori personel / lainnya?</span>
                                     <a href="{{ route('register.public') }}" class="kb-lp-inline-link flex-shrink-0">Daftar Mandiri</a>
                                 </div>
                             </div>
@@ -684,7 +684,7 @@
                 </div>
                 <div class="col-lg-5">
                     <p class="kb-lp-section-lead">
-                        Masuk menggunakan username atau nomor identitas KOBANTER Anda. Sistem menampilkan ruang kerja sesuai kewenangan masing-masing.
+                        Masuk menggunakan username atau nomor identitas PT Natyarzaav Anda. Sistem menampilkan ruang kerja sesuai kewenangan masing-masing.
                     </p>
                 </div>
             </div>
@@ -721,7 +721,7 @@
                         <span class="kb-lp-role-dot is-slate" aria-hidden="true"></span>
                         <h3 class="kb-lp-role-title">Pengurus &amp; Pimpinan</h3>
                     </div>
-                    <p class="small text-secondary mb-0">Visibilitas operasional koperasi secara menyeluruh.</p>
+                    <p class="small text-secondary mb-0">Visibilitas operasional perusahaan secara menyeluruh.</p>
                     <ul class="kb-lp-role-list">
                         <li><i class="bi bi-check2" aria-hidden="true"></i><span>Pantau kehadiran driver harian secara real-time</span></li>
                         <li><i class="bi bi-check2" aria-hidden="true"></i><span>Rekapitulasi laporan kehadiran periodik</span></li>
@@ -733,7 +733,7 @@
             {{-- Bottom CTA Band --}}
             <div class="kb-lp-cta-band mt-5">
                 <div>
-                    <h2 class="kb-lp-cta-title">Sudah memiliki akun KOBANTER?</h2>
+                    <h2 class="kb-lp-cta-title">Sudah memiliki akun PT Natyarzaav?</h2>
                     <p class="kb-lp-cta-desc">
                         Masuk ke portal menggunakan username atau nomor identitas resmi Anda untuk mulai bekerja atau mencatat kehadiran hari ini.
                     </p>
@@ -767,8 +767,8 @@
             </div>
         </div>
         <div class="mt-3 pt-3 border-top d-flex flex-column flex-sm-row justify-content-between gap-2" style="border-color: var(--lp-border) !important;">
-            <span>&copy; {{ date('Y') }} KOBANTER. Seluruh hak cipta dilindungi.</span>
-            <span class="kb-lp-mono" style="font-size: 0.76rem;">KOBANTER Integrated System</span>
+            <span>&copy; {{ date('Y') }} PT Natyarzaav. Seluruh hak cipta dilindungi.</span>
+            <span class="kb-lp-mono" style="font-size: 0.76rem;">Natyarzaav Outsourcing</span>
         </div>
     </div>
 </footer>

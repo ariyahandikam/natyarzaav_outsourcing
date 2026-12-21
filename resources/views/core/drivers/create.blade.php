@@ -14,7 +14,7 @@
                 <input type="text" name="username" class="form-control" value="{{ old('username') }}" required>
             </div>
             <div class="col-md-6">
-                <label class="form-label small fw-medium">Nomor Identitas KOBANTER (opsional)</label>
+                <label class="form-label small fw-medium">Nomor Identitas PT Natyarzaav (opsional)</label>
                 <input type="text" name="identity_number" class="form-control" value="{{ old('identity_number') }}">
             </div>
             <div class="col-md-12">

@@ -43,7 +43,7 @@ class DriverContractService
     public function generateContractNumber(): string
     {
         $year = now()->format('Y');
-        $prefix = "KBT/KMD/{$year}/";
+        $prefix = "NTZ/KMD/{$year}/";
         $count = DriverContract::where('contract_number', 'like', $prefix.'%')->count() + 1;
 
         do {
@@ -57,7 +57,7 @@ class DriverContractService
     public function generateCertificateNumber(): string
     {
         $year = now()->format('Y');
-        $prefix = "CERT/KBT/MD/{$year}/";
+        $prefix = "CERT/NTZ/MD/{$year}/";
         $count = DriverCertificate::where('certificate_number', 'like', $prefix.'%')->count() + 1;
 
         do {
@@ -71,7 +71,7 @@ class DriverContractService
     public function generateIdentityNumber(): string
     {
         $year = now()->format('Y');
-        $prefix = "KBT-MD-{$year}-";
+        $prefix = "NTZ-MD-{$year}-";
         $count = User::where('identity_number', 'like', $prefix.'%')->count() + 1;
 
         do {
@@ -86,7 +86,7 @@ class DriverContractService
     {
         return (string) SettingsRepository::get(
             'contract_template_clauses',
-            "PASAL 1 — RUANG LINGKUP KEMITRAAN\nPihak Kedua bertindak sebagai Mitra Driver resmi di bawah naungan Koperasi Bandung Tertib Baru (KOBANTER)."
+            "PASAL 1 — RUANG LINGKUP KEMITRAAN\nPihak Kedua bertindak sebagai Mitra Driver resmi di bawah naungan PT Natyarzaav."
         );
     }
 
@@ -218,7 +218,7 @@ class DriverContractService
                 'check_physical_id_verified' => true,
                 'check_driving_test' => 'waived',
                 'check_orientation_completed' => true,
-                'assessment_notes' => 'Jalur cepat (fast-track) migrasi sopir eksisting KOBANTER.',
+                'assessment_notes' => 'Jalur cepat (fast-track) migrasi driver eksisting PT Natyarzaav.',
                 'reviewed_by' => $actor->id,
                 'reviewed_at' => now(),
                 'passed_at' => now(),
@@ -407,12 +407,12 @@ class DriverContractService
                 'route_info' => $contract->route_info ?? $driver->profile?->route_info,
                 'issued_at' => now()->toDateString(),
                 'valid_until' => $contract->effective_until->toDateString(),
-                'signatory_name' => (string) SettingsRepository::get('certificate_signatory_name', 'Pengurus Koperasi Bandung Tertib Baru'),
-                'signatory_title' => (string) SettingsRepository::get('certificate_signatory_title', 'Ketua KOBANTER'),
+                'signatory_name' => (string) SettingsRepository::get('certificate_signatory_name', 'Pimpinan PT Natyarzaav'),
+                'signatory_title' => (string) SettingsRepository::get('certificate_signatory_title', 'Direktur Utama'),
                 'status' => 'active',
                 'issued_by' => $actor->id,
                 'metadata_snapshot' => [
-                    'organization_name' => (string) SettingsRepository::get('organization_name', 'Koperasi Bandung Tertib Baru (KOBANTER)'),
+                    'organization_name' => (string) SettingsRepository::get('organization_name', 'PT Natyarzaav'),
                     'contract_number' => $contract->contract_number,
                     'onboarding_channel' => $contract->onboarding_channel,
                     'effective_from' => $contract->effective_from->toDateString(),
@@ -575,7 +575,7 @@ class DriverContractService
                     'eligible' => false,
                     'status' => 'none',
                     'reason_code' => 'CONTRACT_REQUIRED',
-                    'message' => 'Anda belum memiliki Kontrak Kerja Mitra Driver yang aktif. Hubungi Admin KOBANTER untuk aktivasi kontrak dan sertifikat.',
+                    'message' => 'Anda belum memiliki Kontrak Kerja Mitra Driver yang aktif. Hubungi Admin PT Natyarzaav untuk aktivasi kontrak dan sertifikat.',
                     'flag' => null,
                     'contract' => null,
                     'days_remaining' => null,
@@ -586,7 +586,7 @@ class DriverContractService
                 'eligible' => true,
                 'status' => 'none',
                 'reason_code' => null,
-                'message' => 'Kontrak Kerja Mitra Driver belum diterbitkan. Segera lengkapi berkas dan kontrak di kantor KOBANTER.',
+                'message' => 'Kontrak Kerja Mitra Driver belum diterbitkan. Segera lengkapi berkas dan kontrak di kantor PT Natyarzaav.',
                 'flag' => null,
                 'contract' => null,
                 'days_remaining' => null,
@@ -630,7 +630,7 @@ class DriverContractService
                 'eligible' => false,
                 'status' => 'expired',
                 'reason_code' => 'CONTRACT_EXPIRED',
-                'message' => "Kontrak Kerja Mitra Driver ({$contract->contract_number}) telah kedaluwarsa dan melewati masa tenggang. Hubungi Admin KOBANTER untuk perpanjangan kontrak.",
+                'message' => "Kontrak Kerja Mitra Driver ({$contract->contract_number}) telah kedaluwarsa dan melewati masa tenggang. Hubungi Admin PT Natyarzaav untuk perpanjangan kontrak.",
                 'flag' => 'contract_expired',
                 'contract' => $contract,
                 'days_remaining' => $daysRemaining,
@@ -643,7 +643,7 @@ class DriverContractService
                 'eligible' => true,
                 'status' => 'expiring_soon',
                 'reason_code' => null,
-                'message' => "Kontrak Kerja Mitra Driver ({$contract->contract_number}) akan berakhir dalam {$daysRemaining} hari ({$contract->effective_until->format('d/m/Y')}). Segera lakukan perpanjangan di kantor KOBANTER.",
+                'message' => "Kontrak Kerja Mitra Driver ({$contract->contract_number}) akan berakhir dalam {$daysRemaining} hari ({$contract->effective_until->format('d/m/Y')}). Segera lakukan perpanjangan di kantor PT Natyarzaav.",
                 'flag' => null,
                 'contract' => $contract,
                 'days_remaining' => $daysRemaining,

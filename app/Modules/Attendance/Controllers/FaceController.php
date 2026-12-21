@@ -271,8 +271,8 @@ class FaceController extends Controller
             'ok' => true,
             'duplicate_review_required' => $profile->duplicate_suspect,
             'message' => $profile->duplicate_suspect
-                ? 'Registrasi wajah diterima dan masuk antrean verifikasi khusus Admin KOBANTER. Pastikan identitas resmi (KTP/SIM) Anda sudah sesuai.'
-                : 'Registrasi wajah berhasil diproses dan menunggu persetujuan Admin KOBANTER.',
+                ? 'Registrasi wajah diterima dan masuk antrean verifikasi khusus Admin PT Natyarzaav. Pastikan identitas resmi (KTP/SIM) Anda sudah sesuai.'
+                : 'Registrasi wajah berhasil diproses dan menunggu persetujuan Admin PT Natyarzaav.',
             'profile_id' => $profile->id,
         ]);
     }

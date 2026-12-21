@@ -2,8 +2,8 @@
 
 return [
     'organization' => [
-        'name' => 'Koperasi Bandung Tertib Baru (KOBANTER)',
-        'short_name' => 'KOBANTER',
+        'name' => 'PT Natyarzaav',
+        'short_name' => 'Natyarzaav Outsourcing',
     ],
 
     'biometric' => [

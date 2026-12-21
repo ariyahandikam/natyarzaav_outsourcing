@@ -23,8 +23,8 @@ class DemoSeeder extends Seeder
             ['username' => 'superadmin'],
             [
                 'identity_number' => 'DEMO-SA-001',
-                'name' => '[DEMO] Super Admin KOBANTER',
-                'email' => 'superadmin.demo@kobanter.local',
+                'name' => '[DEMO] Super Admin PT Natyarzaav',
+                'email' => 'superadmin.demo@natyarzaav.local',
                 'phone' => '080000000001',
                 'password' => Hash::make('SuperAdmin#2026'),
                 'user_category_id' => $catKaryawan->id,
@@ -40,7 +40,7 @@ class DemoSeeder extends Seeder
             [
                 'identity_number' => 'DEMO-ADM-001',
                 'name' => '[DEMO] Admin Operasional',
-                'email' => 'admin.demo@kobanter.local',
+                'email' => 'admin.demo@natyarzaav.local',
                 'phone' => '080000000002',
                 'password' => Hash::make('Admin#2026'),
                 'user_category_id' => $catKaryawan->id,
@@ -55,8 +55,8 @@ class DemoSeeder extends Seeder
             ['username' => 'pimpinan'],
             [
                 'identity_number' => 'DEMO-PMP-001',
-                'name' => '[DEMO] Pimpinan KOBANTER',
-                'email' => 'pimpinan.demo@kobanter.local',
+                'name' => '[DEMO] Pimpinan PT Natyarzaav',
+                'email' => 'pimpinan.demo@natyarzaav.local',
                 'phone' => '080000000003',
                 'password' => Hash::make('Pimpinan#2026'),
                 'user_category_id' => $catPengurus->id,

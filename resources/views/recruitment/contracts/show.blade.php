@@ -98,7 +98,7 @@
                         <i class="bi bi-pen me-1"></i> Aktivasi Kontrak &amp; Terbitkan Sertifikat Otomatis
                     </h2>
                     <p class="small text-muted mb-3">
-                        1) Klik <strong>Cetak Draft Kontrak (A4)</strong> di kanan atas untuk ditandatangani basah di kantor KOBANTER.<br>
+                        1) Klik <strong>Cetak Draft Kontrak (A4)</strong> di kanan atas untuk ditandatangani basah di kantor PT Natyarzaav.<br>
                         2) Unggah foto/scan kontrak bertanda tangan di bawah ini lalu klik <strong>Aktifkan Kontrak</strong>. Akun driver akan otomatis aktif dan <strong>Sertifikat Mitra Driver ber-QR</strong> langsung terbit.
                     </p>
                     <form method="POST" action="{{ route('recruitment.contracts.activate', $contract) }}" enctype="multipart/form-data">

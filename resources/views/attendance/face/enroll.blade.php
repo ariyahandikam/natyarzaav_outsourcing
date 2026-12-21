@@ -32,7 +32,7 @@
         <div class="kb-card p-4 mb-3">
             <h2 class="h6 fw-bold mb-2">1. Pemberitahuan &amp; Persetujuan Pemrosesan Data Biometrik ({{ $noticeVersion }})</h2>
             <div class="bg-light border rounded p-3 small mb-3">
-                <p class="mb-2"><strong>Tujuan:</strong> Data wajah digunakan khusus untuk verifikasi kehadiran (absensi) pada sistem internal Koperasi Bandung Tertib Baru (KOBANTER).</p>
+                <p class="mb-2"><strong>Tujuan:</strong> Data wajah digunakan khusus untuk verifikasi kehadiran (absensi) pada sistem internal PT Natyarzaav (Natyarzaav Outsourcing).</p>
                 <p class="mb-2"><strong>Data yang diproses:</strong> Template numerik (embedding) wajah terenkripsi, satu foto referensi untuk verifikasi Admin, foto bukti saat absensi, serta koordinat GPS hanya pada saat Anda menekan tombol absensi.</p>
                 <p class="mb-2"><strong>Keamanan &amp; Hak Akses:</strong> Template biometrik dienkripsi di server menggunakan kunci khusus terpisah dan hanya dapat diakses oleh sistem serta Admin berwenang (setiap akses tercatat di Audit Log).</p>
                 <p class="mb-0"><strong>Hak Pemilik Data:</strong> Anda berhak mencabut persetujuan dan meminta penghapusan template serta foto referensi wajah kapan saja melalui halaman ini.</p>
@@ -57,7 +57,7 @@
                     <div class="form-check mb-3">
                         <input class="form-check-input" type="checkbox" name="agree_biometric" value="1" id="agreeBio" required>
                         <label class="form-check-label small" for="agreeBio">
-                            Saya telah membaca pemberitahuan di atas dan menyetujui pemrosesan data biometrik wajah untuk keperluan absensi KOBANTER.
+                            Saya telah membaca pemberitahuan di atas dan menyetujui pemrosesan data biometrik wajah untuk keperluan absensi PT Natyarzaav.
                         </label>
                     </div>
                     <button type="submit" class="btn btn-primary btn-sm">Setujui &amp; Lanjutkan ke Registrasi Wajah</button>

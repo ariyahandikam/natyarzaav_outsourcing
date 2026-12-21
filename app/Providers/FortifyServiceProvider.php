@@ -78,7 +78,7 @@ class FortifyServiceProvider extends ServiceProvider
                 ], $user->id);
 
                 throw ValidationException::withMessages([
-                    Fortify::username() => ['Akun Anda berstatus nonaktif. Hubungi Admin KOBANTER untuk aktivasi kembali.'],
+                    Fortify::username() => ['Akun Anda berstatus nonaktif. Hubungi Admin PT Natyarzaav untuk aktivasi kembali.'],
                 ]);
             }
 
@@ -86,7 +86,7 @@ class FortifyServiceProvider extends ServiceProvider
                 AuditLogger::log('core', 'auth.login_blocked_temp_expired', $user, null, null, $user->id);
 
                 throw ValidationException::withMessages([
-                    Fortify::username() => ['Password sementara Anda telah kedaluwarsa. Minta Admin KOBANTER menerbitkan ulang password sementara.'],
+                    Fortify::username() => ['Password sementara Anda telah kedaluwarsa. Minta Admin PT Natyarzaav menerbitkan ulang password sementara.'],
                 ]);
             }
 

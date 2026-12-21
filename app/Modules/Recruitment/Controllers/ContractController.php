@@ -172,9 +172,9 @@ class ContractController extends Controller
     public function printDraft(DriverContract $contract): View
     {
         $contract->load(['user.profile', 'application']);
-        $organization = (string) SettingsRepository::get('organization_name', 'Koperasi Bandung Tertib Baru (KOBANTER)');
-        $signatoryName = (string) SettingsRepository::get('certificate_signatory_name', 'Pengurus Koperasi Bandung Tertib Baru');
-        $signatoryTitle = (string) SettingsRepository::get('certificate_signatory_title', 'Ketua KOBANTER');
+        $organization = (string) SettingsRepository::get('organization_name', 'PT Natyarzaav');
+        $signatoryName = (string) SettingsRepository::get('certificate_signatory_name', 'Pimpinan PT Natyarzaav');
+        $signatoryTitle = (string) SettingsRepository::get('certificate_signatory_title', 'Direktur Utama');
 
         return view('recruitment.contracts.print-draft', compact('contract', 'organization', 'signatoryName', 'signatoryTitle'));
     }

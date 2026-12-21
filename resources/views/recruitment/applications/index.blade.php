@@ -2,7 +2,7 @@
 
 @section('title', 'Rekrutmen Mitra Driver')
 @section('page_title', 'Rekrutmen Calon Mitra Driver')
-@section('page_subtitle', 'Seleksi berkas KTP/SIM, verifikasi fisik, orientasi KOBANTER, dan kelulusan menuju Kontrak Kerja')
+@section('page_subtitle', 'Seleksi berkas KTP/SIM, verifikasi fisik, orientasi PT Natyarzaav, dan kelulusan menuju Kontrak Kerja')
 
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">

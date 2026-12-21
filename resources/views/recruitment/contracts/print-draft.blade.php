@@ -40,7 +40,7 @@
     <div class="sheet">
         <div class="header">
             <h1>{{ $organization }}</h1>
-            <p>Dokumen Resmi Kemitraan Operasional Angkutan Umum</p>
+            <p>Dokumen Resmi Kemitraan Operasional Driver</p>
         </div>
 
         <div class="title">
@@ -73,7 +73,7 @@
             </tr>
             <tr>
                 <td>Trayek / Penugasan</td>
-                <td>: {{ $contract->route_info ?? 'Sesuai penugasan operasional KOBANTER' }}</td>
+                <td>: {{ $contract->route_info ?? 'Sesuai penugasan operasional PT Natyarzaav' }}</td>
             </tr>
             <tr>
                 <td>Masa Berlaku Perjanjian</td>

@@ -14,7 +14,7 @@
                 <input type="text" name="username" class="form-control" value="{{ old('username', $driver->username) }}" required>
             </div>
             <div class="col-md-6">
-                <label class="form-label small fw-medium">Nomor Identitas KOBANTER</label>
+                <label class="form-label small fw-medium">Nomor Identitas PT Natyarzaav</label>
                 <input type="text" name="identity_number" class="form-control" value="{{ old('identity_number', $driver->identity_number) }}">
             </div>
             <div class="col-md-12">
