@@ -28,7 +28,7 @@ function readEnvValue(key, fallback = '') {
 }
 
 const HOST = '127.0.0.1'; // Wajib hanya bind pada loopback lokal
-const PORT = parseInt(readEnvValue('FACE_SERVICE_PORT', '8090'), 10);
+const PORT = parseInt(process.env.FACE_SERVICE_PORT || process.env.PORT || readEnvValue('FACE_SERVICE_PORT', '8090'), 10);
 const SECRET_TOKEN = readEnvValue('FACE_SERVICE_TOKEN', '');
 const MAX_BODY_BYTES = 12 * 1024 * 1024;
 
