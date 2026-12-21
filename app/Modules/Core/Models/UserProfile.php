@@ -10,7 +10,9 @@ class UserProfile extends Model
 {
     protected $fillable = [
         'user_id',
+        'nik',
         'gender',
+        'birth_place',
         'birth_date',
         'address',
         'joined_at',

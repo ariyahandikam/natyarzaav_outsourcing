@@ -39,7 +39,15 @@
                     <option value="P" @selected(old('gender') === 'P')>Perempuan</option>
                 </select>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
+                <label class="form-label small fw-medium mb-1">NIK (KTP)</label>
+                <input type="text" name="nik" class="form-control form-control-sm" value="{{ old('nik') }}" placeholder="16 digit NIK">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-medium mb-1">Tempat Lahir</label>
+                <input type="text" name="birth_place" class="form-control form-control-sm" value="{{ old('birth_place') }}" placeholder="Contoh: Bandung">
+            </div>
+            <div class="col-md-4">
                 <label class="form-label small fw-medium mb-1">Tanggal Lahir</label>
                 <input type="date" name="birth_date" class="form-control form-control-sm" value="{{ old('birth_date') }}">
             </div>

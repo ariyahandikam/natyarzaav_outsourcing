@@ -70,12 +70,21 @@ class ContractController extends Controller
     {
         abort_unless($application->status === 'passed', 422, 'Hanya pelamar Lulus Seleksi yang dapat dibuatkan kontrak.');
 
-        $defaultMonths = (int) SettingsRepository::get('contract_default_duration_months', 12);
+        $defaultMonths = (int) SettingsRepository::get('contract_default_duration_months', 3);
         $defaultFrom = now()->toDateString();
         $defaultUntil = now()->addMonths($defaultMonths)->subDay()->toDateString();
+        $defaultSalary = (int) SettingsRepository::get('contract_default_salary', 3500000);
+        $defaultPayDay = (int) SettingsRepository::get('contract_default_pay_day', 16);
         $defaultTerms = $service->defaultTermsSnapshot();
 
-        return view('recruitment.contracts.create-from-application', compact('application', 'defaultFrom', 'defaultUntil', 'defaultTerms'));
+        return view('recruitment.contracts.create-from-application', compact(
+            'application',
+            'defaultFrom',
+            'defaultUntil',
+            'defaultSalary',
+            'defaultPayDay',
+            'defaultTerms'
+        ));
     }
 
     public function storeFromApplication(
@@ -85,7 +94,10 @@ class ContractController extends Controller
     ): RedirectResponse {
         $validated = $request->validate([
             'contract_type' => ['required', 'string', 'max:80'],
+            'position_title' => ['nullable', 'string', 'max:100'],
             'route_info' => ['nullable', 'string', 'max:150'],
+            'salary_amount' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
+            'salary_pay_day' => ['nullable', 'integer', 'min:1', 'max:31'],
             'effective_from' => ['required', 'date'],
             'effective_until' => ['required', 'date', 'after:effective_from'],
             'terms_snapshot' => ['required', 'string'],
@@ -104,12 +116,21 @@ class ContractController extends Controller
         abort_unless($driver->isDriver(), 404);
         $driver->load('profile');
 
-        $defaultMonths = (int) SettingsRepository::get('contract_default_duration_months', 12);
+        $defaultMonths = (int) SettingsRepository::get('contract_default_duration_months', 3);
         $defaultFrom = now()->toDateString();
         $defaultUntil = now()->addMonths($defaultMonths)->subDay()->toDateString();
+        $defaultSalary = (int) SettingsRepository::get('contract_default_salary', 3500000);
+        $defaultPayDay = (int) SettingsRepository::get('contract_default_pay_day', 16);
         $defaultTerms = $service->defaultTermsSnapshot();
 
-        return view('recruitment.contracts.create-existing', compact('driver', 'defaultFrom', 'defaultUntil', 'defaultTerms'));
+        return view('recruitment.contracts.create-existing', compact(
+            'driver',
+            'defaultFrom',
+            'defaultUntil',
+            'defaultSalary',
+            'defaultPayDay',
+            'defaultTerms'
+        ));
     }
 
     public function storeExisting(
@@ -121,7 +142,10 @@ class ContractController extends Controller
 
         $validated = $request->validate([
             'contract_type' => ['required', 'string', 'max:80'],
+            'position_title' => ['nullable', 'string', 'max:100'],
             'route_info' => ['nullable', 'string', 'max:150'],
+            'salary_amount' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
+            'salary_pay_day' => ['nullable', 'integer', 'min:1', 'max:31'],
             'driver_license_number' => ['nullable', 'string', 'max:60'],
             'driver_license_type' => ['nullable', 'string', 'max:30'],
             'driver_license_expires_at' => ['nullable', 'date'],
@@ -172,11 +196,20 @@ class ContractController extends Controller
     public function printDraft(DriverContract $contract): View
     {
         $contract->load(['user.profile', 'application']);
-        $organization = (string) SettingsRepository::get('organization_name', 'PT Natyarzaav');
-        $signatoryName = (string) SettingsRepository::get('certificate_signatory_name', 'Pimpinan PT Natyarzaav');
+        $organization = (string) SettingsRepository::get('organization_name', 'PT. Natyarza Artha Vardhana');
+        $orgAddress = (string) SettingsRepository::get('organization_address', 'Jl. Santosa Asih III No. 39');
+        $orgCity = (string) SettingsRepository::get('organization_city', 'Bandung');
+        $signatoryName = (string) SettingsRepository::get('certificate_signatory_name', 'Zata Amani');
         $signatoryTitle = (string) SettingsRepository::get('certificate_signatory_title', 'Direktur Utama');
 
-        return view('recruitment.contracts.print-draft', compact('contract', 'organization', 'signatoryName', 'signatoryTitle'));
+        return view('recruitment.contracts.print-draft', compact(
+            'contract',
+            'organization',
+            'orgAddress',
+            'orgCity',
+            'signatoryName',
+            'signatoryTitle'
+        ));
     }
 
     public function activate(Request $request, DriverContract $contract, DriverContractService $service): RedirectResponse

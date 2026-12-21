@@ -15,11 +15,11 @@
         <div class="row g-3">
             <div class="col-md-6">
                 <label class="form-label small fw-medium">Jenis Perjanjian <span class="text-danger">*</span></label>
-                <input type="text" name="contract_type" class="form-control form-control-sm" value="{{ old('contract_type', 'Perjanjian Kemitraan Mitra Driver') }}" required>
+                <input type="text" name="contract_type" class="form-control form-control-sm" value="{{ old('contract_type', 'Perjanjian Kerja Waktu Tertentu (PKWT)') }}" required>
             </div>
             <div class="col-md-6">
-                <label class="form-label small fw-medium">Trayek / Lintasan</label>
-                <input type="text" name="route_info" class="form-control form-control-sm" value="{{ old('route_info', $driver->profile?->route_info) }}">
+                <label class="form-label small fw-medium">Jabatan / Posisi (Pasal 2)</label>
+                <input type="text" name="position_title" class="form-control form-control-sm" value="{{ old('position_title', 'Mitra Driver') }}">
             </div>
             <div class="col-md-4">
                 <label class="form-label small fw-medium">Mulai Berlaku <span class="text-danger">*</span></label>
@@ -28,6 +28,18 @@
             <div class="col-md-4">
                 <label class="form-label small fw-medium">Berakhir Pada <span class="text-danger">*</span></label>
                 <input type="date" name="effective_until" class="form-control form-control-sm" value="{{ old('effective_until', $defaultUntil) }}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-medium">Trayek / Penempatan</label>
+                <input type="text" name="route_info" class="form-control form-control-sm" value="{{ old('route_info', $driver->profile?->route_info) }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-medium">Gaji per Bulan (Rp) (Pasal 3)</label>
+                <input type="number" name="salary_amount" class="form-control form-control-sm" min="0" step="50000" value="{{ old('salary_amount', $defaultSalary) }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-medium">Tanggal Pembayaran Gaji</label>
+                <input type="number" name="salary_pay_day" class="form-control form-control-sm" min="1" max="31" value="{{ old('salary_pay_day', $defaultPayDay) }}">
             </div>
             <div class="col-md-4">
                 <label class="form-label small fw-medium">Catatan</label>

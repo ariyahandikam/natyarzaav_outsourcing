@@ -12,6 +12,7 @@ use App\Modules\Recruitment\Models\DriverApplicationDocument;
 use App\Modules\Recruitment\Models\DriverCertificate;
 use App\Modules\Recruitment\Models\DriverContract;
 use App\Support\AuditLogger;
+use App\Support\IndonesianFormatter;
 use App\Support\SettingsRepository;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -40,14 +41,16 @@ class DriverContractService
         return $code;
     }
 
-    public function generateContractNumber(): string
+    public function generateContractNumber(?\Illuminate\Support\Carbon $date = null): string
     {
-        $year = now()->format('Y');
-        $prefix = "NTZ/KMD/{$year}/";
-        $count = DriverContract::where('contract_number', 'like', $prefix.'%')->count() + 1;
+        $date = $date ?? now();
+        $year = $date->format('Y');
+        $romanMonth = IndonesianFormatter::romanMonth((int) $date->format('n'));
+        $suffix = "/SPK-NAV/{$romanMonth}/{$year}";
+        $count = DriverContract::where('contract_number', 'like', "%/SPK-NAV/%/{$year}")->count() + 1;
 
         do {
-            $number = $prefix.str_pad((string) $count, 4, '0', STR_PAD_LEFT);
+            $number = str_pad((string) $count, 3, '0', STR_PAD_LEFT).$suffix;
             $count++;
         } while (DriverContract::where('contract_number', $number)->exists());
 
@@ -86,8 +89,42 @@ class DriverContractService
     {
         return (string) SettingsRepository::get(
             'contract_template_clauses',
-            "PASAL 1 — RUANG LINGKUP KEMITRAAN\nPihak Kedua bertindak sebagai Mitra Driver resmi di bawah naungan PT Natyarzaav."
+            "PASAL 1\nJANGKA WAKTU PERJANJIAN\n1. Perjanjian kerja ini berlaku sejak tanggal {effective_from}.\n2. Jangka waktu perjanjian kerja adalah maksimal {duration_months} bulan, yaitu sampai dengan tanggal {effective_until}.\n\nPASAL 2\nJABATAN DAN TUGAS PEKERJAAN\n1. PIHAK KEDUA bekerja pada PIHAK PERTAMA sebagai {position_title}."
         );
+    }
+
+    /**
+     * Mengisi placeholder dinamis pada teks pasal PKWT agar langsung siap cetak.
+     */
+    public function renderTermsSnapshot(
+        string $template,
+        string $effectiveFrom,
+        string $effectiveUntil,
+        ?string $positionTitle = null,
+        ?int $salaryAmount = null,
+        ?int $salaryPayDay = null
+    ): string {
+        $from = \Illuminate\Support\Carbon::parse($effectiveFrom);
+        $until = \Illuminate\Support\Carbon::parse($effectiveUntil);
+        $months = max(1, (int) round($from->diffInDays($until->copy()->addDay()) / 30));
+        $durationText = "{$months} (".IndonesianFormatter::terbilang($months).')';
+
+        $position = trim((string) ($positionTitle ?: 'Mitra Driver'));
+        $salary = $salaryAmount !== null && $salaryAmount > 0
+            ? IndonesianFormatter::formatRupiahWithWords($salaryAmount)
+            : 'sesuai kesepakatan perusahaan';
+        $payDay = $salaryPayDay !== null && $salaryPayDay >= 1 && $salaryPayDay <= 31
+            ? "{$salaryPayDay} (".ucwords(IndonesianFormatter::terbilang($salaryPayDay)).')'
+            : '16 (Enam Belas)';
+
+        return strtr($template, [
+            '{effective_from}' => $from->translatedFormat('d F Y'),
+            '{effective_until}' => $until->translatedFormat('d F Y'),
+            '{duration_months}' => $durationText,
+            '{position_title}' => $position,
+            '{salary_formatted}' => $salary,
+            '{salary_pay_day}' => $payDay,
+        ]);
     }
 
     /**
@@ -139,7 +176,9 @@ class DriverContractService
 
                 UserProfile::create([
                     'user_id' => $user->id,
+                    'nik' => $application->nik,
                     'gender' => $application->gender,
+                    'birth_place' => $application->birth_place,
                     'birth_date' => $application->birth_date,
                     'address' => $application->address,
                     'joined_at' => now()->toDateString(),
@@ -150,17 +189,25 @@ class DriverContractService
                 ]);
             }
 
+            $positionTitle = ($data['position_title'] ?? null) ?: 'Mitra Driver';
+            $salaryAmount = isset($data['salary_amount']) && $data['salary_amount'] !== '' ? (int) $data['salary_amount'] : (int) SettingsRepository::get('contract_default_salary', 3500000);
+            $salaryPayDay = isset($data['salary_pay_day']) && $data['salary_pay_day'] !== '' ? (int) $data['salary_pay_day'] : (int) SettingsRepository::get('contract_default_pay_day', 16);
+            $rawTerms = ($data['terms_snapshot'] ?? null) ?: $this->defaultTermsSnapshot();
+
             $contract = DriverContract::create([
-                'contract_number' => $this->generateContractNumber(),
+                'contract_number' => $this->generateContractNumber(\Illuminate\Support\Carbon::parse($data['effective_from'])),
                 'user_id' => $user->id,
                 'driver_application_id' => $application->id,
                 'onboarding_channel' => 'new_hire',
-                'contract_type' => $data['contract_type'] ?? 'Perjanjian Kemitraan Mitra Driver',
+                'contract_type' => $data['contract_type'] ?? 'Perjanjian Kerja Waktu Tertentu (PKWT)',
+                'position_title' => $positionTitle,
                 'route_info' => $data['route_info'] ?? $application->route_preference,
+                'salary_amount' => $salaryAmount,
+                'salary_pay_day' => $salaryPayDay,
                 'effective_from' => $data['effective_from'],
                 'effective_until' => $data['effective_until'],
                 'status' => 'pending_signature',
-                'terms_snapshot' => ($data['terms_snapshot'] ?? null) ?: $this->defaultTermsSnapshot(),
+                'terms_snapshot' => $this->renderTermsSnapshot($rawTerms, $data['effective_from'], $data['effective_until'], $positionTitle, $salaryAmount, $salaryPayDay),
                 'created_by' => $actor->id,
                 'notes' => $data['notes'] ?? null,
             ]);
@@ -257,17 +304,25 @@ class DriverContractService
                 ]);
             }
 
+            $positionTitle = ($data['position_title'] ?? null) ?: 'Mitra Driver';
+            $salaryAmount = isset($data['salary_amount']) && $data['salary_amount'] !== '' ? (int) $data['salary_amount'] : (int) SettingsRepository::get('contract_default_salary', 3500000);
+            $salaryPayDay = isset($data['salary_pay_day']) && $data['salary_pay_day'] !== '' ? (int) $data['salary_pay_day'] : (int) SettingsRepository::get('contract_default_pay_day', 16);
+            $rawTerms = ($data['terms_snapshot'] ?? null) ?: $this->defaultTermsSnapshot();
+
             $contract = DriverContract::create([
-                'contract_number' => $this->generateContractNumber(),
+                'contract_number' => $this->generateContractNumber(\Illuminate\Support\Carbon::parse($data['effective_from'])),
                 'user_id' => $driver->id,
                 'driver_application_id' => $application->id,
                 'onboarding_channel' => 'existing_migration',
-                'contract_type' => $data['contract_type'] ?? 'Perjanjian Kemitraan Mitra Driver',
+                'contract_type' => $data['contract_type'] ?? 'Perjanjian Kerja Waktu Tertentu (PKWT)',
+                'position_title' => $positionTitle,
                 'route_info' => $data['route_info'] ?? $driver->profile?->route_info,
+                'salary_amount' => $salaryAmount,
+                'salary_pay_day' => $salaryPayDay,
                 'effective_from' => $data['effective_from'],
                 'effective_until' => $data['effective_until'],
                 'status' => 'pending_signature',
-                'terms_snapshot' => ($data['terms_snapshot'] ?? null) ?: $this->defaultTermsSnapshot(),
+                'terms_snapshot' => $this->renderTermsSnapshot($rawTerms, $data['effective_from'], $data['effective_until'], $positionTitle, $salaryAmount, $salaryPayDay),
                 'created_by' => $actor->id,
                 'notes' => $data['notes'] ?? 'Kontrak awal migrasi sopir eksisting.',
             ]);
@@ -306,18 +361,30 @@ class DriverContractService
     public function renewContract(DriverContract $oldContract, array $data, User $actor): DriverContract
     {
         return DB::transaction(function () use ($oldContract, $data, $actor) {
+            $positionTitle = ($data['position_title'] ?? null) ?: ($oldContract->position_title ?: 'Mitra Driver');
+            $salaryAmount = isset($data['salary_amount']) && $data['salary_amount'] !== ''
+                ? (int) $data['salary_amount']
+                : ($oldContract->salary_amount ?: (int) SettingsRepository::get('contract_default_salary', 3500000));
+            $salaryPayDay = isset($data['salary_pay_day']) && $data['salary_pay_day'] !== ''
+                ? (int) $data['salary_pay_day']
+                : ($oldContract->salary_pay_day ?: (int) SettingsRepository::get('contract_default_pay_day', 16));
+            $rawTerms = ($data['terms_snapshot'] ?? null) ?: $this->defaultTermsSnapshot();
+
             $contract = DriverContract::create([
-                'contract_number' => $this->generateContractNumber(),
+                'contract_number' => $this->generateContractNumber(\Illuminate\Support\Carbon::parse($data['effective_from'])),
                 'user_id' => $oldContract->user_id,
                 'driver_application_id' => $oldContract->driver_application_id,
                 'previous_contract_id' => $oldContract->id,
                 'onboarding_channel' => 'renewal',
                 'contract_type' => $data['contract_type'] ?? $oldContract->contract_type,
+                'position_title' => $positionTitle,
                 'route_info' => $data['route_info'] ?? $oldContract->route_info,
+                'salary_amount' => $salaryAmount,
+                'salary_pay_day' => $salaryPayDay,
                 'effective_from' => $data['effective_from'],
                 'effective_until' => $data['effective_until'],
                 'status' => 'pending_signature',
-                'terms_snapshot' => ($data['terms_snapshot'] ?? null) ?: $this->defaultTermsSnapshot(),
+                'terms_snapshot' => $this->renderTermsSnapshot($rawTerms, $data['effective_from'], $data['effective_until'], $positionTitle, $salaryAmount, $salaryPayDay),
                 'created_by' => $actor->id,
                 'notes' => $data['notes'] ?? 'Perpanjangan dari kontrak '.$oldContract->contract_number,
             ]);
