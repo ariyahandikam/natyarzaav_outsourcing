@@ -69,7 +69,7 @@ class DemoSeeder extends Seeder
 
         // Jadwal kerja DEMO (fleksibel per penugasan sopir)
         $schedPagi = AttendanceSchedule::updateOrCreate(
-            ['name' => '[DEMO] Jadwal Pagi Sopir'],
+            ['name' => '[DEMO] Jadwal Pagi Driver'],
             [
                 'type' => 'fixed',
                 'late_tolerance_minutes' => 15,
@@ -98,7 +98,7 @@ class DemoSeeder extends Seeder
         }
 
         $schedSiang = AttendanceSchedule::updateOrCreate(
-            ['name' => '[DEMO] Jadwal Fleksibel Sopir'],
+            ['name' => '[DEMO] Jadwal Fleksibel Driver'],
             [
                 'type' => 'flexible',
                 'late_tolerance_minutes' => 30,

@@ -87,13 +87,10 @@
                     </div>
                 @endif
 
-                <div class="small text-muted mt-2 pt-2 border-top d-flex flex-wrap justify-content-between gap-2">
-                    <span>
-                        <i class="bi bi-calendar-range me-1"></i>
-                        Berlaku: <strong>{{ $activeScheduleAssignment->effective_from->format('d/m/Y') }}</strong>
-                        – <strong>{{ $activeScheduleAssignment->effective_until?->format('d/m/Y') ?? 'Seterusnya' }}</strong>
-                    </span>
-                    <span>Maks. {{ $sch->max_sessions_per_day }} sesi/hari</span>
+                <div class="small text-muted mt-2 pt-2 border-top">
+                    <i class="bi bi-calendar-range me-1"></i>
+                    Berlaku: <strong>{{ $activeScheduleAssignment->effective_from->format('d/m/Y') }}</strong>
+                    – <strong>{{ $activeScheduleAssignment->effective_until?->format('d/m/Y') ?? 'Seterusnya' }}</strong>
                 </div>
             </div>
 

@@ -20,11 +20,11 @@ class DashboardController extends Controller
         $user = $request->user();
         $today = now()->toDateString();
 
-        if ($user->hasAnyRole(['Super Admin', 'Admin']) || $user->can('dashboard.admin')) {
+        if ($user->hasRole('Super Admin') || $user->can('dashboard.admin')) {
             return $this->adminDashboard($today);
         }
 
-        if ($user->hasRole('Pimpinan') || $user->can('dashboard.executive')) {
+        if ($user->can('dashboard.executive')) {
             return $this->executiveDashboard($today);
         }
 

@@ -41,6 +41,8 @@ Route::middleware(['web', 'auth', 'active.user', 'password.changed'])
                 Route::post('/', [ScheduleController::class, 'store'])->name('store');
                 Route::get('/{schedule}/edit', [ScheduleController::class, 'edit'])->name('edit');
                 Route::put('/{schedule}', [ScheduleController::class, 'update'])->name('update');
+                Route::patch('/{schedule}/toggle-status', [ScheduleController::class, 'toggleStatus'])->name('toggle-status');
+                Route::delete('/{schedule}', [ScheduleController::class, 'destroy'])->name('destroy');
             });
 
             Route::prefix('penugasan-jadwal')->name('schedule-assignments.')->group(function () {

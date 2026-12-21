@@ -29,7 +29,6 @@
                         <th>Nama Jadwal</th>
                         <th>Tipe</th>
                         <th>Toleransi</th>
-                        <th>Maks Sesi/Hari</th>
                         <th>Driver Aktif</th>
                         <th>Status</th>
                         <th class="text-end">Aksi</th>
@@ -42,13 +41,28 @@
                                 <div class="fw-semibold">{{ $sched->name }}</div>
                                 <div class="small text-muted">{{ $sched->description ?? '—' }}</div>
                             </td>
-                            <td><span class="badge bg-light text-dark border text-uppercase">{{ $sched->type }}</span></td>
+                            <td><span class="badge bg-light text-dark border">{{ $sched->type === 'flexible' ? 'Fleksibel' : 'Tetap' }}</span></td>
                             <td>{{ $sched->late_tolerance_minutes }} menit</td>
-                            <td>{{ $sched->max_sessions_per_day }} sesi</td>
                             <td>{{ $sched->active_users_count }} driver</td>
                             <td><span class="badge {{ $sched->is_active ? 'bg-success' : 'bg-secondary' }}">{{ $sched->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
-                            <td class="text-end">
-                                <a href="{{ route('attendance.schedules.edit', $sched) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <td class="text-end text-nowrap">
+                                <div class="d-inline-flex gap-1 align-items-center">
+                                    <a href="{{ route('attendance.schedules.edit', $sched) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                    <form method="POST" action="{{ route('attendance.schedules.toggle-status', $sched) }}" class="d-inline" onsubmit="return confirm('Ubah status aktif jadwal kerja ini?')">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="btn btn-sm {{ $sched->is_active ? 'btn-outline-secondary' : 'btn-outline-success' }}">
+                                            {{ $sched->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
+                                        </button>
+                                    </form>
+                                    <form method="POST" action="{{ route('attendance.schedules.destroy', $sched) }}" class="d-inline" onsubmit="return confirm('Hapus jadwal kerja ini? Riwayat absensi &amp; penugasan sebelumnya tetap tersimpan.')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" @if($sched->ongoing_assignments_count > 0) title="Masih memiliki {{ $sched->ongoing_assignments_count }} penugasan driver aktif/terjadwal" @endif>
+                                            Hapus
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @endforeach

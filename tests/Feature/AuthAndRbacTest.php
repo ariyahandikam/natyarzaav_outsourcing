@@ -139,4 +139,56 @@ class AuthAndRbacTest extends TestCase
         $this->actingAs($pengguna)->get(route('audit-logs.index'))->assertForbidden();
         $this->actingAs($pengguna)->get(route('attendance.clock.index'))->assertOk();
     }
+
+    public function test_super_admin_dapat_mengatur_hak_akses_role_per_modul(): void
+    {
+        $superAdmin = $this->makeUser(['username' => 'sa_uji'], 'Super Admin', 'karyawan_kantor');
+        $pimpinan = $this->makeUser(['username' => 'pimpinan_mod'], 'Pimpinan', 'pengurus_koperasi');
+        $pimpinanRole = \Spatie\Permission\Models\Role::findByName('Pimpinan', 'web');
+        $superAdminRole = \Spatie\Permission\Models\Role::findByName('Super Admin', 'web');
+
+        $this->actingAs($superAdmin)
+            ->get(route('roles.index', ['role' => 'Pimpinan']))
+            ->assertOk()
+            ->assertSee('Hak Akses Role')
+            ->assertSee('Manajemen Driver')
+            ->assertSee('Recruitment Driver');
+
+        // Aktifkan modul Manajemen Driver & ubah Recruitment ke mode Kelola, matikan Monitoring & Laporan
+        $this->actingAs($superAdmin)
+            ->put(route('roles.update', $pimpinanRole), [
+                'modules' => [
+                    'dashboard' => 'view',
+                    'drivers' => 'on',
+                    'users' => 'off',
+                    'recruitment' => 'manage',
+                    'contracts_certificates' => 'view',
+                    'locations' => 'off',
+                    'schedules' => 'off',
+                    'attendance_self' => 'off',
+                    'attendance_monitoring' => 'off',
+                    'attendance_review_face' => 'off',
+                    'system_settings' => 'off',
+                ],
+            ])
+            ->assertRedirect(route('roles.index', ['role' => 'Pimpinan']));
+
+        $pimpinanRole->refresh();
+        $this->assertTrue($pimpinanRole->hasPermissionTo('drivers.manage'));
+        $this->assertTrue($pimpinanRole->hasPermissionTo('recruitment.manage'));
+        $this->assertTrue($pimpinanRole->hasPermissionTo('contracts.view'));
+        $this->assertFalse($pimpinanRole->hasPermissionTo('contracts.manage'));
+        $this->assertFalse($pimpinanRole->hasPermissionTo('attendance.monitor'));
+        $this->assertFalse($pimpinanRole->hasPermissionTo('roles.manage'));
+
+        // Efek langsung pada akses route Pimpinan
+        $this->actingAs($pimpinan->fresh())->get(route('drivers.index'))->assertOk();
+        $this->actingAs($pimpinan->fresh())->get(route('attendance.monitoring.index'))->assertForbidden();
+
+        // Super Admin role tidak dapat diubah
+        $this->actingAs($superAdmin)
+            ->put(route('roles.update', $superAdminRole), ['modules' => []])
+            ->assertRedirect(route('roles.index', ['role' => 'Super Admin']))
+            ->assertSessionHas('warning');
+    }
 }

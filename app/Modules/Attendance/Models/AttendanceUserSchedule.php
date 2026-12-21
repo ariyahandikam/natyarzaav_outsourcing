@@ -34,7 +34,7 @@ class AttendanceUserSchedule extends Model
 
     public function schedule(): BelongsTo
     {
-        return $this->belongsTo(AttendanceSchedule::class, 'attendance_schedule_id');
+        return $this->belongsTo(AttendanceSchedule::class, 'attendance_schedule_id')->withTrashed();
     }
 
     public function assignedBy(): BelongsTo
@@ -47,10 +47,10 @@ class AttendanceUserSchedule extends Model
         $dateStr = $date instanceof Carbon ? $date->toDateString() : $date;
 
         return $query
-            ->where('effective_from', '<=', $dateStr)
+            ->whereDate('effective_from', '<=', $dateStr)
             ->where(function (Builder $q) use ($dateStr) {
                 $q->whereNull('effective_until')
-                    ->orWhere('effective_until', '>=', $dateStr);
+                    ->orWhereDate('effective_until', '>=', $dateStr);
             });
     }
 }

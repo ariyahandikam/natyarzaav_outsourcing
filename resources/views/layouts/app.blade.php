@@ -10,9 +10,18 @@
 </head>
 @php
     $authUser = auth()->user();
-    $isAdminArea = $authUser->hasAnyRole(['Super Admin', 'Admin']);
-    $isPimpinan = $authUser->hasRole('Pimpinan') && ! $isAdminArea;
-    $isPengguna = ! $isAdminArea && ! $isPimpinan;
+    $canUsersDriver = $authUser->can('drivers.manage') || $authUser->can('users.view');
+    $canRecruitment = $authUser->can('recruitment.view') || $authUser->can('contracts.view') || $authUser->can('certificates.view');
+    $canLocations = $authUser->can('attendance.locations.manage');
+    $canPresensiAdmin = $authUser->can('attendance.schedules.manage')
+        || $authUser->can('attendance.monitor')
+        || $authUser->can('attendance.review')
+        || $authUser->can('attendance.reports')
+        || $authUser->can('attendance.face.approve');
+    $canSelfAttendance = $authUser->can('attendance.clock') || $authUser->can('attendance.face.enroll');
+    $canSystem = $authUser->can('roles.manage') || $authUser->can('settings.manage') || $authUser->can('audit.view');
+    $hasManagementAccess = $canUsersDriver || $canRecruitment || $canLocations || $canPresensiAdmin || $canSystem;
+    $isPengguna = ! $hasManagementAccess && $canSelfAttendance;
     $orgName = \App\Support\SettingsRepository::get('organization_name', 'KOBANTER');
 @endphp
 <body class="{{ $isPengguna ? 'kb-has-bottom-nav' : '' }}">
@@ -35,7 +44,7 @@
                 <i class="bi bi-grid-1x2"></i> Dashboard
             </a>
 
-            @if($isAdminArea)
+            @if($canUsersDriver)
                 <div class="kb-nav-section">Pengguna &amp; Driver</div>
                 @can('drivers.manage')
                 <a href="{{ route('drivers.index') }}" class="kb-nav-link {{ request()->routeIs('drivers.*') ? 'active' : '' }}">
@@ -47,8 +56,10 @@
                     <i class="bi bi-people"></i> Manajemen Pengguna
                 </a>
                 @endcan
+            @endif
 
-                <div class="kb-nav-section">Recruitment &amp; Kontrak Kerja Mitra Driver</div>
+            @if($canRecruitment)
+                <div class="kb-nav-section">Recruitment &amp; Kontrak Mitra</div>
                 @can('recruitment.view')
                 <a href="{{ route('recruitment.applications.index') }}" class="kb-nav-link {{ request()->routeIs('recruitment.applications.*') ? 'active' : '' }}">
                     <i class="bi bi-person-plus"></i> Recruitment Driver
@@ -64,26 +75,25 @@
                     <i class="bi bi-award"></i> Sertifikat Mitra
                 </a>
                 @endcan
+            @endif
 
+            @if($canLocations)
                 <div class="kb-nav-section">Lokasi &amp; Penugasan</div>
-                @can('attendance.locations.manage')
                 <a href="{{ route('attendance.locations.index') }}" class="kb-nav-link {{ request()->routeIs('attendance.locations.*') ? 'active' : '' }}">
                     <i class="bi bi-geo-alt"></i> Lokasi Absensi
                 </a>
                 <a href="{{ route('attendance.location-assignments.index') }}" class="kb-nav-link {{ request()->routeIs('attendance.location-assignments.*') ? 'active' : '' }}">
                     <i class="bi bi-pin-map"></i> Penugasan Lokasi
                 </a>
-                @endcan
+            @endif
 
-                <div class="kb-nav-section">Presensi</div>
+            @if($canPresensiAdmin)
+                <div class="kb-nav-section">Presensi &amp; Monitoring</div>
                 @can('attendance.schedules.manage')
                 <a href="{{ route('attendance.schedules.index') }}" class="kb-nav-link {{ request()->routeIs('attendance.schedules.*', 'attendance.schedule-assignments.*') ? 'active' : '' }}">
                     <i class="bi bi-calendar-week"></i> Jadwal Kerja
                 </a>
                 @endcan
-                <a href="{{ route('attendance.clock.index') }}" class="kb-nav-link {{ request()->routeIs('attendance.clock.*') ? 'active' : '' }}">
-                    <i class="bi bi-fingerprint"></i> Absensi
-                </a>
                 @can('attendance.monitor')
                 <a href="{{ route('attendance.monitoring.index') }}" class="kb-nav-link {{ request()->routeIs('attendance.monitoring.*') ? 'active' : '' }}">
                     <i class="bi bi-activity"></i> Monitoring Absensi
@@ -99,14 +109,53 @@
                     <i class="bi bi-file-earmark-bar-graph"></i> Laporan
                 </a>
                 @endcan
+                @can('attendance.face.approve')
                 <a href="{{ route('attendance.face.index') }}" class="kb-nav-link {{ request()->routeIs('attendance.face.*') ? 'active' : '' }}">
-                    <i class="bi bi-person-bounding-box"></i> Verifikasi Wajah
+                    <i class="bi bi-person-bounding-box"></i>
+                    <span class="flex-grow-1">Verifikasi Wajah</span>
+                    @if(($pendingFaceApprovalCount ?? 0) > 0)
+                        <span class="badge rounded-pill bg-warning text-dark ms-auto" title="{{ $pendingFaceApprovalCount }} pendaftaran wajah menunggu persetujuan">
+                            {{ $pendingFaceApprovalCount }}
+                        </span>
+                    @endif
                 </a>
+                @endcan
+            @endif
 
+            @if($canSelfAttendance)
+                <div class="kb-nav-section">Absensi Driver</div>
+                @can('attendance.clock')
+                <a href="{{ route('attendance.clock.index') }}" class="kb-nav-link {{ request()->routeIs('attendance.clock.*') ? 'active' : '' }}">
+                    <i class="bi bi-fingerprint"></i> Absensi
+                </a>
+                @if($isPengguna)
+                <a href="{{ route('attendance.my-schedule') }}" class="kb-nav-link {{ request()->routeIs('attendance.my-schedule') ? 'active' : '' }}">
+                    <i class="bi bi-calendar-week"></i> Jadwal Kerja
+                </a>
+                <a href="{{ route('attendance.history.index') }}" class="kb-nav-link {{ request()->routeIs('attendance.history.*', 'attendance.corrections.*') ? 'active' : '' }}">
+                    <i class="bi bi-clock-history"></i> Riwayat Absensi
+                </a>
+                @endif
+                @endcan
+                @can('attendance.face.enroll')
+                @if($isPengguna)
+                <a href="{{ route('attendance.face.enroll') }}" class="kb-nav-link {{ request()->routeIs('attendance.face.*') ? 'active' : '' }}">
+                    <i class="bi bi-person-bounding-box"></i> Registrasi Wajah
+                </a>
+                @endif
+                @endcan
+                @if($isPengguna)
+                <a href="{{ route('recruitment.certificates.mine') }}" class="kb-nav-link {{ request()->routeIs('recruitment.certificates.*') ? 'active' : '' }}">
+                    <i class="bi bi-award"></i> Sertifikat &amp; Kontrak
+                </a>
+                @endif
+            @endif
+
+            @if($canSystem)
                 <div class="kb-nav-section">Sistem</div>
                 @can('roles.manage')
                 <a href="{{ route('roles.index') }}" class="kb-nav-link {{ request()->routeIs('roles.*') ? 'active' : '' }}">
-                    <i class="bi bi-shield-lock"></i> Manajemen Role
+                    <i class="bi bi-shield-lock"></i> Hak Akses Role
                 </a>
                 @endcan
                 @can('settings.manage')
@@ -119,53 +168,9 @@
                     <i class="bi bi-journal-text"></i> Audit Log
                 </a>
                 @endcan
+            @endif
 
-            @elseif($isPimpinan)
-                <div class="kb-nav-section">Monitoring &amp; Laporan</div>
-                @can('attendance.monitor')
-                <a href="{{ route('attendance.monitoring.index') }}" class="kb-nav-link {{ request()->routeIs('attendance.monitoring.*') ? 'active' : '' }}">
-                    <i class="bi bi-activity"></i> Monitoring Absensi
-                </a>
-                @endcan
-                @can('attendance.reports')
-                <a href="{{ route('attendance.reports.index') }}" class="kb-nav-link {{ request()->routeIs('attendance.reports.*') ? 'active' : '' }}">
-                    <i class="bi bi-file-earmark-bar-graph"></i> Laporan
-                </a>
-                @endcan
-                <div class="kb-nav-section">Recruitment &amp; Kontrak Kerja Mitra Driver</div>
-                @can('recruitment.view')
-                <a href="{{ route('recruitment.applications.index') }}" class="kb-nav-link {{ request()->routeIs('recruitment.applications.*') ? 'active' : '' }}">
-                    <i class="bi bi-person-plus"></i> Recruitment Driver
-                </a>
-                @endcan
-                @can('contracts.view')
-                <a href="{{ route('recruitment.contracts.index') }}" class="kb-nav-link {{ request()->routeIs('recruitment.contracts.*') ? 'active' : '' }}">
-                    <i class="bi bi-file-earmark-text"></i> Kontrak Mitra
-                </a>
-                @endcan
-                @can('certificates.view')
-                <a href="{{ route('recruitment.certificates.index') }}" class="kb-nav-link {{ request()->routeIs('recruitment.certificates.*') ? 'active' : '' }}">
-                    <i class="bi bi-award"></i> Sertifikat Mitra
-                </a>
-                @endcan
-
-            @else
-                <div class="kb-nav-section">Absensi Driver</div>
-                <a href="{{ route('attendance.clock.index') }}" class="kb-nav-link {{ request()->routeIs('attendance.clock.*') ? 'active' : '' }}">
-                    <i class="bi bi-geo-alt-fill"></i> Absensi
-                </a>
-                <a href="{{ route('attendance.my-schedule') }}" class="kb-nav-link {{ request()->routeIs('attendance.my-schedule') ? 'active' : '' }}">
-                    <i class="bi bi-calendar-week"></i> Jadwal Kerja
-                </a>
-                <a href="{{ route('attendance.history.index') }}" class="kb-nav-link {{ request()->routeIs('attendance.history.*', 'attendance.corrections.*') ? 'active' : '' }}">
-                    <i class="bi bi-clock-history"></i> Riwayat Absensi
-                </a>
-                <a href="{{ route('attendance.face.enroll') }}" class="kb-nav-link {{ request()->routeIs('attendance.face.*') ? 'active' : '' }}">
-                    <i class="bi bi-person-bounding-box"></i> Registrasi Wajah
-                </a>
-                <a href="{{ route('recruitment.certificates.mine') }}" class="kb-nav-link {{ request()->routeIs('recruitment.certificates.*') ? 'active' : '' }}">
-                    <i class="bi bi-award"></i> Sertifikat &amp; Kontrak
-                </a>
+            @if($isPengguna)
                 <div class="kb-nav-section">Akun</div>
                 <a href="{{ route('profile.show') }}" class="kb-nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
                     <i class="bi bi-person-circle"></i> Profil
@@ -200,7 +205,14 @@
                 </div>
             </div>
 
-            <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center gap-2 gap-sm-3">
+                @if(($pendingFaceApprovalCount ?? 0) > 0)
+                    <a href="{{ route('attendance.face.index') }}" class="btn btn-sm btn-warning text-dark d-inline-flex align-items-center gap-1 fw-semibold" title="{{ $pendingFaceApprovalCount }} pendaftaran wajah menunggu persetujuan Admin">
+                        <i class="bi bi-bell-fill"></i>
+                        <span class="d-none d-sm-inline">Verifikasi Wajah</span>
+                        <span class="badge rounded-pill bg-dark text-warning">{{ $pendingFaceApprovalCount }}</span>
+                    </a>
+                @endif
                 <span class="badge bg-light text-dark border d-none d-md-inline-flex align-items-center gap-1 fw-normal">
                     <i class="bi bi-clock text-primary"></i>
                     <span>{{ now()->translatedFormat('d M Y, H:i') }} WIB</span>

@@ -9,6 +9,7 @@ use App\Modules\Attendance\Models\AttendanceUserSchedule;
 use App\Modules\Attendance\Services\ScheduleAssignmentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ScheduleAssignmentController extends Controller
@@ -49,22 +50,30 @@ class ScheduleAssignmentController extends Controller
         ]);
 
         $schedule = AttendanceSchedule::findOrFail($validated['attendance_schedule_id']);
-        $count = 0;
+        $closeExisting = array_key_exists('close_existing_open', $validated)
+            ? (bool) $validated['close_existing_open']
+            : true;
 
-        foreach ($validated['user_ids'] as $userId) {
-            $service->assign(
-                user: User::findOrFail($userId),
-                schedule: $schedule,
-                effectiveFrom: $validated['effective_from'],
-                effectiveUntil: $validated['effective_until'] ?? null,
-                assignedBy: $request->user()->id,
-                notes: $validated['notes'] ?? null,
-                closeExistingOpen: (bool) ($validated['close_existing_open'] ?? true)
-            );
-            $count++;
-        }
+        $count = DB::transaction(function () use ($validated, $service, $schedule, $request, $closeExisting) {
+            $assigned = 0;
 
-        return back()->with('success', "Jadwal {$schedule->name} berhasil ditugaskan kepada {$count} sopir.");
+            foreach ($validated['user_ids'] as $userId) {
+                $service->assign(
+                    user: User::findOrFail($userId),
+                    schedule: $schedule,
+                    effectiveFrom: $validated['effective_from'],
+                    effectiveUntil: $validated['effective_until'] ?? null,
+                    assignedBy: $request->user()->id,
+                    notes: $validated['notes'] ?? null,
+                    closeExistingOpen: $closeExisting
+                );
+                $assigned++;
+            }
+
+            return $assigned;
+        });
+
+        return back()->with('success', "Jadwal {$schedule->name} berhasil ditugaskan kepada {$count} driver.");
     }
 
     public function end(

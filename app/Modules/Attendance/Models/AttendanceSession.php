@@ -54,7 +54,7 @@ class AttendanceSession extends Model
 
     public function schedule(): BelongsTo
     {
-        return $this->belongsTo(AttendanceSchedule::class, 'attendance_schedule_id');
+        return $this->belongsTo(AttendanceSchedule::class, 'attendance_schedule_id')->withTrashed();
     }
 
     public function checkInEvent(): BelongsTo

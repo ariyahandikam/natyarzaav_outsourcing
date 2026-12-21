@@ -49,14 +49,6 @@
                             <div class="form-text" style="font-size: 0.7rem;">Kosongkan jika seterusnya</div>
                         </div>
                     </div>
-                    <div class="form-check mb-2">
-                        <input class="form-check-input" type="checkbox" name="is_primary" value="1" id="isPrimary">
-                        <label class="form-check-label small" for="isPrimary">Tandai sebagai lokasi utama</label>
-                    </div>
-                    <div class="form-check mb-3">
-                        <input class="form-check-input" type="checkbox" name="close_existing_open" value="1" id="closeExisting">
-                        <label class="form-check-label small" for="closeExisting">Akhiri otomatis penugasan terbuka lokasi yang sama (tanpa hapus histori)</label>
-                    </div>
                     <div class="mb-3">
                         <label class="form-label small fw-medium">Catatan</label>
                         <input type="text" name="notes" class="form-control form-control-sm" value="{{ old('notes') }}">

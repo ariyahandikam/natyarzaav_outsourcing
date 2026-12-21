@@ -72,7 +72,7 @@ class LocationAssignmentService
                     $first = $overlapping->first();
                     throw ValidationException::withMessages([
                         'effective_from' => [
-                            "Periode penugasan lokasi {$location->name} untuk {$user->name} bertumpang tindih dengan penugasan {$first->effective_from->format('d/m/Y')} s/d ".($first->effective_until?->format('d/m/Y') ?? 'Seterusnya').'. Akhiri periode lama terlebih dahulu atau centang opsi akhiri otomatis.',
+                            "Periode penugasan lokasi {$location->name} untuk {$user->name} bertumpang tindih dengan penugasan {$first->effective_from->format('d/m/Y')} s/d ".($first->effective_until?->format('d/m/Y') ?? 'Seterusnya').'. Akhiri periode lama terlebih dahulu.',
                         ],
                     ]);
                 }

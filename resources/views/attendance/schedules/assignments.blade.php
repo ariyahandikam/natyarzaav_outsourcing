@@ -16,7 +16,7 @@
                     <select name="attendance_schedule_id" class="form-select form-select-sm" required>
                         <option value="">— Pilih Jadwal —</option>
                         @foreach($schedules as $s)
-                            <option value="{{ $s->id }}">{{ $s->name }} ({{ $s->type }})</option>
+                            <option value="{{ $s->id }}">{{ $s->name }} ({{ $s->type === 'flexible' ? 'Fleksibel' : 'Tetap' }})</option>
                         @endforeach
                     </select>
                 </div>
@@ -40,10 +40,6 @@
                         <label class="form-label small fw-medium">Sampai (opsional)</label>
                         <input type="date" name="effective_until" class="form-control form-control-sm">
                     </div>
-                </div>
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" name="close_existing_open" value="1" id="closeSchOpen" checked>
-                    <label class="form-check-label small" for="closeSchOpen">Akhiri jadwal terbuka sebelumnya otomatis</label>
                 </div>
                 <div class="mb-3">
                     <label class="form-label small fw-medium">Catatan</label>
@@ -84,15 +80,22 @@
                             @foreach($assignments as $asg)
                                 <tr>
                                     <td class="fw-medium">{{ $asg->user?->name }}</td>
-                                    <td>{{ $asg->schedule?->name }}</td>
+                                    <td>
+                                        {{ $asg->schedule?->name ?? '—' }}
+                                        @if($asg->schedule?->trashed())
+                                            <span class="badge bg-light text-muted border ms-1">Dihapus</span>
+                                        @endif
+                                    </td>
                                     <td class="small">{{ $asg->effective_from->format('d/m/Y') }} s/d {{ $asg->effective_until?->format('d/m/Y') ?? 'Seterusnya' }}</td>
                                     <td class="text-end">
-                                        @if($asg->effective_until === null)
+                                        @if($asg->effective_until === null || $asg->effective_until->gt(now()->startOfDay()))
                                             <form method="POST" action="{{ route('attendance.schedule-assignments.end', $asg) }}" class="d-inline-flex gap-1">
                                                 @csrf @method('PATCH')
                                                 <input type="date" name="effective_until" class="form-control form-control-sm" style="width: 130px;" value="{{ now()->toDateString() }}" required>
                                                 <button class="btn btn-sm btn-outline-danger">Akhiri</button>
                                             </form>
+                                        @elseif($asg->effective_until->isSameDay(now()))
+                                            <span class="small text-muted">Berakhir hari ini</span>
                                         @else
                                             <span class="small text-muted">Riwayat</span>
                                         @endif

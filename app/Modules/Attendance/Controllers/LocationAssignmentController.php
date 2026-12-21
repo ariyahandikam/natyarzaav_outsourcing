@@ -57,7 +57,7 @@ class LocationAssignmentController extends Controller
             'close_existing_open' => ['nullable', 'boolean'],
             'notes' => ['nullable', 'string', 'max:255'],
         ], [
-            'user_ids.required' => 'Pilih minimal satu sopir untuk ditugaskan.',
+            'user_ids.required' => 'Pilih minimal satu driver untuk ditugaskan.',
         ]);
 
         $location = AttendanceLocation::findOrFail($validated['attendance_location_id']);
@@ -65,20 +65,25 @@ class LocationAssignmentController extends Controller
 
         foreach ($validated['user_ids'] as $userId) {
             $user = User::findOrFail($userId);
+            $hasActivePrimary = $user->locationAssignments()
+                ->activeOn($validated['effective_from'])
+                ->where('is_primary', true)
+                ->exists();
+
             $service->assign(
                 user: $user,
                 location: $location,
                 effectiveFrom: $validated['effective_from'],
                 effectiveUntil: $validated['effective_until'] ?? null,
-                isPrimary: (bool) ($validated['is_primary'] ?? false),
+                isPrimary: $request->has('is_primary') ? (bool) $validated['is_primary'] : ! $hasActivePrimary,
                 assignedBy: $request->user()->id,
                 notes: $validated['notes'] ?? null,
-                closeExistingOpen: (bool) ($validated['close_existing_open'] ?? false)
+                closeExistingOpen: $request->has('close_existing_open') ? (bool) $validated['close_existing_open'] : true
             );
             $count++;
         }
 
-        return back()->with('success', "Berhasil menugaskan lokasi {$location->name} kepada {$count} sopir.");
+        return back()->with('success', "Berhasil menugaskan lokasi {$location->name} kepada {$count} driver.");
     }
 
     public function end(
