@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') — Natyarzaav Outsourcing</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-nav-mark-dark.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
@@ -31,11 +32,7 @@
 <div class="kb-shell">
     <aside class="kb-sidebar" id="kbSidebar">
         <a href="{{ route('dashboard') }}" class="kb-sidebar-brand">
-            <span class="kb-brand-mark">N</span>
-            <div class="lh-sm">
-                <div class="fw-bold" style="font-size: 0.95rem;">Natyarzaav</div>
-                <small class="text-secondary" style="font-size: 0.72rem;">Outsourcing</small>
-            </div>
+            <img src="{{ asset('images/logo-nav-light.png') }}" alt="PT. Natyarza Artha Vardhana" style="height: 38px; width: auto; max-width: 210px; object-fit: contain;">
         </a>
 
         <nav class="py-2 flex-grow-1">
@@ -195,7 +192,7 @@
                         <i class="bi bi-list fs-5"></i>
                     </button>
                 @else
-                    <span class="kb-brand-mark d-lg-none" style="width: 32px; height: 32px; font-size: 0.9rem;">N</span>
+                    <img src="{{ asset('images/logo-nav-mark-dark.png') }}" alt="NAV" class="d-lg-none flex-shrink-0" style="height: 24px; width: auto;">
                 @endif
                 <div>
                     <h1 class="h6 mb-0 fw-semibold">@yield('page_title', 'Dashboard')</h1>

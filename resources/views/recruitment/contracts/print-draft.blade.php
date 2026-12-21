@@ -39,6 +39,7 @@
 
     <div class="sheet">
         <div class="header">
+            <img src="{{ asset('images/logo-nav-dark.png') }}" alt="PT. Natyarza Artha Vardhana" style="height: 46px; width: auto; margin-bottom: 6px;">
             <h1>{{ $organization }}</h1>
             <p>Dokumen Resmi Kemitraan Operasional Driver</p>
         </div>

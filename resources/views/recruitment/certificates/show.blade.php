@@ -182,8 +182,8 @@
         @endif
 
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom border-warning-subtle">
-            <div class="d-flex align-items-center gap-2 text-start">
-                <div class="kb-cert-emblem d-inline-flex align-items-center justify-content-center rounded-circle text-white fw-bold">N</div>
+            <div class="d-flex align-items-center gap-3 text-start">
+                <img src="{{ asset('images/logo-nav-mark-dark.png') }}" alt="NAV" style="height: 38px; width: auto; flex-shrink: 0;">
                 <div class="lh-sm">
                     <div class="kb-cert-org">{{ $orgName }}</div>
                     <div class="text-muted" style="font-size: 0.75rem;">Natyarzaav Outsourcing</div>

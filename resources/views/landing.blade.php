@@ -8,6 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Portal resmi PT Natyarzaav (Natyarzaav Outsourcing) untuk presensi lapangan mitra driver, rekrutmen, kontrak kemitraan, dan verifikasi sertifikat.">
     <title>Natyarzaav Outsourcing — Portal Operasional &amp; Kemitraan Driver</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-nav-mark-dark.png') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,12 +21,8 @@
 <header class="kb-lp-header" id="kbLpHeader">
     <div class="kb-lp-container">
         <div class="kb-lp-nav-inner">
-            <a href="{{ route('home') }}" class="kb-lp-brand">
-                <span class="kb-lp-brand-mark" aria-hidden="true">N</span>
-                <div>
-                    <div class="kb-lp-brand-name">Natyarzaav</div>
-                    <div class="kb-lp-brand-sub">PT Natyarzaav · Outsourcing</div>
-                </div>
+            <a href="{{ route('home') }}" class="kb-lp-brand" aria-label="PT. Natyarza Artha Vardhana">
+                <img src="{{ asset('images/logo-nav-dark.png') }}" alt="PT. Natyarza Artha Vardhana" style="height: 38px; width: auto; max-width: 195px; object-fit: contain;">
             </a>
 
             <nav class="kb-lp-nav-links" aria-label="Navigasi utama">
