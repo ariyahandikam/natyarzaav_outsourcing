@@ -21,8 +21,9 @@
                                 <th>Tanggal</th>
                                 <th>Masuk</th>
                                 <th>Pulang</th>
+                                <th>Status Kehadiran</th>
                                 <th>Durasi</th>
-                                <th>Status</th>
+                                <th>Status Sesi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -32,15 +33,18 @@
                                         <div class="fw-medium">{{ $s->work_date->format('d/m/Y') }}</div>
                                         <div class="small text-muted">Sesi #{{ $s->session_no }} · {{ $s->checkInLocation?->name ?? '-' }}</div>
                                     </td>
-                                    <td>
-                                        {{ $s->check_in_at?->format('H:i') }}
+                                    <td class="text-nowrap">{{ $s->check_in_at?->format('H:i') }}</td>
+                                    <td class="text-nowrap">{{ $s->check_out_at?->format('H:i') ?? '—' }}</td>
+                                    <td class="small text-nowrap">
                                         @if($s->late_minutes > 0)
-                                            <span class="badge bg-warning text-dark">+{{ $s->late_minutes }}m</span>
+                                            <span class="badge bg-warning text-dark">Terlambat</span>
+                                            <span class="text-muted ms-1">({{ $s->late_minutes }} mnt)</span>
+                                        @else
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle">Tepat Waktu</span>
                                         @endif
                                     </td>
-                                    <td>{{ $s->check_out_at?->format('H:i') ?? '—' }}</td>
-                                    <td class="small">{{ $s->work_minutes !== null ? intdiv($s->work_minutes, 60).'j '.($s->work_minutes % 60).'m' : '—' }}</td>
-                                    <td>@include('attendance.partials.session-badges', ['session' => $s])</td>
+                                    <td class="small text-nowrap">{{ $s->work_minutes !== null ? intdiv($s->work_minutes, 60).'j '.($s->work_minutes % 60).'m' : '—' }}</td>
+                                    <td class="text-nowrap">@include('attendance.partials.session-badges', ['session' => $s])</td>
                                 </tr>
                             @endforeach
                         </tbody>
