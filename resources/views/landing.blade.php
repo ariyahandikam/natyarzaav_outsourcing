@@ -672,7 +672,7 @@
     </section>
 
     {{-- Section: Akses Berdasarkan Peran --}}
-    <section class="kb-lp-section" id="peran">
+    <section class="kb-lp-section kb-lp-roles-section" id="peran">
         <div class="kb-lp-container">
             <div class="row align-items-end g-3">
                 <div class="col-lg-7">
