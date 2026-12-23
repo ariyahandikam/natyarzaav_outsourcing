@@ -173,26 +173,29 @@
         </div>
     </section>
 
-    {{-- Architectural 3-Column Strip --}}
+    {{-- Elevated 3-Column Feature Pillars --}}
     <div class="kb-lp-strip">
         <div class="kb-lp-container">
             <div class="kb-lp-strip-grid">
                 <div class="kb-lp-strip-item">
-                    <div class="kb-lp-strip-label">
-                        <i class="bi bi-phone" aria-hidden="true"></i> Langsung dari Ponsel
+                    <div class="kb-lp-strip-icon" aria-hidden="true">
+                        <i class="bi bi-phone"></i>
                     </div>
+                    <div class="kb-lp-strip-label">Langsung dari Ponsel</div>
                     <p class="kb-lp-strip-desc">Antarmuka mobile khusus driver untuk absen masuk, absen pulang, dan cek jadwal harian.</p>
                 </div>
                 <div class="kb-lp-strip-item">
-                    <div class="kb-lp-strip-label">
-                        <i class="bi bi-folder-check" aria-hidden="true"></i> Tertib Administrasi
+                    <div class="kb-lp-strip-icon kb-lp-strip-icon-gold" aria-hidden="true">
+                        <i class="bi bi-folder-check"></i>
                     </div>
+                    <div class="kb-lp-strip-label">Tertib Administrasi</div>
                     <p class="kb-lp-strip-desc">Alur seleksi berkas, penandatanganan kontrak, dan riwayat perpanjangan tercatat rapi.</p>
                 </div>
                 <div class="kb-lp-strip-item">
-                    <div class="kb-lp-strip-label">
-                        <i class="bi bi-shield-check" aria-hidden="true"></i> Privasi Dokumen Terjaga
+                    <div class="kb-lp-strip-icon" aria-hidden="true">
+                        <i class="bi bi-shield-check"></i>
                     </div>
+                    <div class="kb-lp-strip-label">Privasi Dokumen Terjaga</div>
                     <p class="kb-lp-strip-desc">KTP, SIM, dan data biometrik disimpan terenkripsi dengan kontrol akses sesuai peran.</p>
                 </div>
             </div>

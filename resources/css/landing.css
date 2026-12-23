@@ -546,66 +546,92 @@
     justify-content: center;
 }
 
-/* Architectural 3-column Fact Strip */
+/* Elevated 3-Column Feature Pillars (Seamless on Hero->Modules gradient) */
 .kb-lp-strip {
-    border-top: 1px solid var(--lp-border);
-    border-bottom: 1px solid var(--lp-border);
-    background: var(--lp-surface);
+    position: relative;
+    background: #eaf3f1;
+    padding: 0.25rem 0 3.25rem;
 }
 
 .kb-lp-strip-grid {
     display: grid;
     grid-template-columns: 1fr;
+    gap: 1rem;
 }
 
 @media (min-width: 768px) {
     .kb-lp-strip-grid {
         grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
     }
 }
 
 .kb-lp-strip-item {
-    padding: 1.35rem 0;
-    border-bottom: 1px solid var(--lp-border);
+    position: relative;
+    overflow: hidden;
+    padding: 1.45rem 1.5rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(19, 78, 74, 0.13);
+    box-shadow: 0 10px 26px -18px rgba(14, 36, 34, 0.28);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-.kb-lp-strip-item:last-child {
-    border-bottom: none;
+.kb-lp-strip-item::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #134e4a 0%, #d4a017 100%);
+    opacity: 0.65;
+    transition: opacity 0.2s ease;
 }
 
-@media (min-width: 768px) {
-    .kb-lp-strip-item {
-        padding: 1.5rem 1.75rem;
-        border-bottom: none;
-        border-right: 1px solid var(--lp-border);
-    }
+.kb-lp-strip-item:hover {
+    transform: translateY(-3px);
+    border-color: rgba(19, 78, 74, 0.28);
+    box-shadow: 0 18px 34px -20px rgba(14, 36, 34, 0.36);
+}
 
-    .kb-lp-strip-item:first-child {
-        padding-left: 0;
-    }
+.kb-lp-strip-item:hover::before {
+    opacity: 1;
+}
 
-    .kb-lp-strip-item:last-child {
-        padding-right: 0;
-        border-right: none;
-    }
+.kb-lp-strip-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: var(--lp-brand);
+    background: linear-gradient(135deg, rgba(19, 78, 74, 0.12), rgba(19, 78, 74, 0.04));
+    border: 1px solid rgba(19, 78, 74, 0.14);
+    margin-bottom: 0.9rem;
+}
+
+.kb-lp-strip-icon-gold {
+    color: #9a6700;
+    background: linear-gradient(135deg, rgba(212, 160, 23, 0.20), rgba(212, 160, 23, 0.06));
+    border-color: rgba(212, 160, 23, 0.28);
 }
 
 .kb-lp-strip-label {
-    font-size: 0.88rem;
+    font-size: 0.95rem;
     font-weight: 700;
     color: var(--lp-ink);
-    margin-bottom: 0.25rem;
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-}
-
-.kb-lp-strip-label i {
-    color: var(--lp-brand);
+    margin-bottom: 0.35rem;
+    letter-spacing: -0.01em;
 }
 
 .kb-lp-strip-desc {
-    font-size: 0.83rem;
+    font-size: 0.84rem;
+    line-height: 1.58;
     color: var(--lp-ink-soft);
     margin: 0;
 }
