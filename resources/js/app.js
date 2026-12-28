@@ -1,11 +1,13 @@
 import * as bootstrap from 'bootstrap';
 import L from 'leaflet';
+import { initImageUploadOptimizer } from './image-upload-optimizer';
 
 window.bootstrap = bootstrap;
 window.L = L;
 
 // Sidebar drawer toggle for mobile
 document.addEventListener('DOMContentLoaded', () => {
+    initImageUploadOptimizer();
     const sidebar = document.getElementById('kbSidebar');
     const backdrop = document.getElementById('kbSidebarBackdrop');
     const toggles = document.querySelectorAll('[data-kb-sidebar-toggle]');

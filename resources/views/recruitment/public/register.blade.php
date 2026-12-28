@@ -84,7 +84,11 @@
                 <input type="number" name="experience_years" class="form-control form-control-sm" min="0" max="60" value="{{ old('experience_years') }}">
             </div>
 
-            <div class="col-12 mt-2"><hr class="my-1"><div class="small fw-semibold text-primary">Unggah Berkas (Private Storage Terenkripsi)</div></div>
+            <div class="col-12 mt-2">
+                <hr class="my-1">
+                <div class="small fw-semibold text-primary">Unggah Berkas (Private Storage Terenkripsi)</div>
+                <div class="text-muted" style="font-size: 0.76rem;">Foto dari kamera HP akan otomatis dioptimalkan agar upload cepat dan hemat kuota (maks. 4 MB per berkas).</div>
+            </div>
 
             <div class="col-md-6">
                 <label class="form-label small fw-medium mb-1">Foto/Scan KTP <span class="text-danger">*</span></label>
