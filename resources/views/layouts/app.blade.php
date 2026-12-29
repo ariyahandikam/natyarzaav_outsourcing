@@ -59,7 +59,13 @@
                 <div class="kb-nav-section">Recruitment &amp; Kontrak Mitra</div>
                 @can('recruitment.view')
                 <a href="{{ route('recruitment.applications.index') }}" class="kb-nav-link {{ request()->routeIs('recruitment.applications.*') ? 'active' : '' }}">
-                    <i class="bi bi-person-plus"></i> Recruitment Driver
+                    <i class="bi bi-person-plus"></i>
+                    <span class="flex-grow-1">Recruitment Driver</span>
+                    @if(($pendingRecruitmentCount ?? 0) > 0)
+                        <span class="badge rounded-pill bg-warning text-dark ms-auto" data-kb-recruitment-badge title="{{ $pendingRecruitmentCount }} pendaftaran calon driver perlu ditindaklanjuti">
+                            {{ $pendingRecruitmentCount }}
+                        </span>
+                    @endif
                 </a>
                 @endcan
                 @can('contracts.view')
@@ -203,6 +209,13 @@
             </div>
 
             <div class="d-flex align-items-center gap-2 gap-sm-3">
+                @if(($pendingRecruitmentCount ?? 0) > 0)
+                    <a href="{{ route('recruitment.applications.index') }}" class="btn btn-sm btn-warning text-dark d-inline-flex align-items-center gap-1 fw-semibold" title="{{ $pendingRecruitmentCount }} pendaftaran calon driver perlu ditindaklanjuti">
+                        <i class="bi bi-person-plus-fill"></i>
+                        <span class="d-none d-sm-inline">Recruitment</span>
+                        <span class="badge rounded-pill bg-dark text-warning">{{ $pendingRecruitmentCount }}</span>
+                    </a>
+                @endif
                 @if(($pendingFaceApprovalCount ?? 0) > 0)
                     <a href="{{ route('attendance.face.index') }}" class="btn btn-sm btn-warning text-dark d-inline-flex align-items-center gap-1 fw-semibold" title="{{ $pendingFaceApprovalCount }} pendaftaran wajah menunggu persetujuan Admin">
                         <i class="bi bi-bell-fill"></i>

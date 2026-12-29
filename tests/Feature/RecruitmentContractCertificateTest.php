@@ -356,4 +356,74 @@ class RecruitmentContractCertificateTest extends TestCase
         $this->assertFalse($noContractEval['eligible']);
         $this->assertSame('CONTRACT_REQUIRED', $noContractEval['reason_code']);
     }
+
+    public function test_badge_notifikasi_rekrutmen_muncul_untuk_admin_dan_super_admin_dari_daftar_mandiri_maupun_input_kantor(): void
+    {
+        $superAdmin = User::create([
+            'username' => 'superadmin_badge_test',
+            'name' => 'Super Admin Badge',
+            'email' => 'superadmin-badge@test.local',
+            'password' => bcrypt('password123'),
+            'user_category_id' => $this->admin->user_category_id,
+            'status' => 'active',
+            'must_change_password' => false,
+        ]);
+        $superAdmin->assignRole('Super Admin');
+
+        // 0 lamaran -> badge belum muncul
+        $this->actingAs($this->admin)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('data-kb-recruitment-badge', false);
+
+        // 1. Daftar mandiri oleh driver (public form)
+        auth()->logout();
+        $this->post(route('recruitment.public.store'), [
+            'name' => 'Calon Mandiri Satu',
+            'username' => 'calon_mandiri_1',
+            'phone' => '081230001111',
+            'address' => 'Bandung',
+            'driver_license_type' => 'SIM A Umum',
+            'driver_license_number' => 'SIM-M-001',
+            'driver_license_expires_at' => now()->addYear()->toDateString(),
+            'ktp' => UploadedFile::fake()->image('ktp1.jpg'),
+            'sim' => UploadedFile::fake()->image('sim1.jpg'),
+        ])->assertRedirect();
+
+        // 2. Input calon di kantor oleh Admin
+        $this->actingAs($this->admin)
+            ->post(route('recruitment.applications.store'), [
+                'name' => 'Calon Kantor Dua',
+                'username' => 'calon_kantor_2',
+                'phone' => '081230002222',
+                'address' => 'Bandung',
+                'driver_license_type' => 'SIM B1 Umum',
+                'driver_license_number' => 'SIM-K-002',
+                'driver_license_expires_at' => now()->addYear()->toDateString(),
+                'ktp' => UploadedFile::fake()->image('ktp2.jpg'),
+                'sim' => UploadedFile::fake()->image('sim2.jpg'),
+            ])->assertRedirect();
+
+        // Badge angka "2" harus tampil di sidebar Admin DAN Super Admin
+        $this->actingAs($this->admin)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('data-kb-recruitment-badge', false)
+            ->assertSee('2 pendaftaran calon driver perlu ditindaklanjuti', false);
+
+        $this->actingAs($superAdmin)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('data-kb-recruitment-badge', false)
+            ->assertSee('2 pendaftaran calon driver perlu ditindaklanjuti', false);
+
+        // Jika satu lamaran ditolak/selesai -> angka badge otomatis turun menjadi 1
+        $first = DriverApplication::where('username', 'calon_mandiri_1')->firstOrFail();
+        $first->update(['status' => 'rejected']);
+
+        $this->actingAs($superAdmin)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('1 pendaftaran calon driver perlu ditindaklanjuti', false);
+    }
 }
