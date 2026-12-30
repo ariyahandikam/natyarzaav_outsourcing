@@ -3,6 +3,57 @@
 @section('title', 'Profil Saya')
 @section('page_title', 'Profil Saya')
 
+@push('styles')
+<style>
+    .kb-profile-accordion-card {
+        overflow: hidden;
+    }
+    .kb-profile-collapse-trigger {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        padding: 1.05rem 1.35rem;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        transition: background-color 0.15s ease;
+    }
+    .kb-profile-collapse-trigger:hover {
+        background-color: #f8fafc;
+    }
+    .kb-profile-collapse-trigger:focus-visible {
+        outline: 2px solid var(--kb-primary);
+        outline-offset: -2px;
+    }
+    .kb-profile-section-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+        flex-shrink: 0;
+    }
+    .kb-collapse-chevron {
+        color: #64748b;
+        font-size: 1rem;
+        flex-shrink: 0;
+        transition: transform 0.22s ease, color 0.15s ease;
+    }
+    .kb-profile-collapse-trigger[aria-expanded="true"] .kb-collapse-chevron {
+        transform: rotate(180deg);
+        color: var(--kb-primary);
+    }
+    .kb-profile-collapse-body {
+        padding: 1.1rem 1.35rem 1.35rem;
+        border-top: 1px solid #f1f5f9;
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="row g-3">
     <div class="col-lg-4">
@@ -98,114 +149,207 @@
     </script>
     @endpush
     <div class="col-lg-8">
-        <div class="kb-card p-4">
-            <h3 class="h6 fw-semibold mb-3">Detail Akun</h3>
-            <dl class="row mb-0 small">
-                <dt class="col-sm-4 text-muted">Nomor Identitas PT Natyarzaav</dt>
-                <dd class="col-sm-8">{{ $user->identity_number ?? '—' }}</dd>
-                <dt class="col-sm-4 text-muted">Nomor HP</dt>
-                <dd class="col-sm-8">{{ $user->phone ?? '—' }}</dd>
-                <dt class="col-sm-4 text-muted">Email</dt>
-                <dd class="col-sm-8">{{ $user->email ?? '—' }}</dd>
-                <dt class="col-sm-4 text-muted">Status Akun</dt>
-                <dd class="col-sm-8"><span class="badge {{ $user->isActive() ? 'bg-success' : 'bg-danger' }}">{{ $user->isActive() ? 'Aktif' : 'Nonaktif' }}</span></dd>
-                <dt class="col-sm-4 text-muted">Nomor SIM</dt>
-                <dd class="col-sm-8">{{ $user->profile?->driver_license_number ?? '—' }}</dd>
-                <dt class="col-sm-4 text-muted">Info Trayek</dt>
-                <dd class="col-sm-8">{{ $user->profile?->route_info ?? '—' }}</dd>
-                <dt class="col-sm-4 text-muted">Login Terakhir</dt>
-                <dd class="col-sm-8">{{ $user->last_login_at?->translatedFormat('d M Y, H:i') ?? '—' }}</dd>
-            </dl>
-        </div>
-
-        @if(! $user->isManagementAccount())
-        @php
-            $myBpjs = $user->bpjs;
-            $myHStat = $user->bpjsHealthStatus();
-            $myEStat = $user->bpjsEmploymentStatus();
-            $myProgs = is_array($myBpjs?->employment_programs) ? $myBpjs->employment_programs : [];
-        @endphp
-        <div class="kb-card p-4 mt-3">
-            <h3 class="h6 fw-semibold mb-3">Kepesertaan BPJS Saya</h3>
-            <div class="row g-3 small">
-                <div class="col-md-6">
-                    <div class="border rounded p-3 h-100 bg-light">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="fw-semibold">BPJS Kesehatan</span>
-                            <span class="badge {{ \App\Modules\Core\Models\EmployeeBpjs::statusBadgeClass($myHStat) }}">
-                                {{ \App\Modules\Core\Models\EmployeeBpjs::statusLabel($myHStat) }}
-                            </span>
-                        </div>
-                        <div class="text-muted">No. Kartu: <span class="font-monospace text-dark">{{ $myBpjs?->health_number ?? '—' }}</span></div>
-                        <div class="text-muted">Kelas: <span class="text-dark">{{ $myBpjs?->health_class ?? '—' }}</span></div>
-                        @if($myBpjs?->health_card_path)
-                            <div class="mt-2">
-                                <a href="{{ route('bpjs.card', [$user, 'health']) }}" target="_blank" class="btn btn-sm btn-outline-success py-0 px-2">
-                                    <i class="bi bi-card-image me-1"></i>Lihat Kartu Digital
-                                </a>
-                            </div>
-                        @endif
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="border rounded p-3 h-100 bg-light">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="fw-semibold">BPJS Ketenagakerjaan (JKK)</span>
-                            <span class="badge {{ \App\Modules\Core\Models\EmployeeBpjs::statusBadgeClass($myEStat) }}">
-                                {{ \App\Modules\Core\Models\EmployeeBpjs::statusLabel($myEStat) }}
-                            </span>
-                        </div>
-                        <div class="text-muted">No. KPJ: <span class="font-monospace text-dark">{{ $myBpjs?->employment_number ?? '—' }}</span></div>
-                        <div class="text-muted">Program: <span class="text-dark">{{ !empty($myProgs) ? implode(', ', $myProgs) : '—' }}</span></div>
-                        @if($myBpjs?->employment_card_path)
-                            <div class="mt-2">
-                                <a href="{{ route('bpjs.card', [$user, 'employment']) }}" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2">
-                                    <i class="bi bi-card-image me-1"></i>Lihat Kartu Digital
-                                </a>
-                            </div>
-                        @endif
+        <div class="d-flex flex-column gap-3">
+            {{-- Dropdown 1: Detail Akun --}}
+            <div class="kb-card kb-profile-accordion-card">
+                <button
+                    type="button"
+                    class="kb-profile-collapse-trigger"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#collapseDetailAkun"
+                    aria-expanded="false"
+                    aria-controls="collapseDetailAkun"
+                >
+                    <span class="d-flex align-items-center gap-3 min-w-0">
+                        <span class="kb-profile-section-icon bg-primary bg-opacity-10 text-primary">
+                            <i class="bi bi-person-vcard"></i>
+                        </span>
+                        <span class="min-w-0">
+                            <span class="d-block fw-semibold text-dark">Detail Akun</span>
+                            <span class="d-block text-muted small text-truncate">Identitas, kontak, SIM &amp; info trayek</span>
+                        </span>
+                    </span>
+                    <span class="d-flex align-items-center gap-2 flex-shrink-0">
+                        <span class="badge {{ $user->isActive() ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}">
+                            {{ $user->isActive() ? 'Aktif' : 'Nonaktif' }}
+                        </span>
+                        <i class="bi bi-chevron-down kb-collapse-chevron"></i>
+                    </span>
+                </button>
+                <div id="collapseDetailAkun" class="collapse">
+                    <div class="kb-profile-collapse-body">
+                        <dl class="row mb-0 small">
+                            <dt class="col-sm-4 text-muted">Nomor Identitas PT Natyarzaav</dt>
+                            <dd class="col-sm-8">{{ $user->identity_number ?? '—' }}</dd>
+                            <dt class="col-sm-4 text-muted">Nomor HP</dt>
+                            <dd class="col-sm-8">{{ $user->phone ?? '—' }}</dd>
+                            <dt class="col-sm-4 text-muted">Email</dt>
+                            <dd class="col-sm-8">{{ $user->email ?? '—' }}</dd>
+                            <dt class="col-sm-4 text-muted">Status Akun</dt>
+                            <dd class="col-sm-8"><span class="badge {{ $user->isActive() ? 'bg-success' : 'bg-danger' }}">{{ $user->isActive() ? 'Aktif' : 'Nonaktif' }}</span></dd>
+                            <dt class="col-sm-4 text-muted">Nomor SIM</dt>
+                            <dd class="col-sm-8">{{ $user->profile?->driver_license_number ?? '—' }}</dd>
+                            <dt class="col-sm-4 text-muted">Info Trayek</dt>
+                            <dd class="col-sm-8">{{ $user->profile?->route_info ?? '—' }}</dd>
+                            <dt class="col-sm-4 text-muted mb-sm-0">Login Terakhir</dt>
+                            <dd class="col-sm-8 mb-0">{{ $user->last_login_at?->translatedFormat('d M Y, H:i') ?? '—' }}</dd>
+                        </dl>
                     </div>
                 </div>
             </div>
-        </div>
 
-        @php $myEqMap = $user->equipments->keyBy('equipment_item_id'); @endphp
-        <div class="kb-card p-4 mt-3">
-            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                <h3 class="h6 fw-semibold mb-0">Kelengkapan Kerja Saya</h3>
-                <a href="{{ route('equipment.print', $user) }}" target="_blank" class="btn btn-sm btn-outline-secondary py-0 px-2">
-                    <i class="bi bi-printer me-1"></i> Tanda Terima
-                </a>
-            </div>
-            <div class="row g-2 small">
-                @foreach($equipmentItems as $item)
-                    @php
-                        $eq = $myEqMap->get($item->id);
-                        $st = $eq?->status ?? 'not_issued';
-                    @endphp
-                    <div class="col-md-4">
-                        <div class="border rounded p-2 px-3 bg-light h-100">
-                            <div class="d-flex justify-content-between align-items-center mb-1 gap-1">
-                                <span class="fw-semibold">{{ $item->shortName() }}</span>
-                                <span class="badge {{ \App\Modules\Core\Models\EmployeeEquipment::statusBadgeClass($st) }}">
-                                    {{ \App\Modules\Core\Models\EmployeeEquipment::statusShortLabel($st) }}
-                                </span>
+            @if(! $user->isManagementAccount())
+            @php
+                $myBpjs = $user->bpjs;
+                $myHStat = $user->bpjsHealthStatus();
+                $myEStat = $user->bpjsEmploymentStatus();
+                $myProgs = is_array($myBpjs?->employment_programs) ? $myBpjs->employment_programs : [];
+                $bpjsRegisteredCount = ($myHStat === 'registered' ? 1 : 0) + ($myEStat === 'registered' ? 1 : 0);
+                $bpjsBadgeClass = $bpjsRegisteredCount === 2
+                    ? 'bg-success-subtle text-success'
+                    : ($bpjsRegisteredCount === 1 ? 'bg-warning-subtle text-warning-emphasis' : 'bg-secondary-subtle text-secondary');
+            @endphp
+            {{-- Dropdown 2: Kepesertaan BPJS Saya --}}
+            <div class="kb-card kb-profile-accordion-card">
+                <button
+                    type="button"
+                    class="kb-profile-collapse-trigger"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#collapseBpjsSaya"
+                    aria-expanded="false"
+                    aria-controls="collapseBpjsSaya"
+                >
+                    <span class="d-flex align-items-center gap-3 min-w-0">
+                        <span class="kb-profile-section-icon bg-success bg-opacity-10 text-success">
+                            <i class="bi bi-shield-check"></i>
+                        </span>
+                        <span class="min-w-0">
+                            <span class="d-block fw-semibold text-dark">Kepesertaan BPJS Saya</span>
+                            <span class="d-block text-muted small text-truncate">BPJS Kesehatan &amp; Ketenagakerjaan (JKK)</span>
+                        </span>
+                    </span>
+                    <span class="d-flex align-items-center gap-2 flex-shrink-0">
+                        <span class="badge {{ $bpjsBadgeClass }}">{{ $bpjsRegisteredCount }}/2 Terdaftar</span>
+                        <i class="bi bi-chevron-down kb-collapse-chevron"></i>
+                    </span>
+                </button>
+                <div id="collapseBpjsSaya" class="collapse">
+                    <div class="kb-profile-collapse-body">
+                        <div class="row g-3 small">
+                            <div class="col-md-6">
+                                <div class="border rounded p-3 h-100 bg-light">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="fw-semibold">BPJS Kesehatan</span>
+                                        <span class="badge {{ \App\Modules\Core\Models\EmployeeBpjs::statusBadgeClass($myHStat) }}">
+                                            {{ \App\Modules\Core\Models\EmployeeBpjs::statusLabel($myHStat) }}
+                                        </span>
+                                    </div>
+                                    <div class="text-muted">No. Kartu: <span class="font-monospace text-dark">{{ $myBpjs?->health_number ?? '—' }}</span></div>
+                                    <div class="text-muted">Kelas: <span class="text-dark">{{ $myBpjs?->health_class ?? '—' }}</span></div>
+                                    @if($myBpjs?->health_card_path)
+                                        <div class="mt-2">
+                                            <a href="{{ route('bpjs.card', [$user, 'health']) }}" target="_blank" class="btn btn-sm btn-outline-success py-0 px-2">
+                                                <i class="bi bi-card-image me-1"></i>Lihat Kartu Digital
+                                            </a>
+                                        </div>
+                                    @endif
+                                </div>
                             </div>
-                            @if($eq?->item_number)
-                                <div class="text-muted font-monospace" style="font-size: 0.74rem;">No: {{ $eq->item_number }}</div>
-                            @endif
-                            @if($eq?->size)
-                                <div class="text-muted" style="font-size: 0.74rem;">Ukuran: {{ $eq->size }} ({{ $eq->quantity }} pcs)</div>
-                            @endif
-                            @if($eq?->expires_at)
-                                <div class="text-muted" style="font-size: 0.74rem;">s/d {{ $eq->expires_at->format('d/m/Y') }}</div>
-                            @endif
+                            <div class="col-md-6">
+                                <div class="border rounded p-3 h-100 bg-light">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="fw-semibold">BPJS Ketenagakerjaan (JKK)</span>
+                                        <span class="badge {{ \App\Modules\Core\Models\EmployeeBpjs::statusBadgeClass($myEStat) }}">
+                                            {{ \App\Modules\Core\Models\EmployeeBpjs::statusLabel($myEStat) }}
+                                        </span>
+                                    </div>
+                                    <div class="text-muted">No. KPJ: <span class="font-monospace text-dark">{{ $myBpjs?->employment_number ?? '—' }}</span></div>
+                                    <div class="text-muted">Program: <span class="text-dark">{{ !empty($myProgs) ? implode(', ', $myProgs) : '—' }}</span></div>
+                                    @if($myBpjs?->employment_card_path)
+                                        <div class="mt-2">
+                                            <a href="{{ route('bpjs.card', [$user, 'employment']) }}" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2">
+                                                <i class="bi bi-card-image me-1"></i>Lihat Kartu Digital
+                                            </a>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
                         </div>
                     </div>
-                @endforeach
+                </div>
             </div>
+
+            @php
+                $myEqMap = $user->equipments->keyBy('equipment_item_id');
+                $totalEq = $equipmentItems->count();
+                $receivedEq = $equipmentItems->filter(fn ($i) => ($myEqMap->get($i->id)?->status ?? 'not_issued') === 'issued')->count();
+                $eqBadgeClass = ($totalEq > 0 && $receivedEq === $totalEq)
+                    ? 'bg-success-subtle text-success'
+                    : ($receivedEq > 0 ? 'bg-warning-subtle text-warning-emphasis' : 'bg-secondary-subtle text-secondary');
+            @endphp
+            {{-- Dropdown 3: Kelengkapan Kerja Saya --}}
+            <div class="kb-card kb-profile-accordion-card">
+                <button
+                    type="button"
+                    class="kb-profile-collapse-trigger"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#collapseKelengkapanSaya"
+                    aria-expanded="false"
+                    aria-controls="collapseKelengkapanSaya"
+                >
+                    <span class="d-flex align-items-center gap-3 min-w-0">
+                        <span class="kb-profile-section-icon bg-warning bg-opacity-10 text-warning-emphasis">
+                            <i class="bi bi-bag-check"></i>
+                        </span>
+                        <span class="min-w-0">
+                            <span class="d-block fw-semibold text-dark">Kelengkapan Kerja Saya</span>
+                            <span class="d-block text-muted small text-truncate">ID Card, seragam, KIP &amp; perlengkapan kerja</span>
+                        </span>
+                    </span>
+                    <span class="d-flex align-items-center gap-2 flex-shrink-0">
+                        <span class="badge {{ $eqBadgeClass }}">{{ $receivedEq }}/{{ $totalEq }} Diterima</span>
+                        <i class="bi bi-chevron-down kb-collapse-chevron"></i>
+                    </span>
+                </button>
+                <div id="collapseKelengkapanSaya" class="collapse">
+                    <div class="kb-profile-collapse-body">
+                        <div class="d-flex justify-content-end mb-3">
+                            <a href="{{ route('equipment.print', $user) }}" target="_blank" class="btn btn-sm btn-outline-secondary py-1 px-2">
+                                <i class="bi bi-printer me-1"></i> Cetak Tanda Terima
+                            </a>
+                        </div>
+                        <div class="row g-2 small">
+                            @foreach($equipmentItems as $item)
+                                @php
+                                    $eq = $myEqMap->get($item->id);
+                                    $st = $eq?->status ?? 'not_issued';
+                                @endphp
+                                <div class="col-md-4">
+                                    <div class="border rounded p-2 px-3 bg-light h-100">
+                                        <div class="d-flex justify-content-between align-items-center mb-1 gap-1">
+                                            <span class="fw-semibold">{{ $item->shortName() }}</span>
+                                            <span class="badge {{ \App\Modules\Core\Models\EmployeeEquipment::statusBadgeClass($st) }}">
+                                                {{ \App\Modules\Core\Models\EmployeeEquipment::statusShortLabel($st) }}
+                                            </span>
+                                        </div>
+                                        @if($eq?->item_number)
+                                            <div class="text-muted font-monospace" style="font-size: 0.74rem;">No: {{ $eq->item_number }}</div>
+                                        @endif
+                                        @if($eq?->size)
+                                            <div class="text-muted" style="font-size: 0.74rem;">Ukuran: {{ $eq->size }} ({{ $eq->quantity }} pcs)</div>
+                                        @endif
+                                        @if($eq?->expires_at)
+                                            <div class="text-muted" style="font-size: 0.74rem;">s/d {{ $eq->expires_at->format('d/m/Y') }}</div>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @endif
         </div>
-        @endif
     </div>
 </div>
 @endsection
