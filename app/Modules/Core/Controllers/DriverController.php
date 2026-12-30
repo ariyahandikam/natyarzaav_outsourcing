@@ -99,7 +99,7 @@ class DriverController extends Controller
         PrivateFileService $files
     ): RedirectResponse {
         $validated = $request->validate([
-            'username' => ['required', 'string', 'min:3', 'max:60', 'alpha_dash', Rule::unique('users', 'username')],
+            'username' => ['required', 'string', 'min:3', 'max:60', 'regex:/^[A-Za-z0-9][A-Za-z0-9._-]*$/', Rule::unique('users', 'username')],
             'identity_number' => ['nullable', 'string', 'max:50', Rule::unique('users', 'identity_number')],
             'name' => ['required', 'string', 'max:150'],
             'phone' => ['required', 'string', 'max:30'],
@@ -213,7 +213,7 @@ class DriverController extends Controller
         abort_unless($driver->user_category_id === $cat->id, 404);
 
         $validated = $request->validate([
-            'username' => ['required', 'string', 'min:3', 'max:60', 'alpha_dash', Rule::unique('users', 'username')->ignore($driver->id)],
+            'username' => ['required', 'string', 'min:3', 'max:60', 'regex:/^[A-Za-z0-9][A-Za-z0-9._-]*$/', Rule::unique('users', 'username')->ignore($driver->id)],
             'identity_number' => ['nullable', 'string', 'max:50', Rule::unique('users', 'identity_number')->ignore($driver->id)],
             'name' => ['required', 'string', 'max:150'],
             'phone' => ['required', 'string', 'max:30'],

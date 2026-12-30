@@ -35,7 +35,7 @@ class RegistrationController extends Controller
     public function storePublic(Request $request, PrivateFileService $files): RedirectResponse
     {
         $validated = $request->validate([
-            'username' => ['required', 'string', 'min:3', 'max:60', 'alpha_dash', Rule::unique('users', 'username')],
+            'username' => ['required', 'string', 'min:3', 'max:60', 'regex:/^[A-Za-z0-9][A-Za-z0-9._-]*$/', Rule::unique('users', 'username')],
             'identity_number' => ['nullable', 'string', 'max:50', Rule::unique('users', 'identity_number')],
             'name' => ['required', 'string', 'max:150'],
             'phone' => ['required', 'string', 'max:30'],

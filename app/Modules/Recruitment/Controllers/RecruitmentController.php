@@ -313,7 +313,7 @@ class RecruitmentController extends Controller
         string $source
     ): DriverApplication {
         $validated = $request->validate([
-            'username' => ['required', 'string', 'min:3', 'max:60', 'alpha_dash', Rule::unique('users', 'username')],
+            'username' => ['required', 'string', 'min:3', 'max:60', 'regex:/^[A-Za-z0-9][A-Za-z0-9._-]*$/', Rule::unique('users', 'username')],
             'identity_number' => ['nullable', 'string', 'max:50', Rule::unique('users', 'identity_number')],
             'nik' => ['nullable', 'string', 'max:30'],
             'name' => ['required', 'string', 'max:150'],

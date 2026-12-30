@@ -426,4 +426,44 @@ class RecruitmentContractCertificateTest extends TestCase
             ->assertOk()
             ->assertSee('1 pendaftaran calon driver perlu ditindaklanjuti', false);
     }
+
+    public function test_username_dengan_tanda_titik_diterima_dan_pesan_error_berbahasa_indonesia(): void
+    {
+        app()->setLocale('id');
+
+        // 1. Username dengan titik (seperti arief.driver) harus diterima
+        $this->post(route('recruitment.public.store'), [
+            'name' => 'Arief Sulaeman',
+            'username' => 'arief.driver',
+            'phone' => '081223468728',
+            'address' => 'Bandung',
+            'driver_license_type' => 'SIM A Umum',
+            'driver_license_number' => 'SIM-ARIEF-01',
+            'driver_license_expires_at' => now()->addYear()->toDateString(),
+            'route_preference' => 'FD1',
+            'ktp' => UploadedFile::fake()->image('ktp-arief.jpg'),
+            'sim' => UploadedFile::fake()->image('sim-arief.jpg'),
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('driver_applications', ['username' => 'arief.driver']);
+
+        // 2. Username mengandung spasi -> gagal dengan pesan Bahasa Indonesia yang jelas (bukan validation.regex)
+        $response = $this->from(route('recruitment.public.create'))
+            ->post(route('recruitment.public.store'), [
+                'name' => 'Salah Spasi',
+                'username' => 'arief driver',
+                'phone' => '081223468729',
+                'address' => 'Bandung',
+                'driver_license_type' => 'SIM A Umum',
+                'driver_license_number' => 'SIM-ARIEF-02',
+                'driver_license_expires_at' => now()->addYear()->toDateString(),
+                'ktp' => UploadedFile::fake()->image('ktp2.jpg'),
+                'sim' => UploadedFile::fake()->image('sim2.jpg'),
+            ]);
+
+        $response->assertSessionHasErrors('username');
+        $errorMessage = session('errors')->first('username');
+        $this->assertStringNotContainsString('validation.', $errorMessage);
+        $this->assertStringContainsString('tanpa spasi', $errorMessage);
+    }
 }
