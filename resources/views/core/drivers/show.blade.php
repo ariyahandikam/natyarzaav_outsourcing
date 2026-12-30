@@ -44,6 +44,11 @@
                         <i class="bi bi-exclamation-triangle me-1"></i> Beri Surat Peringatan (SP)
                     </a>
                 @endcan
+                @can('kasuistis.manage')
+                    <a href="{{ route('kasuistis.create', ['user_id' => $driver->id]) }}" class="btn btn-outline-dark btn-sm">
+                        <i class="bi bi-car-front me-1"></i> Catat Kasuistis (Kecelakaan)
+                    </a>
+                @endcan
                 @can('users.reset-password')
                     <form method="POST" action="{{ route('users.reset-password', $driver) }}" onsubmit="return confirm('Terbitkan password sementara baru?')">
                         @csrf
@@ -191,6 +196,77 @@
                     </div>
                 </div>
             </div>
+        </div>
+        @endcan
+
+        {{-- Kasuistis (Riwayat Kecelakaan & Status Talangan) --}}
+        @can('kasuistis.view')
+        @php
+            $drvAccidents = $driver->accidentCases;
+            $drvOutstandingAdvance = $driver->activeAccidentAdvanceTotal();
+        @endphp
+        <div class="kb-card p-4 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div>
+                    <h3 class="h6 fw-semibold mb-0">Kasuistis (Kecelakaan &amp; Talangan)</h3>
+                    @if($drvOutstandingAdvance > 0)
+                        <div class="small text-danger fw-semibold">
+                            Total Sisa Talangan Aktif: {{ \App\Modules\Core\Models\AccidentCase::formatRupiah($drvOutstandingAdvance) }}
+                        </div>
+                    @endif
+                </div>
+                @can('kasuistis.manage')
+                    <a href="{{ route('kasuistis.create', ['user_id' => $driver->id]) }}" class="btn btn-sm btn-outline-dark">
+                        <i class="bi bi-plus-lg me-1"></i> Catat Kasus
+                    </a>
+                @endcan
+            </div>
+
+            @if($drvAccidents->isEmpty())
+                <p class="text-muted small mb-0">Tidak ada riwayat kecelakaan (Kasuistis bersih).</p>
+            @else
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 align-middle small">
+                        <thead>
+                            <tr>
+                                <th>No. Kasus &amp; Tgl</th>
+                                <th>Ringkasan &amp; Nopol</th>
+                                <th>Biaya</th>
+                                <th>Talangan</th>
+                                <th>Status</th>
+                                <th class="text-end">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($drvAccidents as $acc)
+                                <tr>
+                                    <td class="text-nowrap">
+                                        <div class="font-monospace fw-semibold">{{ $acc->case_number }}</div>
+                                        <div class="text-muted" style="font-size: 0.72rem;">{{ $acc->incident_at?->format('d/m/Y') }}</div>
+                                    </td>
+                                    <td>
+                                        <div>{{ $acc->summary }}</div>
+                                        @if($acc->vehicle_plate)
+                                            <span class="badge bg-dark-subtle text-dark font-monospace">{{ $acc->vehicle_plate }}</span>
+                                        @endif
+                                    </td>
+                                    <td class="text-nowrap fw-semibold">{{ \App\Modules\Core\Models\AccidentCase::formatRupiah($acc->total_cost) }}</td>
+                                    <td>
+                                        <span class="badge {{ $acc->advanceBadgeClass() }}">{{ $acc->advanceStatusLabel() }}</span>
+                                        @if($acc->remainingAdvance() > 0)
+                                            <div class="text-danger fw-semibold" style="font-size: 0.72rem;">Sisa {{ \App\Modules\Core\Models\AccidentCase::formatRupiah($acc->remainingAdvance()) }}</div>
+                                        @endif
+                                    </td>
+                                    <td><span class="badge {{ $acc->statusBadgeClass() }}">{{ $acc->statusLabel() }}</span></td>
+                                    <td class="text-end text-nowrap">
+                                        <a href="{{ route('kasuistis.show', $acc) }}" class="btn btn-sm btn-outline-primary py-0 px-2">Detail</a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
         </div>
         @endcan
 

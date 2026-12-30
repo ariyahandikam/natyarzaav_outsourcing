@@ -46,6 +46,10 @@ class RolePermissionSeeder extends Seeder
             'equipment.view',
             'equipment.manage',
 
+            // Core — Kasuistis (Penanganan Kecelakaan, Biaya Kerusakan & Talangan)
+            'kasuistis.view',
+            'kasuistis.manage',
+
             // Core — Roles, Settings, Audit
             'roles.manage',
             'settings.manage',
@@ -107,6 +111,8 @@ class RolePermissionSeeder extends Seeder
             'training.manage',
             'equipment.view',
             'equipment.manage',
+            'kasuistis.view',
+            'kasuistis.manage',
             'settings.manage',
             'audit.view',
             'attendance.locations.manage',
@@ -139,6 +145,7 @@ class RolePermissionSeeder extends Seeder
             'bpjs.view',
             'training.view',
             'equipment.view',
+            'kasuistis.view',
         ]);
 
         $pengguna = Role::findOrCreate('Pengguna', 'web');

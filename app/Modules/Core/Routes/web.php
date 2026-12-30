@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Core\Controllers\AccidentCaseController;
 use App\Modules\Core\Controllers\AuditLogController;
 use App\Modules\Core\Controllers\BpjsController;
 use App\Modules\Core\Controllers\CategoryController;
@@ -128,6 +129,32 @@ Route::middleware(['web', 'auth', 'active.user'])->group(function () {
             Route::put('/{user}', [EquipmentController::class, 'update'])->middleware('permission:equipment.manage')->name('update');
             Route::get('/{user}/cetak', [EquipmentController::class, 'printReceipt'])->name('print');
             Route::get('/{user}/foto/{equipment}', [EquipmentController::class, 'streamPhoto'])->name('photo');
+        });
+
+        // Kasuistis (Penanganan Kecelakaan, Biaya Kerusakan & Mekanisme Pembiayaan / Talangan)
+        Route::prefix('kasuistis-saya')->name('kasuistis.mine')->group(function () {
+            Route::get('/', [AccidentCaseController::class, 'mine']);
+            Route::get('/lapor', [AccidentCaseController::class, 'createSelf'])->name('.create');
+            Route::post('/', [AccidentCaseController::class, 'storeSelf'])->name('.store');
+            Route::get('/{accident}', [AccidentCaseController::class, 'showMine'])->name('.show');
+        });
+
+        Route::prefix('kasuistis')->name('kasuistis.')->group(function () {
+            Route::get('/', [AccidentCaseController::class, 'index'])->middleware('permission:kasuistis.view')->name('index');
+            Route::get('/export-csv', [AccidentCaseController::class, 'exportCsv'])->middleware('permission:kasuistis.view')->name('export');
+            Route::get('/buat', [AccidentCaseController::class, 'create'])->middleware('permission:kasuistis.manage')->name('create');
+            Route::post('/', [AccidentCaseController::class, 'store'])->middleware('permission:kasuistis.manage')->name('store');
+            Route::get('/{accident}', [AccidentCaseController::class, 'show'])->middleware('permission:kasuistis.view')->name('show');
+            Route::put('/{accident}/penanganan', [AccidentCaseController::class, 'updateHandling'])->middleware('permission:kasuistis.manage')->name('handling.update');
+            Route::post('/{accident}/biaya', [AccidentCaseController::class, 'storeCostItem'])->middleware('permission:kasuistis.manage')->name('costs.store');
+            Route::delete('/{accident}/biaya/{costItem}', [AccidentCaseController::class, 'destroyCostItem'])->middleware('permission:kasuistis.manage')->name('costs.destroy');
+            Route::put('/{accident}/pembiayaan', [AccidentCaseController::class, 'updateFinancing'])->middleware('permission:kasuistis.manage')->name('financing.update');
+            Route::post('/{accident}/cicilan', [AccidentCaseController::class, 'storeRepayment'])->middleware('permission:kasuistis.manage')->name('repayments.store');
+            Route::delete('/{accident}/cicilan/{repayment}', [AccidentCaseController::class, 'destroyRepayment'])->middleware('permission:kasuistis.manage')->name('repayments.destroy');
+            Route::get('/{accident}/cetak', [AccidentCaseController::class, 'printReport'])->name('print');
+            Route::get('/{accident}/lampiran/{type}/{itemId?}', [AccidentCaseController::class, 'streamAttachment'])
+                ->whereIn('type', ['evidence', 'cost', 'repayment'])
+                ->name('attachment');
         });
 
         // Manajemen Role

@@ -382,6 +382,76 @@
                     </div>
                 </div>
             </div>
+
+            @php
+                $myAccidents = $user->accidentCases;
+                $myAccRemaining = $user->activeAccidentAdvanceTotal();
+                $myAccBadgeClass = $myAccRemaining > 0
+                    ? 'bg-danger-subtle text-danger'
+                    : ($myAccidents->isNotEmpty() ? 'bg-info-subtle text-info-emphasis' : 'bg-success-subtle text-success');
+                $myAccBadgeText = $myAccRemaining > 0
+                    ? 'Sisa ' . \App\Modules\Core\Models\AccidentCase::formatRupiah($myAccRemaining)
+                    : ($myAccidents->count() . ' Kasus');
+            @endphp
+            {{-- Dropdown 4: Kasuistis & Status Talangan --}}
+            <div class="kb-card kb-profile-accordion-card">
+                <button
+                    type="button"
+                    class="kb-profile-collapse-trigger"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#collapseKasuistisSaya"
+                    aria-expanded="false"
+                    aria-controls="collapseKasuistisSaya"
+                >
+                    <span class="kb-profile-trigger-main">
+                        <span class="kb-profile-section-icon bg-danger bg-opacity-10 text-danger">
+                            <i class="bi bi-car-front"></i>
+                        </span>
+                        <span class="kb-profile-trigger-text">
+                            <span class="kb-profile-trigger-heading">
+                                <span class="fw-semibold text-dark">Kasuistis &amp; Talangan Saya</span>
+                                <span class="badge {{ $myAccBadgeClass }}">{{ $myAccBadgeText }}</span>
+                            </span>
+                            <span class="kb-profile-trigger-sub">Laporan kecelakaan, biaya kerusakan &amp; cicilan talangan</span>
+                        </span>
+                    </span>
+                    <i class="bi bi-chevron-down kb-collapse-chevron"></i>
+                </button>
+                <div id="collapseKasuistisSaya" class="collapse">
+                    <div class="kb-profile-collapse-body">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                            <a href="{{ route('kasuistis.mine') }}" class="btn btn-sm btn-outline-primary py-1 px-2">
+                                <i class="bi bi-list-ul me-1"></i> Lihat Semua Kasuistis
+                            </a>
+                            <a href="{{ route('kasuistis.mine.create') }}" class="btn btn-sm btn-danger py-1 px-2">
+                                <i class="bi bi-plus-circle me-1"></i> Laporkan Kecelakaan
+                            </a>
+                        </div>
+                        @if($myAccidents->isEmpty())
+                            <div class="small text-muted">Belum ada catatan kasus kecelakaan.</div>
+                        @else
+                            <div class="d-flex flex-column gap-2 small">
+                                @foreach($myAccidents->take(3) as $acc)
+                                    <a href="{{ route('kasuistis.mine.show', $acc) }}" class="border rounded p-2 px-3 bg-light text-decoration-none text-dark d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                                        <div>
+                                            <div class="fw-semibold">{{ $acc->summary }}</div>
+                                            <div class="text-muted" style="font-size: 0.74rem;">
+                                                {{ $acc->case_number }} · {{ $acc->incident_at?->format('d/m/Y') }}
+                                            </div>
+                                        </div>
+                                        <div class="d-flex flex-wrap gap-1 align-items-center">
+                                            <span class="badge {{ $acc->statusBadgeClass() }}">{{ $acc->statusLabel() }}</span>
+                                            @if($acc->remainingAdvance() > 0)
+                                                <span class="badge bg-danger-subtle text-danger">Sisa {{ \App\Modules\Core\Models\AccidentCase::formatRupiah($acc->remainingAdvance()) }}</span>
+                                            @endif
+                                        </div>
+                                    </a>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
             @endif
         </div>
     </div>

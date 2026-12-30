@@ -9,6 +9,7 @@ use App\Modules\Attendance\Models\AttendanceLocationUser;
 use App\Modules\Attendance\Models\AttendanceSession;
 use App\Modules\Attendance\Models\AttendanceUserSchedule;
 use App\Modules\Attendance\Models\BiometricConsent;
+use App\Modules\Core\Models\AccidentCase;
 use App\Modules\Core\Models\EmployeeBpjs;
 use App\Modules\Core\Models\EmployeeEquipment;
 use App\Modules\Core\Models\EmployeeWarning;
@@ -212,6 +213,22 @@ class User extends Authenticatable
     public function equipments(): HasMany
     {
         return $this->hasMany(EmployeeEquipment::class);
+    }
+
+    public function accidentCases(): HasMany
+    {
+        return $this->hasMany(AccidentCase::class)
+            ->orderByDesc('incident_at')
+            ->orderByDesc('id');
+    }
+
+    public function activeAccidentAdvanceTotal(): int
+    {
+        $cases = $this->relationLoaded('accidentCases')
+            ? $this->accidentCases
+            : $this->accidentCases()->get();
+
+        return (int) $cases->sum(fn (AccidentCase $c) => $c->remainingAdvance());
     }
 
     public function scopeOperationalEmployees(Builder $query): Builder
