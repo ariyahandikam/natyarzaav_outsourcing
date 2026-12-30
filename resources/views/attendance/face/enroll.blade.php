@@ -7,13 +7,6 @@
 @section('content')
 <div class="row g-3 justify-content-center">
     <div class="col-lg-8">
-        @if(! $pocApproved)
-            <div class="alert alert-warning small">
-                <strong>Status:</strong> Face Recognition masih dalam tahap Proof of Concept.
-                Face Service lokal: <strong>{{ ($faceHealth['online'] ?? false) ? 'ONLINE ('.($faceHealth['engine'] ?? '-').')' : 'OFFLINE' }}</strong>.
-            </div>
-        @endif
-
         {{-- Status profil wajah saat ini --}}
         @if($latestProfile)
             <div class="kb-card p-3 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -22,7 +15,7 @@
                     <span class="badge ms-1 {{ $latestProfile->status === 'approved' ? 'bg-success' : ($latestProfile->status === 'pending' ? 'bg-warning text-dark' : 'bg-secondary') }}">
                         {{ strtoupper($latestProfile->status) }}
                     </span>
-                    <div class="text-muted mt-1">Diperbarui {{ $latestProfile->updated_at->format('d/m/Y H:i') }} · Engine: {{ $latestProfile->engine }}</div>
+                    <div class="text-muted mt-1">Diperbarui {{ $latestProfile->updated_at->format('d/m/Y H:i') }}</div>
                 </div>
                 <a href="{{ route('attendance.face.poc') }}" class="btn btn-sm btn-outline-secondary">Uji Kamera &amp; Face PoC</a>
             </div>
