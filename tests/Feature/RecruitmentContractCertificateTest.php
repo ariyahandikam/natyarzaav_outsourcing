@@ -471,10 +471,10 @@ class RecruitmentContractCertificateTest extends TestCase
     {
         app()->setLocale('id');
 
-        // 1. Kirim form dengan beberapa input biodata salah, namun berkas KTP, SIM & Surat Keterangan Sehat sudah valid
+        // 1. Kirim form dengan beberapa input biodata salah (termasuk nama mengandung angka), namun berkas KTP, SIM & Surat Keterangan Sehat sudah valid
         $failedResp = $this->from(route('recruitment.public.create'))
             ->post(route('recruitment.public.store'), [
-                'name' => 'Dedi Coba',
+                'name' => 'Dedi 12345', // salah (mengandung angka)
                 'username' => 'dedi.coba',
                 'phone' => '12345', // salah (bukan 08/628 & < 10 digit)
                 'email' => 'dedi@gmail', // salah (tanpa TLD)
@@ -488,7 +488,7 @@ class RecruitmentContractCertificateTest extends TestCase
                 'surat_sehat' => UploadedFile::fake()->image('sehat-draft.jpg'),
             ]);
 
-        $failedResp->assertSessionHasErrors(['phone', 'email', 'nik', 'driver_license_number']);
+        $failedResp->assertSessionHasErrors(['name', 'phone', 'email', 'nik', 'driver_license_number']);
 
         // Pastikan berkas yang sudah valid diamankan di session draft dan tampil di halaman form
         $this->get(route('recruitment.public.create'))

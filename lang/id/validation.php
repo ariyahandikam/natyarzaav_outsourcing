@@ -120,6 +120,12 @@ return [
         'username' => [
             'regex' => 'Username hanya boleh diawali huruf/angka dan berisi huruf, angka, titik (.), garis bawah (_), atau tanda hubung (-) tanpa spasi.',
         ],
+        'name' => [
+            'regex' => 'Nama lengkap hanya boleh berisi huruf (tidak boleh mengandung angka).',
+        ],
+        'birth_place' => [
+            'regex' => 'Tempat lahir hanya boleh berisi huruf (tidak boleh mengandung angka).',
+        ],
     ],
 
     'attributes' => [

@@ -19,7 +19,7 @@
         <div class="row g-3">
             <div class="col-md-4">
                 <label class="form-label small fw-medium">Nama Lengkap <span class="text-danger">*</span></label>
-                <input type="text" name="name" class="form-control form-control-sm @error('name') is-invalid @enderror" value="{{ old('name') }}" required>
+                <input type="text" name="name" data-name-only class="form-control form-control-sm @error('name') is-invalid @enderror" value="{{ old('name') }}" required placeholder="Nama sesuai KTP (tanpa angka)">
                 @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-4">
@@ -60,7 +60,7 @@
             </div>
             <div class="col-md-4">
                 <label class="form-label small fw-medium">Tempat Lahir</label>
-                <input type="text" name="birth_place" class="form-control form-control-sm @error('birth_place') is-invalid @enderror" value="{{ old('birth_place') }}" placeholder="Contoh: Bandung">
+                <input type="text" name="birth_place" data-name-only class="form-control form-control-sm @error('birth_place') is-invalid @enderror" value="{{ old('birth_place') }}" placeholder="Contoh: Bandung">
                 @error('birth_place')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-4">
@@ -155,6 +155,15 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-name-only]').forEach((input) => {
+        const cleanName = () => {
+            const cleaned = (input.value || '').replace(/[^\p{L}\s.',-]+/gu, '');
+            if (input.value !== cleaned) input.value = cleaned;
+        };
+        input.addEventListener('input', cleanName);
+        input.addEventListener('paste', () => setTimeout(cleanName, 0));
+    });
+
     document.querySelectorAll('[data-digits-only]').forEach((input) => {
         const maxLen = parseInt(input.dataset.digitsOnly || '0', 10);
         const counterId = input.dataset.digitCounter;
