@@ -7,6 +7,7 @@
     <title>@yield('title', 'Masuk') — Natyarzaav Outsourcing</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo-nav-mark-dark.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('styles')
 </head>
 <body>
 <div class="kb-auth-wrapper">
@@ -39,5 +40,6 @@
         @yield('content')
     </div>
 </div>
+@stack('scripts')
 </body>
 </html>

@@ -77,11 +77,7 @@
             </div>
             <div class="col-md-8">
                 <label class="form-label small fw-medium mb-1">Rencana Trayek</label>
-                <select name="route_preference" class="form-select form-select-sm">
-                    <option value="">— Pilih Rencana Trayek —</option>
-                    <option value="FD1" @selected(old('route_preference') === 'FD1')>FD1</option>
-                    <option value="FD2" @selected(old('route_preference') === 'FD2')>FD2</option>
-                </select>
+                @include('partials.route-selector', ['name' => 'route_preference', 'value' => old('route_preference')])
             </div>
             <div class="col-md-4">
                 <label class="form-label small fw-medium mb-1">Pengalaman (Tahun)</label>
