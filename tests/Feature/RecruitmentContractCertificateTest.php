@@ -115,21 +115,29 @@ class RecruitmentContractCertificateTest extends TestCase
         $app->refresh();
         $this->assertSame('document_review', $app->status);
 
-        // 2b. Tidak boleh lompat ke Penilaian & Orientasi sebelum berkas wajib KTP & SIM diverifikasi Valid
+        // 2b. Tidak boleh jadwalkan wawancara sebelum berkas wajib KTP & SIM diverifikasi Valid
+        $this->actingAs($this->admin)
+            ->post(route('recruitment.applications.update-stage', $app), [
+                'action' => 'interview_scheduled',
+                'interview_scheduled_at' => now()->addDays(2)->setTime(9, 30)->format('Y-m-d\TH:i'),
+                'interview_location' => 'Kantor PT. Natyarza Artha Vardhana',
+            ])
+            ->assertSessionHasErrors(['documents']);
+
+        // Tidak boleh lompat langsung ke Penilaian & Orientasi atau Lulus Seleksi dari Verifikasi Berkas
         $this->actingAs($this->admin)
             ->post(route('recruitment.applications.update-stage', $app), [
                 'action' => 'assessment',
             ])
-            ->assertSessionHasErrors(['documents']);
+            ->assertSessionHasErrors(['action']);
 
-        // Tidak boleh lompat langsung ke Lulus Seleksi dari Verifikasi Berkas
         $this->actingAs($this->admin)
             ->post(route('recruitment.applications.update-stage', $app), [
                 'action' => 'passed',
             ])
             ->assertSessionHasErrors(['action']);
 
-        // Verifikasi berkas KTP & SIM terbaru sebagai Valid -> lalu lanjut ke Penilaian & Orientasi
+        // Verifikasi berkas KTP & SIM terbaru sebagai Valid -> lalu jadwalkan wawancara
         foreach (['ktp', 'sim'] as $docType) {
             $doc = $app->documents()->where('document_type', $docType)->latest('id')->firstOrFail();
             $this->actingAs($this->admin)
@@ -139,6 +147,59 @@ class RecruitmentContractCertificateTest extends TestCase
                 ->assertSessionHas('success');
         }
 
+        // Jadwal wawancara wajib mengisi tanggal/jam dan lokasi
+        $this->actingAs($this->admin)
+            ->post(route('recruitment.applications.update-stage', $app), [
+                'action' => 'interview_scheduled',
+            ])
+            ->assertSessionHasErrors(['interview_scheduled_at', 'interview_location']);
+
+        $firstInterviewAt = now()->addDays(2)->setTime(9, 30);
+        $this->actingAs($this->admin)
+            ->post(route('recruitment.applications.update-stage', $app), [
+                'action' => 'interview_scheduled',
+                'interview_scheduled_at' => $firstInterviewAt->format('Y-m-d\TH:i'),
+                'interview_location' => 'Kantor PT. Natyarza Artha Vardhana Bandung',
+                'interview_pic' => 'Ibu Sari (HRD)',
+                'interview_notes' => 'Bawa KTP asli dan SIM asli.',
+            ])
+            ->assertSessionHas('success');
+
+        $app->refresh();
+        $this->assertSame('interview_scheduled', $app->status);
+        $this->assertSame('Kantor PT. Natyarza Artha Vardhana Bandung', $app->interview_location);
+        $this->assertSame(0, $app->interview_rescheduled_count);
+        $this->assertStringStartsWith('https://wa.me/6281234567890?text=', (string) $app->whatsappInterviewUrl());
+
+        // Cek Status publik menampilkan kartu undangan jadwal wawancara
+        $this->get(route('recruitment.public.status', [
+            'code' => $app->application_code,
+            'phone' => $app->phone,
+        ]))
+            ->assertOk()
+            ->assertSee('Undangan Jadwal Wawancara')
+            ->assertSee('Kantor PT. Natyarza Artha Vardhana Bandung')
+            ->assertSee('Ibu Sari (HRD)')
+            ->assertSee('Bawa KTP asli dan SIM asli.');
+
+        // Reschedule wawancara menaikkan counter interview_rescheduled_count
+        $rescheduledAt = now()->addDays(3)->setTime(13, 0);
+        $this->actingAs($this->admin)
+            ->post(route('recruitment.applications.update-stage', $app), [
+                'action' => 'interview_scheduled',
+                'interview_scheduled_at' => $rescheduledAt->format('Y-m-d\TH:i'),
+                'interview_location' => 'Kantor PT. Natyarza Artha Vardhana Ruang 2',
+                'interview_pic' => 'Bapak Andi',
+                'interview_notes' => 'Jadwal ulang sesuai konfirmasi WhatsApp.',
+            ])
+            ->assertSessionHas('success');
+
+        $app->refresh();
+        $this->assertSame('interview_scheduled', $app->status);
+        $this->assertSame(1, $app->interview_rescheduled_count);
+        $this->assertSame('Kantor PT. Natyarza Artha Vardhana Ruang 2', $app->interview_location);
+
+        // Calon hadir wawancara -> lanjut ke Penilaian & Orientasi (mencatat interview_attended_at)
         $this->actingAs($this->admin)
             ->post(route('recruitment.applications.update-stage', $app), [
                 'action' => 'assessment',
@@ -147,6 +208,7 @@ class RecruitmentContractCertificateTest extends TestCase
 
         $app->refresh();
         $this->assertSame('assessment', $app->status);
+        $this->assertNotNull($app->interview_attended_at);
 
         // 3. Admin mencoba meluluskan tanpa checklist wajib -> ditolak validasi
         $this->actingAs($this->admin)

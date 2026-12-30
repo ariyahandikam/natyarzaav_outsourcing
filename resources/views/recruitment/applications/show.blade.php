@@ -2,7 +2,7 @@
 
 @section('title', 'Detail Lamaran ' . $application->application_code)
 @section('page_title', 'Lamaran: ' . $application->name)
-@section('page_subtitle', 'Kode ' . $application->application_code . ' · Tahap verifikasi berkas, checklist penilaian, dan kelulusan seleksi')
+@section('page_subtitle', 'Kode ' . $application->application_code . ' · Tahap verifikasi berkas, jadwal wawancara, penilaian, dan kelulusan seleksi')
 
 @section('content')
 @php
@@ -12,19 +12,25 @@
         'submitted' => 1,
         'document_review' => 2,
         'revision_needed' => 2,
-        'assessment' => 3,
-        'passed' => 4,
-        'contracted' => 5,
+        'interview_scheduled' => 3,
+        'assessment' => 4,
+        'passed' => 5,
+        'contracted' => 6,
         'rejected' => 0,
     ];
     $currentStep = $stageOrder[$application->status] ?? 0;
     $steps = [
         1 => 'Diajukan',
         2 => 'Verifikasi Berkas',
-        3 => 'Penilaian & Orientasi',
-        4 => 'Lulus Seleksi',
-        5 => 'Kontrak & Sertifikat',
+        3 => 'Jadwal Wawancara',
+        4 => 'Penilaian & Orientasi',
+        5 => 'Lulus Seleksi',
+        6 => 'Kontrak & Sertifikat',
     ];
+    $defaultInterviewAt = old('interview_scheduled_at', $application->interview_scheduled_at?->format('Y-m-d\TH:i') ?? now()->addDay()->setTime(9, 0)->format('Y-m-d\TH:i'));
+    $defaultInterviewLocation = old('interview_location', $application->interview_location ?: 'Kantor PT. Natyarza Artha Vardhana');
+    $defaultInterviewPic = old('interview_pic', $application->interview_pic ?: auth()->user()?->name);
+    $defaultInterviewNotes = old('interview_notes', $application->interview_notes ?: 'Harap hadir 15 menit lebih awal serta membawa KTP asli dan SIM asli.');
 @endphp
 
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -64,7 +70,7 @@
                 </span>
                 <span class="{{ $isActive ? 'fw-bold text-primary' : ($isDone ? 'text-success fw-medium' : 'text-muted') }}">{{ $label }}</span>
             </div>
-            @if($num < 5)
+            @if($num < 6)
                 <i class="bi bi-chevron-right text-muted d-none d-md-inline"></i>
             @endif
         @endforeach
@@ -192,17 +198,48 @@
                         <div class="alert alert-warning small py-2 mb-3">
                             <i class="bi bi-exclamation-triangle-fill me-1"></i>
                             Berkas wajib yang belum diverifikasi <strong>Valid</strong>: <strong>{{ implode(', ', $unverifiedDocs) }}</strong>.
-                            Silakan buka dan klik tombol <strong>Valid</strong> pada berkas di panel sebelah kiri agar dapat lanjut ke tahap <strong>Penilaian &amp; Orientasi</strong>.
+                            Silakan buka dan klik tombol <strong>Valid</strong> pada berkas di panel sebelah kiri agar dapat menjadwalkan <strong>Wawancara</strong>.
                         </div>
                     @else
                         <div class="alert alert-success small py-2 mb-3">
                             <i class="bi bi-check-circle-fill me-1"></i>
-                            Seluruh berkas wajib (<strong>KTP &amp; SIM</strong>) telah terverifikasi <strong>Valid</strong>. Anda dapat melanjutkan ke tahap <strong>Penilaian &amp; Orientasi</strong>.
+                            Seluruh berkas wajib (<strong>KTP &amp; SIM</strong>) telah terverifikasi <strong>Valid</strong>. Silakan tentukan <strong>Jadwal Wawancara</strong> calon mitra di bawah ini.
                         </div>
                     @endif
 
                     <form method="POST" action="{{ route('recruitment.applications.update-stage', $application) }}">
                         @csrf
+                        <div class="bg-light border rounded p-3 mb-3">
+                            <div class="small fw-bold text-primary mb-2">
+                                <i class="bi bi-calendar-event me-1"></i>Pengaturan Jadwal Wawancara
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-medium mb-1">Tanggal &amp; Jam Wawancara <span class="text-danger">*</span></label>
+                                    <input type="datetime-local" name="interview_scheduled_at" class="form-control form-control-sm @error('interview_scheduled_at') is-invalid @enderror"
+                                           value="{{ $defaultInterviewAt }}" @disabled(! $docsReady)>
+                                    @error('interview_scheduled_at')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-medium mb-1">Pewawancara / PIC</label>
+                                    <input type="text" name="interview_pic" class="form-control form-control-sm @error('interview_pic') is-invalid @enderror"
+                                           value="{{ $defaultInterviewPic }}" placeholder="Nama petugas / koordinator" @disabled(! $docsReady)>
+                                    @error('interview_pic')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-medium mb-1">Lokasi Wawancara <span class="text-danger">*</span></label>
+                                    <input type="text" name="interview_location" class="form-control form-control-sm @error('interview_location') is-invalid @enderror"
+                                           value="{{ $defaultInterviewLocation }}" placeholder="Alamat kantor / lokasi wawancara" @disabled(! $docsReady)>
+                                    @error('interview_location')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-medium mb-1">Catatan &amp; Persiapan untuk Calon</label>
+                                    <textarea name="interview_notes" class="form-control form-control-sm @error('interview_notes') is-invalid @enderror" rows="2" @disabled(! $docsReady)>{{ $defaultInterviewNotes }}</textarea>
+                                    @error('interview_notes')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="mb-3">
                             <label class="form-label small fw-medium">Catatan Revisi Berkas *(wajib diisi jika memilih Minta Revisi)*</label>
                             <textarea name="revision_notes" class="form-control form-control-sm" rows="2" placeholder="Contoh: Foto SIM buram, mohon unggah ulang yang jelas.">{{ old('revision_notes', $application->revision_notes) }}</textarea>
@@ -212,11 +249,105 @@
                             <textarea name="rejection_reason" class="form-control form-control-sm" rows="2">{{ old('rejection_reason', $application->rejection_reason) }}</textarea>
                         </div>
                         <div class="d-flex flex-wrap gap-2">
-                            <button type="submit" name="action" value="assessment" class="btn btn-sm btn-primary fw-semibold" @disabled(! $docsReady)>
-                                <i class="bi bi-arrow-right-circle me-1"></i> Lanjut ke Penilaian &amp; Orientasi
+                            <button type="submit" name="action" value="interview_scheduled" class="btn btn-sm btn-primary fw-semibold" @disabled(! $docsReady)>
+                                <i class="bi bi-calendar-check me-1"></i> Jadwalkan Wawancara
                             </button>
                             <button type="submit" name="action" value="revision_needed" class="btn btn-sm btn-warning">Minta Revisi Berkas</button>
                             <button type="submit" name="action" value="rejected" class="btn btn-sm btn-outline-danger" onclick="return confirm('Tolak lamaran calon ini?')">Tolak Lamaran</button>
+                        </div>
+                    </form>
+                </div>
+
+            {{-- TAHAP 3: JADWAL WAWANCARA --}}
+            @elseif($application->status === 'interview_scheduled')
+                <div class="kb-card p-4 mb-3 border-primary">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                        <div>
+                            <h2 class="h6 fw-bold text-primary mb-1">Tahap 3: Jadwal Wawancara</h2>
+                            <p class="small text-muted mb-0">Kirim undangan ke calon, lalu klik <strong>Calon Hadir</strong> saat wawancara dimulai.</p>
+                        </div>
+                        @if($application->interview_rescheduled_count > 0)
+                            <span class="badge bg-warning-subtle text-dark border">Dijadwalkan Ulang {{ $application->interview_rescheduled_count }}x</span>
+                        @endif
+                    </div>
+
+                    <div class="bg-primary-subtle bg-opacity-25 border border-primary-subtle rounded p-3 mb-3 small">
+                        <div class="row g-2">
+                            <div class="col-sm-6">
+                                <div class="text-muted">Waktu Wawancara</div>
+                                <div class="fw-bold text-dark fs-6">
+                                    <i class="bi bi-calendar-event me-1 text-primary"></i>{{ $application->formattedInterviewSchedule() }}
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="text-muted">Pewawancara / PIC</div>
+                                <div class="fw-semibold text-dark">{{ $application->interview_pic ?: '—' }}</div>
+                            </div>
+                            <div class="col-12">
+                                <div class="text-muted">Lokasi</div>
+                                <div class="fw-semibold text-dark"><i class="bi bi-geo-alt me-1 text-primary"></i>{{ $application->interview_location }}</div>
+                            </div>
+                            @if($application->interview_notes)
+                                <div class="col-12">
+                                    <div class="text-muted">Catatan untuk Calon</div>
+                                    <div class="text-dark">{{ $application->interview_notes }}</div>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        @if($application->whatsappInterviewUrl())
+                            <a href="{{ $application->whatsappInterviewUrl() }}" target="_blank" rel="noopener" class="btn btn-sm btn-success fw-semibold">
+                                <i class="bi bi-whatsapp me-1"></i> Kirim Undangan via WhatsApp
+                            </a>
+                        @endif
+                        <form method="POST" action="{{ route('recruitment.applications.update-stage', $application) }}" class="d-inline">
+                            @csrf
+                            <button type="submit" name="action" value="assessment" class="btn btn-sm btn-primary fw-semibold">
+                                <i class="bi bi-person-check me-1"></i> Calon Hadir · Lanjut ke Penilaian &amp; Orientasi
+                            </button>
+                        </form>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <form method="POST" action="{{ route('recruitment.applications.update-stage', $application) }}">
+                        @csrf
+                        <div class="small fw-semibold mb-2 text-secondary">
+                            <i class="bi bi-arrow-repeat me-1"></i>Ubah Jadwal Wawancara (Reschedule) atau Tolak Lamaran
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-medium mb-1">Tanggal &amp; Jam Baru</label>
+                                <input type="datetime-local" name="interview_scheduled_at" class="form-control form-control-sm @error('interview_scheduled_at') is-invalid @enderror" value="{{ $defaultInterviewAt }}">
+                                @error('interview_scheduled_at')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-medium mb-1">Pewawancara / PIC</label>
+                                <input type="text" name="interview_pic" class="form-control form-control-sm" value="{{ $defaultInterviewPic }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-medium mb-1">Lokasi Wawancara</label>
+                                <input type="text" name="interview_location" class="form-control form-control-sm @error('interview_location') is-invalid @enderror" value="{{ $defaultInterviewLocation }}">
+                                @error('interview_location')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-medium mb-1">Catatan &amp; Persiapan</label>
+                                <textarea name="interview_notes" class="form-control form-control-sm" rows="2">{{ $defaultInterviewNotes }}</textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-medium mb-1">Alasan Penolakan *(wajib diisi jika calon tidak hadir / ditolak)*</label>
+                                <textarea name="rejection_reason" class="form-control form-control-sm" rows="2" placeholder="Contoh: Tidak hadir pada jadwal wawancara tanpa keterangan.">{{ old('rejection_reason', $application->rejection_reason) }}</textarea>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" name="action" value="interview_scheduled" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-calendar2-week me-1"></i> Simpan Jadwal Ulang
+                            </button>
+                            <button type="submit" name="action" value="rejected" class="btn btn-sm btn-outline-danger" onclick="return confirm('Tolak lamaran calon ini?')">
+                                Tolak Lamaran
+                            </button>
                         </div>
                     </form>
                 </div>
@@ -246,10 +377,19 @@
                     </form>
                 </div>
 
-            {{-- TAHAP 3: PENILAIAN & ORIENTASI --}}
+            {{-- TAHAP 4: PENILAIAN & ORIENTASI --}}
             @elseif($application->status === 'assessment')
                 <div class="kb-card p-4 mb-3 border-primary">
-                    <h2 class="h6 fw-bold text-primary mb-3">Tahap 3: Checklist Penilaian &amp; Orientasi Kantor</h2>
+                    <h2 class="h6 fw-bold text-primary mb-2">Tahap 4: Checklist Penilaian &amp; Orientasi Kantor</h2>
+                    @if($application->interview_scheduled_at)
+                        <div class="small text-muted mb-3">
+                            <i class="bi bi-calendar-check text-success me-1"></i>
+                            Jadwal Wawancara: <strong>{{ $application->formattedInterviewSchedule() }}</strong>
+                            @if($application->interview_attended_at)
+                                · Hadir tercatat {{ $application->interview_attended_at->format('d/m/Y H:i') }} WIB
+                            @endif
+                        </div>
+                    @endif
 
                     <form method="POST" action="{{ route('recruitment.applications.update-stage', $application) }}">
                         @csrf
@@ -313,11 +453,11 @@
 
         @if($application->status === 'passed')
             <div class="alert alert-success small">
-                <strong>Tahap 4 — Calon Lulus Seleksi!</strong> Langkah selanjutnya: klik tombol <strong>Buat Kontrak Kerja Mitra Driver</strong> di kanan atas untuk mencetak draft kontrak dan memproses tanda tangan basah di kantor.
+                <strong>Tahap 5 — Calon Lulus Seleksi!</strong> Langkah selanjutnya: klik tombol <strong>Buat Kontrak Kerja Mitra Driver</strong> di kanan atas untuk mencetak draft kontrak dan memproses tanda tangan basah di kantor.
             </div>
         @elseif($application->status === 'contracted' && $application->contract)
             <div class="alert alert-info small">
-                <strong>Tahap 5 — Kontrak Kerja Dibuat ({{ $application->contract->contract_number }}).</strong>
+                <strong>Tahap 6 — Kontrak Kerja Dibuat ({{ $application->contract->contract_number }}).</strong>
                 Status kontrak saat ini: <strong>{{ $application->contract->statusLabel() }}</strong>.
             </div>
         @elseif($application->status === 'rejected')

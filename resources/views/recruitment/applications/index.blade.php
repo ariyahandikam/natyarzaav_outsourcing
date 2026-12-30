@@ -13,6 +13,7 @@
                 'submitted' => 'Diajukan',
                 'document_review' => 'Verifikasi Berkas',
                 'revision_needed' => 'Revisi Berkas',
+                'interview_scheduled' => 'Jadwal Wawancara',
                 'assessment' => 'Penilaian',
                 'passed' => 'Lulus Seleksi',
                 'contracted' => 'Sudah Dikontrak',
@@ -66,7 +67,7 @@
                         <th>Kode &amp; Calon</th>
                         <th>SIM &amp; Masa Berlaku</th>
                         <th>Berkas</th>
-                        <th>Checklist Seleksi</th>
+                        <th>Jadwal Wawancara &amp; Seleksi</th>
                         <th>Status</th>
                         <th class="text-end">Aksi</th>
                     </tr>
@@ -97,6 +98,23 @@
                                 <div class="text-muted">{{ $app->documents->where('verification_status', 'verified')->count() }} terverifikasi</div>
                             </td>
                             <td class="small">
+                                @if($app->interview_scheduled_at)
+                                    @php
+                                        $isToday = $app->interview_scheduled_at->isToday();
+                                        $isPast = $app->status === 'interview_scheduled' && $app->interview_scheduled_at->isPast();
+                                    @endphp
+                                    <div class="mb-1">
+                                        <i class="bi bi-calendar-event me-1 {{ $isPast ? 'text-danger' : 'text-primary' }}"></i>
+                                        <span class="{{ $isPast ? 'text-danger fw-semibold' : 'fw-medium' }}">
+                                            {{ $app->interview_scheduled_at->format('d/m/Y H:i') }} WIB
+                                        </span>
+                                        @if($isToday && $app->status === 'interview_scheduled')
+                                            <span class="badge bg-warning text-dark ms-1">Hari Ini</span>
+                                        @elseif($isPast)
+                                            <span class="badge bg-danger ms-1">Terlewat</span>
+                                        @endif
+                                    </div>
+                                @endif
                                 <div>{!! $app->check_physical_id_verified ? '<i class="bi bi-check-circle-fill text-success"></i>' : '<i class="bi bi-circle text-muted"></i>' !!} Fisik KTP/SIM</div>
                                 <div>{!! $app->check_orientation_completed ? '<i class="bi bi-check-circle-fill text-success"></i>' : '<i class="bi bi-circle text-muted"></i>' !!} Orientasi</div>
                             </td>

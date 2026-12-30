@@ -142,7 +142,7 @@ class RecruitmentController extends Controller
                         ->orWhere('driver_license_number', 'like', "%{$search}%");
                 });
             })
-            ->latest()
+            ->when($status === 'interview_scheduled', fn ($q) => $q->orderBy('interview_scheduled_at', 'asc'), fn ($q) => $q->latest())
             ->paginate(15)
             ->withQueryString();
 
@@ -187,7 +187,11 @@ class RecruitmentController extends Controller
         }
 
         $validated = $request->validate([
-            'action' => ['required', Rule::in(['document_review', 'revision_needed', 'assessment', 'passed', 'rejected'])],
+            'action' => ['required', Rule::in(['document_review', 'revision_needed', 'interview_scheduled', 'assessment', 'passed', 'rejected'])],
+            'interview_scheduled_at' => ['nullable', 'date'],
+            'interview_location' => ['nullable', 'string', 'max:200'],
+            'interview_pic' => ['nullable', 'string', 'max:120'],
+            'interview_notes' => ['nullable', 'string', 'max:1000'],
             'check_physical_id_verified' => ['nullable', 'boolean'],
             'check_driving_test' => ['nullable', Rule::in(['pending', 'passed', 'failed', 'waived'])],
             'check_orientation_completed' => ['nullable', 'boolean'],
@@ -205,13 +209,26 @@ class RecruitmentController extends Controller
             ])->withInput();
         }
 
-        // Untuk masuk ke Penilaian & Orientasi, berkas wajib (KTP & SIM) harus sudah diverifikasi Valid
-        if ($action === 'assessment' && $application->status !== 'assessment') {
-            $unverified = $application->unverifiedRequiredDocuments();
-            if (! empty($unverified)) {
-                return back()->withErrors([
-                    'documents' => 'Berkas wajib ('.implode(' & ', $unverified).') harus diverifikasi "Valid" terlebih dahulu sebelum lanjut ke tahap Penilaian & Orientasi.',
-                ])->withInput();
+        // Untuk masuk ke Jadwal Wawancara, berkas wajib (KTP & SIM) harus sudah diverifikasi Valid
+        if ($action === 'interview_scheduled') {
+            if ($application->status !== 'interview_scheduled') {
+                $unverified = $application->unverifiedRequiredDocuments();
+                if (! empty($unverified)) {
+                    return back()->withErrors([
+                        'documents' => 'Berkas wajib ('.implode(' & ', $unverified).') harus diverifikasi "Valid" terlebih dahulu sebelum menjadwalkan wawancara.',
+                    ])->withInput();
+                }
+            }
+
+            $interviewErrors = [];
+            if (empty($validated['interview_scheduled_at'])) {
+                $interviewErrors['interview_scheduled_at'] = 'Tanggal dan jam wawancara wajib diisi.';
+            }
+            if (empty(trim((string) ($validated['interview_location'] ?? '')))) {
+                $interviewErrors['interview_location'] = 'Lokasi wawancara wajib diisi.';
+            }
+            if (! empty($interviewErrors)) {
+                return back()->withErrors($interviewErrors)->withInput();
             }
         }
 
@@ -248,8 +265,9 @@ class RecruitmentController extends Controller
         }
 
         $oldStatus = $application->status;
+        $isReschedule = $oldStatus === 'interview_scheduled' && $action === 'interview_scheduled';
 
-        $application->update([
+        $updateData = [
             'status' => $action,
             'check_physical_id_verified' => $physicalOk,
             'check_driving_test' => $drivingTest,
@@ -260,16 +278,44 @@ class RecruitmentController extends Controller
             'reviewed_by' => $request->user()->id,
             'reviewed_at' => now(),
             'passed_at' => $action === 'passed' ? now() : $application->passed_at,
-        ]);
+        ];
 
-        AuditLogger::log('recruitment', 'recruitment.stage_updated', $application, ['status' => $oldStatus], [
+        if ($action === 'interview_scheduled') {
+            $updateData['interview_scheduled_at'] = $validated['interview_scheduled_at'];
+            $updateData['interview_location'] = trim((string) $validated['interview_location']);
+            $updateData['interview_pic'] = trim((string) ($validated['interview_pic'] ?? '')) ?: null;
+            $updateData['interview_notes'] = trim((string) ($validated['interview_notes'] ?? '')) ?: null;
+            if ($isReschedule) {
+                $updateData['interview_rescheduled_count'] = ((int) $application->interview_rescheduled_count) + 1;
+            }
+        }
+
+        if ($action === 'assessment' && $oldStatus === 'interview_scheduled' && ! $application->interview_attended_at) {
+            $updateData['interview_attended_at'] = now();
+        }
+
+        $application->update($updateData);
+
+        AuditLogger::log('recruitment', $isReschedule ? 'recruitment.interview_rescheduled' : 'recruitment.stage_updated', $application, [
+            'status' => $oldStatus,
+            'interview_scheduled_at' => $application->getOriginal('interview_scheduled_at'),
+        ], [
             'status' => $action,
+            'interview_scheduled_at' => $application->interview_scheduled_at?->toIso8601String(),
+            'interview_location' => $application->interview_location,
+            'interview_pic' => $application->interview_pic,
             'check_physical_id_verified' => $physicalOk,
             'check_driving_test' => $drivingTest,
             'check_orientation_completed' => $orientationOk,
         ]);
 
-        return back()->with('success', "Status lamaran berhasil diperbarui menjadi: {$application->statusLabel()}.");
+        $successMessage = $isReschedule
+            ? 'Jadwal wawancara berhasil diperbarui (reschedule).'
+            : ($action === 'interview_scheduled'
+                ? 'Jadwal wawancara berhasil ditetapkan. Anda dapat mengirim undangan ke calon melalui tombol WhatsApp.'
+                : "Status lamaran berhasil diperbarui menjadi: {$application->statusLabel()}.");
+
+        return back()->with('success', $successMessage);
     }
 
     public function verifyDocument(Request $request, DriverApplicationDocument $document): RedirectResponse
