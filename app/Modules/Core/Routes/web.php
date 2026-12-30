@@ -94,7 +94,7 @@ Route::middleware(['web', 'auth', 'active.user'])->group(function () {
         // BPJS Kesehatan & Ketenagakerjaan (JKK)
         Route::prefix('bpjs-pegawai')->name('bpjs.')->group(function () {
             Route::get('/', [BpjsController::class, 'index'])->middleware('permission:bpjs.view')->name('index');
-            Route::get('/export-csv', [BpjsController::class, 'exportCsv'])->middleware('permission:bpjs.view')->name('export');
+            Route::get('/export-excel', [BpjsController::class, 'exportCsv'])->middleware('permission:bpjs.view')->name('export');
             Route::get('/{user}/atur', [BpjsController::class, 'edit'])->middleware('permission:bpjs.manage')->name('edit');
             Route::put('/{user}', [BpjsController::class, 'update'])->middleware('permission:bpjs.manage')->name('update');
             Route::get('/{user}/kartu/{type}', [BpjsController::class, 'streamCard'])->whereIn('type', ['health', 'employment'])->name('card');
@@ -107,7 +107,7 @@ Route::middleware(['web', 'auth', 'active.user'])->group(function () {
         Route::prefix('bimtek')->name('trainings.')->group(function () {
             Route::get('/', [TrainingController::class, 'index'])->middleware('permission:training.view')->name('index');
             Route::get('/rekap', [TrainingController::class, 'recap'])->middleware('permission:training.view')->name('recap');
-            Route::get('/rekap/export-csv', [TrainingController::class, 'exportRecapCsv'])->middleware('permission:training.view')->name('recap.export');
+            Route::get('/rekap/export-excel', [TrainingController::class, 'exportRecapCsv'])->middleware('permission:training.view')->name('recap.export');
             Route::get('/buat', [TrainingController::class, 'create'])->middleware('permission:training.manage')->name('create');
             Route::post('/', [TrainingController::class, 'store'])->middleware('permission:training.manage')->name('store');
             Route::get('/{training}', [TrainingController::class, 'show'])->middleware('permission:training.view')->name('show');
@@ -122,7 +122,7 @@ Route::middleware(['web', 'auth', 'active.user'])->group(function () {
         // Kelengkapan Driver (ID Card, Seragam, KIP, dll.)
         Route::prefix('kelengkapan-driver')->name('equipment.')->group(function () {
             Route::get('/', [EquipmentController::class, 'index'])->middleware('permission:equipment.view')->name('index');
-            Route::get('/export-csv', [EquipmentController::class, 'exportCsv'])->middleware('permission:equipment.view')->name('export');
+            Route::get('/export-excel', [EquipmentController::class, 'exportCsv'])->middleware('permission:equipment.view')->name('export');
             Route::get('/jenis', [EquipmentController::class, 'itemsIndex'])->middleware('permission:equipment.manage')->name('items.index');
             Route::post('/jenis', [EquipmentController::class, 'itemsStore'])->middleware('permission:equipment.manage')->name('items.store');
             Route::put('/jenis/{item}', [EquipmentController::class, 'itemsUpdate'])->middleware('permission:equipment.manage')->name('items.update');
@@ -142,7 +142,7 @@ Route::middleware(['web', 'auth', 'active.user'])->group(function () {
 
         Route::prefix('kasuistis')->name('kasuistis.')->group(function () {
             Route::get('/', [AccidentCaseController::class, 'index'])->middleware('permission:kasuistis.view')->name('index');
-            Route::get('/export-csv', [AccidentCaseController::class, 'exportCsv'])->middleware('permission:kasuistis.view')->name('export');
+            Route::get('/export-excel', [AccidentCaseController::class, 'exportCsv'])->middleware('permission:kasuistis.view')->name('export');
             Route::get('/buat', [AccidentCaseController::class, 'create'])->middleware('permission:kasuistis.manage')->name('create');
             Route::post('/', [AccidentCaseController::class, 'store'])->middleware('permission:kasuistis.manage')->name('store');
             Route::get('/{accident}', [AccidentCaseController::class, 'show'])->middleware('permission:kasuistis.view')->name('show');
@@ -169,7 +169,7 @@ Route::middleware(['web', 'auth', 'active.user'])->group(function () {
 
         Route::prefix('helpdesk-driver')->name('helpdesk.')->group(function () {
             Route::get('/', [HelpdeskController::class, 'index'])->middleware('permission:helpdesk.view')->name('index');
-            Route::get('/export-csv', [HelpdeskController::class, 'exportCsv'])->middleware('permission:helpdesk.view')->name('export');
+            Route::get('/export-excel', [HelpdeskController::class, 'exportCsv'])->middleware('permission:helpdesk.view')->name('export');
             Route::get('/buat', [HelpdeskController::class, 'create'])->middleware('permission:helpdesk.manage')->name('create');
             Route::post('/', [HelpdeskController::class, 'store'])->middleware('permission:helpdesk.manage')->name('store');
             Route::get('/{ticket}', [HelpdeskController::class, 'show'])->middleware('permission:helpdesk.view')->name('show');

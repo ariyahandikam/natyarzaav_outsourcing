@@ -338,14 +338,16 @@ class AttendanceGeoAndSessionTest extends TestCase
 
         $this->assertSame(1, AttendanceSessionRevision::where('attendance_session_id', $yesterday->id)->count());
 
-        // Export CSV laporan berhasil
-        $this->actingAs($this->admin)
+        // Export Excel (.xlsx) laporan berhasil
+        $xlsxResp = $this->actingAs($this->admin)
             ->get(route('attendance.reports.export-csv', [
                 'from' => now()->subDays(2)->toDateString(),
                 'to' => now()->toDateString(),
             ]))
             ->assertOk()
-            ->assertHeader('content-type', 'text/csv; charset=UTF-8');
+            ->assertHeader('content-type', \App\Support\ExcelExporter::XLSX_MIME);
+
+        $this->assertStringStartsWith("PK\x03\x04", $xlsxResp->getContent());
     }
 
     public function test_countdown_jadwal_dinamis_checkin_checkout_dan_lewati_hari_libur(): void

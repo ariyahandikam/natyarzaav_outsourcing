@@ -16,7 +16,7 @@
     </div>
 
     <a href="{{ route('trainings.recap.export', request()->query()) }}" class="btn btn-sm btn-outline-success">
-        <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export CSV (Excel)
+        <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
     </a>
 </div>
 

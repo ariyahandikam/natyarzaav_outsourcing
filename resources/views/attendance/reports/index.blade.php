@@ -60,7 +60,7 @@
     </div>
     <div class="d-flex gap-2">
         <a href="{{ route('attendance.reports.export-csv', request()->query()) }}" class="btn btn-sm btn-success">
-            <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export CSV
+            <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
         </a>
         <button type="button" onclick="window.print()" class="btn btn-sm btn-outline-secondary">
             <i class="bi bi-printer me-1"></i> Cetak

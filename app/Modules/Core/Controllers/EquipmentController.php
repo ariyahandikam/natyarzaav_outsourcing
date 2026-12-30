@@ -9,6 +9,7 @@ use App\Modules\Core\Models\EquipmentItem;
 use App\Modules\Core\Models\UserCategory;
 use App\Modules\Core\Services\PrivateFileService;
 use App\Support\AuditLogger;
+use App\Support\ExcelExporter;
 use App\Support\SettingsRepository;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -18,7 +19,6 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class EquipmentController extends Controller
 {
@@ -59,7 +59,7 @@ class EquipmentController extends Controller
         return view('core.equipment.index', compact('employees', 'items', 'categories', 'summary'));
     }
 
-    public function exportCsv(Request $request): StreamedResponse
+    public function exportCsv(Request $request): Response
     {
         $items = EquipmentItem::where('is_active', true)
             ->orderBy('sort_order')
@@ -68,58 +68,57 @@ class EquipmentController extends Controller
 
         $requiredItemIds = $items->where('is_required', true)->pluck('id')->all();
         $employees = $this->filteredQuery($request, $requiredItemIds)->orderBy('name')->get();
-        $filename = 'rekap-kelengkapan-driver-'.now()->format('Ymd-His').'.csv';
+        $filename = 'rekap-kelengkapan-driver-'.now()->format('Ymd-His').'.xlsx';
 
-        return response()->streamDownload(function () use ($employees, $items) {
-            $handle = fopen('php://output', 'w');
-            fwrite($handle, "\xEF\xBB\xBF");
+        $headers = ['Nama Lengkap', 'No. Identitas', 'Kategori', 'No. HP', 'Status Akun'];
+        foreach ($items as $item) {
+            $headers[] = $item->name.' (Status)';
+            if ($item->has_size) {
+                $headers[] = $item->shortName().' (Ukuran / Qty)';
+            }
+            if ($item->has_number) {
+                $headers[] = $item->shortName().' (Nomor)';
+            }
+            if ($item->has_expiry) {
+                $headers[] = $item->shortName().' (Berlaku s/d)';
+            }
+        }
 
-            $headers = ['Nama Lengkap', 'No. Identitas', 'Kategori', 'No. HP', 'Status Akun'];
+        $data = [];
+        foreach ($employees as $emp) {
+            $eqMap = $emp->equipments->keyBy('equipment_item_id');
+            $row = [
+                $emp->name,
+                $emp->identity_number ?? '',
+                $emp->category?->name ?? '',
+                $emp->phone ?? '',
+                $emp->isActive() ? 'Aktif' : 'Nonaktif',
+            ];
+
             foreach ($items as $item) {
-                $headers[] = $item->name.' (Status)';
+                $eq = $eqMap->get($item->id);
+                $row[] = EmployeeEquipment::statusLabel($eq?->status);
                 if ($item->has_size) {
-                    $headers[] = $item->shortName().' (Ukuran / Qty)';
+                    $row[] = $eq?->size ? ($eq->size.' ('.$eq->quantity.' pcs)') : ($eq && $eq->status === 'issued' ? $eq->quantity.' pcs' : '');
                 }
                 if ($item->has_number) {
-                    $headers[] = $item->shortName().' (Nomor)';
+                    $row[] = $eq?->item_number ?? '';
                 }
                 if ($item->has_expiry) {
-                    $headers[] = $item->shortName().' (Berlaku s/d)';
+                    $row[] = $eq?->expires_at?->format('Y-m-d') ?? '';
                 }
             }
-            fputcsv($handle, $headers);
 
-            foreach ($employees as $emp) {
-                $eqMap = $emp->equipments->keyBy('equipment_item_id');
-                $row = [
-                    $emp->name,
-                    $emp->identity_number ?? '',
-                    $emp->category?->name ?? '',
-                    $emp->phone ?? '',
-                    $emp->isActive() ? 'Aktif' : 'Nonaktif',
-                ];
+            $data[] = $row;
+        }
 
-                foreach ($items as $item) {
-                    $eq = $eqMap->get($item->id);
-                    $row[] = EmployeeEquipment::statusLabel($eq?->status);
-                    if ($item->has_size) {
-                        $row[] = $eq?->size ? ($eq->size.' ('.$eq->quantity.' pcs)') : ($eq && $eq->status === 'issued' ? $eq->quantity.' pcs' : '');
-                    }
-                    if ($item->has_number) {
-                        $row[] = $eq?->item_number ?? '';
-                    }
-                    if ($item->has_expiry) {
-                        $row[] = $eq?->expires_at?->format('Y-m-d') ?? '';
-                    }
-                }
-
-                fputcsv($handle, $row);
-            }
-
-            fclose($handle);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+        return ExcelExporter::download(
+            filename: $filename,
+            sheetName: 'Kelengkapan Driver',
+            title: 'Rekap Kelengkapan Kerja Driver',
+            headers: $headers,
+            rows: $data
+        );
     }
 
     public function edit(User $user): View

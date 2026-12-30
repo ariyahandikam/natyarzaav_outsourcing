@@ -181,12 +181,13 @@ class EmployeeEquipmentTest extends TestCase
             ->get(route('equipment.print', $this->driverLengkap))
             ->assertForbidden();
 
-        // 6. Export CSV & RBAC Pimpinan (view only)
-        $csv = $this->actingAs($this->pimpinan)
+        // 6. Export Excel (.xlsx) & RBAC Pimpinan (view only)
+        $xlsx = $this->actingAs($this->pimpinan)
             ->get(route('equipment.export', ['equipment_filter' => 'complete']));
 
-        $csv->assertOk();
-        $content = $csv->streamedContent();
+        $xlsx->assertOk()
+            ->assertHeader('content-type', \App\Support\ExcelExporter::XLSX_MIME);
+        $content = \App\Support\ExcelExporter::extractSheetXml($xlsx->getContent());
         $this->assertStringContainsString('Dadang Lengkap', $content);
         $this->assertStringContainsString('XL (2 pcs)', $content);
         $this->assertStringContainsString('KIP-BDG-889', $content);

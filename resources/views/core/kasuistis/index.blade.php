@@ -98,7 +98,7 @@
             <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-funnel me-1"></i>Filter</button>
             <a href="{{ route('kasuistis.index') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
             <a href="{{ route('kasuistis.export', request()->query()) }}" class="btn btn-sm btn-outline-success">
-                <i class="bi bi-download me-1"></i>CSV
+                <i class="bi bi-file-earmark-excel me-1"></i>Export Excel
             </a>
             @can('kasuistis.manage')
                 <a href="{{ route('kasuistis.create') }}" class="btn btn-sm btn-danger">

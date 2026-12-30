@@ -8,6 +8,7 @@ use App\Modules\Core\Models\TrainingAttendance;
 use App\Modules\Core\Models\TrainingSession;
 use App\Modules\Recruitment\Services\QrCodeService;
 use App\Support\AuditLogger;
+use App\Support\ExcelExporter;
 use App\Support\SettingsRepository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -16,7 +17,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class TrainingController extends Controller
 {
@@ -405,47 +406,47 @@ class TrainingController extends Controller
         return view('core.trainings.recap', compact('rows', 'summary', 'categories'));
     }
 
-    public function exportRecapCsv(Request $request): StreamedResponse
+    public function exportRecapCsv(Request $request): Response
     {
         $rows = $this->buildRecapRows($request);
-        $filename = 'rekap-keaktifan-bimtek-'.now()->format('Ymd-His').'.csv';
+        $filename = 'rekap-keaktifan-bimtek-'.now()->format('Ymd-His').'.xlsx';
 
-        return response()->streamDownload(function () use ($rows) {
-            $handle = fopen('php://output', 'w');
-            fwrite($handle, "\xEF\xBB\xBF");
+        $headers = [
+            'Nama Lengkap',
+            'No. Identitas',
+            'Kategori',
+            'No. HP',
+            'Total Kegiatan Diundang',
+            'Total Hadir',
+            'Total Izin',
+            'Total Tidak Hadir',
+            'Persentase Kehadiran (%)',
+            'Predikat Keaktifan',
+        ];
 
-            fputcsv($handle, [
-                'Nama Lengkap',
-                'No. Identitas',
-                'Kategori',
-                'No. HP',
-                'Total Kegiatan Diundang',
-                'Total Hadir',
-                'Total Izin',
-                'Total Tidak Hadir',
-                'Persentase Kehadiran (%)',
-                'Predikat Keaktifan',
-            ]);
+        $data = [];
+        foreach ($rows as $r) {
+            $data[] = [
+                $r['user']->name,
+                $r['user']->identity_number ?? '',
+                $r['user']->category?->name ?? '',
+                $r['user']->phone ?? '',
+                (int) $r['total_sessions'],
+                (int) $r['present_count'],
+                (int) $r['excused_count'],
+                (int) $r['absent_count'],
+                $r['rate'] !== null ? $r['rate'].'%' : '-',
+                $r['predicate_label'],
+            ];
+        }
 
-            foreach ($rows as $r) {
-                fputcsv($handle, [
-                    $r['user']->name,
-                    $r['user']->identity_number ?? '',
-                    $r['user']->category?->name ?? '',
-                    $r['user']->phone ?? '',
-                    $r['total_sessions'],
-                    $r['present_count'],
-                    $r['excused_count'],
-                    $r['absent_count'],
-                    $r['rate'] !== null ? $r['rate'].'%' : '-',
-                    $r['predicate_label'],
-                ]);
-            }
-
-            fclose($handle);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+        return ExcelExporter::download(
+            filename: $filename,
+            sheetName: 'Rekap Bimtek',
+            title: 'Rekap Keaktifan Bimtek & Pembinaan Driver',
+            headers: $headers,
+            rows: $data
+        );
     }
 
     public function mine(Request $request): View

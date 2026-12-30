@@ -96,7 +96,7 @@ Route::middleware(['web', 'auth', 'active.user', 'password.changed'])
             // Laporan
             Route::middleware('permission:attendance.reports')->prefix('laporan')->name('reports.')->group(function () {
                 Route::get('/', [ReportController::class, 'index'])->name('index');
-                Route::get('/export-csv', [ReportController::class, 'exportCsv'])->name('export-csv');
+                Route::get('/export-excel', [ReportController::class, 'exportCsv'])->name('export-csv');
             });
         });
 

@@ -9,6 +9,7 @@ use App\Modules\Core\Models\AccidentCostItem;
 use App\Modules\Core\Models\AccidentRepayment;
 use App\Modules\Core\Services\PrivateFileService;
 use App\Support\AuditLogger;
+use App\Support\ExcelExporter;
 use App\Support\SettingsRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,7 +17,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AccidentCaseController extends Controller
 {
@@ -49,7 +49,7 @@ class AccidentCaseController extends Controller
         return view('core.kasuistis.index', compact('cases', 'stats'));
     }
 
-    public function exportCsv(Request $request): StreamedResponse
+    public function exportCsv(Request $request): Response
     {
         $cases = $this->filteredQuery($request)
             ->with(['user.category', 'handler'])
@@ -57,64 +57,66 @@ class AccidentCaseController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        $filename = 'rekap-kasuistis-'.now()->format('Ymd-His').'.csv';
+        $filename = 'rekap-kasuistis-'.now()->format('Ymd-His').'.xlsx';
 
-        return response()->streamDownload(function () use ($cases) {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF");
+        $headers = [
+            'No. Kasus',
+            'Tanggal & Jam Kejadian',
+            'Nama Driver / Pegawai',
+            'No. Identitas',
+            'Armada / No. Polisi',
+            'Lokasi Kejadian',
+            'Keparahan',
+            'Status Penanganan',
+            'Pihak Bertanggung Jawab',
+            'Klaim BPJS JKK',
+            'Total Biaya Kerusakan (Rp)',
+            'Skema Pembiayaan',
+            'Porsi Perusahaan (Rp)',
+            'Porsi Asuransi/JKK (Rp)',
+            'Porsi Pihak Ketiga (Rp)',
+            'Porsi Driver (Rp)',
+            'Nominal Talangan (Rp)',
+            'Sudah Dibayar (Rp)',
+            'Sisa Talangan (Rp)',
+            'Status Talangan',
+            'Ringkasan Kejadian',
+        ];
 
-            fputcsv($out, [
-                'No. Kasus',
-                'Tanggal & Jam Kejadian',
-                'Nama Driver / Pegawai',
-                'No. Identitas',
-                'Armada / No. Polisi',
-                'Lokasi Kejadian',
-                'Keparahan',
-                'Status Penanganan',
-                'Pihak Bertanggung Jawab',
-                'Klaim BPJS JKK',
-                'Total Biaya Kerusakan (Rp)',
-                'Skema Pembiayaan',
-                'Porsi Perusahaan (Rp)',
-                'Porsi Asuransi/JKK (Rp)',
-                'Porsi Pihak Ketiga (Rp)',
-                'Porsi Driver (Rp)',
-                'Nominal Talangan (Rp)',
-                'Sudah Dibayar (Rp)',
-                'Sisa Talangan (Rp)',
-                'Status Talangan',
-                'Ringkasan Kejadian',
-            ]);
+        $data = [];
+        foreach ($cases as $c) {
+            $data[] = [
+                $c->case_number,
+                $c->incident_at?->format('Y-m-d H:i') ?? '',
+                $c->user?->name ?? '-',
+                $c->user?->identity_number ?? '-',
+                $c->vehicle_plate ?? '-',
+                $c->location,
+                $c->severityLabel(),
+                $c->statusLabel(),
+                $c->faultLabel(),
+                $c->bpjs_jkk_claimed ? 'Ya' : 'Tidak',
+                (int) $c->total_cost,
+                $c->financingLabel(),
+                (int) $c->company_share,
+                (int) $c->insurance_share,
+                (int) $c->third_party_share,
+                (int) $c->driver_share,
+                (int) $c->advance_amount,
+                (int) $c->repaid_amount,
+                (int) $c->remainingAdvance(),
+                $c->advanceStatusLabel(),
+                $c->summary,
+            ];
+        }
 
-            foreach ($cases as $c) {
-                fputcsv($out, [
-                    $c->case_number,
-                    $c->incident_at?->format('Y-m-d H:i') ?? '',
-                    $c->user?->name ?? '-',
-                    $c->user?->identity_number ?? '-',
-                    $c->vehicle_plate ?? '-',
-                    $c->location,
-                    $c->severityLabel(),
-                    $c->statusLabel(),
-                    $c->faultLabel(),
-                    $c->bpjs_jkk_claimed ? 'Ya' : 'Tidak',
-                    $c->total_cost,
-                    $c->financingLabel(),
-                    $c->company_share,
-                    $c->insurance_share,
-                    $c->third_party_share,
-                    $c->driver_share,
-                    $c->advance_amount,
-                    $c->repaid_amount,
-                    $c->remainingAdvance(),
-                    $c->advanceStatusLabel(),
-                    $c->summary,
-                ]);
-            }
-
-            fclose($out);
-        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+        return ExcelExporter::download(
+            filename: $filename,
+            sheetName: 'Rekap Kasuistis',
+            title: 'Rekap Penanganan Kecelakaan (Kasuistis) & Status Talangan',
+            headers: $headers,
+            rows: $data
+        );
     }
 
     public function create(Request $request): View

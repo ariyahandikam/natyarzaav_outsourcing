@@ -385,7 +385,7 @@ class RoleController extends Controller
                 'name' => 'Monitoring & Laporan Absensi',
                 'icon' => 'bi-activity',
                 'group' => 'Presensi',
-                'desc' => 'Pemantauan kehadiran harian secara langsung serta cetak dan ekspor laporan CSV.',
+                'desc' => 'Pemantauan kehadiran harian secara langsung serta cetak dan ekspor laporan Excel.',
                 'type' => 'toggle',
                 'permissions' => [
                     'attendance.monitor',

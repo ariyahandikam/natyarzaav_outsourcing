@@ -189,12 +189,13 @@ class TrainingBimtekTest extends TestCase
             ->assertSee('Bimtek Keselamatan Berkendara')
             ->assertSee('Asep Rajin');
 
-        // 7. Pimpinan bisa melihat & export CSV rekap, tapi 403 saat mencoba buat kegiatan
-        $csv = $this->actingAs($this->pimpinan)
+        // 7. Pimpinan bisa melihat & export Excel (.xlsx) rekap, tapi 403 saat mencoba buat kegiatan
+        $xlsx = $this->actingAs($this->pimpinan)
             ->get(route('trainings.recap.export', ['predicate' => 'always']));
 
-        $csv->assertOk();
-        $content = $csv->streamedContent();
+        $xlsx->assertOk()
+            ->assertHeader('content-type', \App\Support\ExcelExporter::XLSX_MIME);
+        $content = \App\Support\ExcelExporter::extractSheetXml($xlsx->getContent());
         $this->assertStringContainsString('Asep Rajin', $content);
         $this->assertStringContainsString('Selalu Ikut (100%)', $content);
         $this->assertStringNotContainsString('Ujang Jarang', $content);

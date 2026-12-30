@@ -7,10 +7,11 @@ use App\Models\User;
 use App\Modules\Attendance\Models\AttendanceLocation;
 use App\Modules\Attendance\Models\AttendanceSession;
 use App\Support\AuditLogger;
+use App\Support\ExcelExporter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class ReportController extends Controller
 {
@@ -41,66 +42,65 @@ class ReportController extends Controller
         return view('attendance.reports.index', compact('sessions', 'summary', 'drivers', 'locations', 'from', 'to'));
     }
 
-    public function exportCsv(Request $request): StreamedResponse
+    public function exportCsv(Request $request): Response
     {
         $from = $request->input('from', now()->startOfMonth()->toDateString());
         $to = $request->input('to', now()->toDateString());
 
         $rows = $this->buildQuery($request, $from, $to)->get();
 
-        AuditLogger::log('attendance', 'report.exported_csv', null, null, [
+        AuditLogger::log('attendance', 'report.exported_excel', null, null, [
             'from' => $from,
             'to' => $to,
             'rows_count' => $rows->count(),
         ]);
 
-        $filename = "laporan-absensi-natyarzaav-{$from}-sd-{$to}.csv";
+        $filename = "laporan-absensi-natyarzaav-{$from}-sd-{$to}.xlsx";
 
-        return response()->streamDownload(function () use ($rows) {
-            $handle = fopen('php://output', 'w');
-            // UTF-8 BOM agar karakter rapi di Microsoft Excel
-            fwrite($handle, "\xEF\xBB\xBF");
+        $headers = [
+            'Tanggal Kerja',
+            'Sesi Ke',
+            'No Identitas',
+            'Nama Driver',
+            'Lokasi Masuk',
+            'Jam Masuk',
+            'Jam Pulang',
+            'Status Kehadiran',
+            'Keterlambatan (menit)',
+            'Durasi Kerja (menit)',
+            'Status Sesi',
+            'Status Validasi',
+            'Ditandai Sinyal',
+            'Sumber',
+        ];
 
-            fputcsv($handle, [
-                'Tanggal Kerja',
-                'Sesi Ke',
-                'No Identitas',
-                'Nama Driver',
-                'Lokasi Masuk',
-                'Jam Masuk',
-                'Jam Pulang',
-                'Status Kehadiran',
-                'Keterlambatan (menit)',
-                'Durasi Kerja (menit)',
-                'Status Sesi',
-                'Status Validasi',
-                'Ditandai Sinyal',
-                'Sumber',
-            ]);
+        $data = [];
+        foreach ($rows as $row) {
+            $data[] = [
+                $row->work_date->format('Y-m-d'),
+                (int) $row->session_no,
+                $row->user?->identity_number ?? '-',
+                $row->user?->name ?? '-',
+                $row->checkInLocation?->name ?? '-',
+                $row->check_in_at?->format('Y-m-d H:i:s') ?? '-',
+                $row->check_out_at?->format('Y-m-d H:i:s') ?? '-',
+                $row->late_minutes > 0 ? 'Terlambat' : 'Tepat Waktu',
+                (int) $row->late_minutes,
+                $row->work_minutes !== null ? (int) $row->work_minutes : '-',
+                $row->status,
+                $row->validation_status,
+                $row->is_flagged ? 'Ya' : 'Tidak',
+                $row->source,
+            ];
+        }
 
-            foreach ($rows as $row) {
-                fputcsv($handle, [
-                    $row->work_date->format('Y-m-d'),
-                    $row->session_no,
-                    $row->user?->identity_number ?? '-',
-                    $row->user?->name ?? '-',
-                    $row->checkInLocation?->name ?? '-',
-                    $row->check_in_at?->format('Y-m-d H:i:s') ?? '-',
-                    $row->check_out_at?->format('Y-m-d H:i:s') ?? '-',
-                    $row->late_minutes > 0 ? 'Terlambat' : 'Tepat Waktu',
-                    $row->late_minutes,
-                    $row->work_minutes ?? '-',
-                    $row->status,
-                    $row->validation_status,
-                    $row->is_flagged ? 'Ya' : 'Tidak',
-                    $row->source,
-                ]);
-            }
-
-            fclose($handle);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+        return ExcelExporter::download(
+            filename: $filename,
+            sheetName: 'Laporan Absensi',
+            title: "Laporan Absensi Driver ({$from} s/d {$to})",
+            headers: $headers,
+            rows: $data
+        );
     }
 
     private function buildQuery(Request $request, string $from, string $to): Builder

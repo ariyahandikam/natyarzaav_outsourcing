@@ -8,13 +8,13 @@ use App\Modules\Core\Models\EmployeeBpjs;
 use App\Modules\Core\Models\UserCategory;
 use App\Modules\Core\Services\PrivateFileService;
 use App\Support\AuditLogger;
+use App\Support\ExcelExporter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class BpjsController extends Controller
 {
@@ -52,61 +52,60 @@ class BpjsController extends Controller
         return view('core.bpjs.index', compact('employees', 'categories', 'summary'));
     }
 
-    public function exportCsv(Request $request): StreamedResponse
+    public function exportCsv(Request $request): Response
     {
         $employees = $this->filteredQuery($request)->orderBy('name')->get();
-        $filename = 'rekap-bpjs-pegawai-'.now()->format('Ymd-His').'.csv';
+        $filename = 'rekap-bpjs-driver-'.now()->format('Ymd-His').'.xlsx';
 
-        return response()->streamDownload(function () use ($employees) {
-            $handle = fopen('php://output', 'w');
-            // UTF-8 BOM agar karakter dan kolom langsung rapi saat dibuka di Microsoft Excel
-            fwrite($handle, "\xEF\xBB\xBF");
+        $headers = [
+            'Nama Lengkap',
+            'Username',
+            'No. Identitas',
+            'Kategori',
+            'No. HP',
+            'Status Akun',
+            'Status BPJS Kesehatan',
+            'No. Kartu BPJS Kesehatan',
+            'Kelas Kesehatan',
+            'BPJS Kesehatan Aktif Sejak',
+            'Status BPJS Ketenagakerjaan (JKK)',
+            'No. KPJ / Ketenagakerjaan',
+            'Program Ketenagakerjaan',
+            'BPJS Ketenagakerjaan Aktif Sejak',
+            'Catatan',
+        ];
 
-            fputcsv($handle, [
-                'Nama Lengkap',
-                'Username',
-                'No. Identitas',
-                'Kategori',
-                'No. HP',
-                'Status Akun',
-                'Status BPJS Kesehatan',
-                'No. Kartu BPJS Kesehatan',
-                'Kelas Kesehatan',
-                'BPJS Kesehatan Aktif Sejak',
-                'Status BPJS Ketenagakerjaan (JKK)',
-                'No. KPJ / Ketenagakerjaan',
-                'Program Ketenagakerjaan',
-                'BPJS Ketenagakerjaan Aktif Sejak',
-                'Catatan',
-            ]);
+        $data = [];
+        foreach ($employees as $emp) {
+            $bpjs = $emp->bpjs;
+            $programs = is_array($bpjs?->employment_programs) ? implode(', ', $bpjs->employment_programs) : '';
 
-            foreach ($employees as $emp) {
-                $bpjs = $emp->bpjs;
-                $programs = is_array($bpjs?->employment_programs) ? implode(', ', $bpjs->employment_programs) : '';
+            $data[] = [
+                $emp->name,
+                $emp->username,
+                $emp->identity_number ?? '',
+                $emp->category?->name ?? '',
+                $emp->phone ?? '',
+                $emp->isActive() ? 'Aktif' : 'Nonaktif',
+                EmployeeBpjs::statusLabel($bpjs?->health_status),
+                $bpjs?->health_number ?? '',
+                $bpjs?->health_class ?? '',
+                $bpjs?->health_active_since?->format('Y-m-d') ?? '',
+                EmployeeBpjs::statusLabel($bpjs?->employment_status),
+                $bpjs?->employment_number ?? '',
+                $programs,
+                $bpjs?->employment_active_since?->format('Y-m-d') ?? '',
+                $bpjs?->notes ?? '',
+            ];
+        }
 
-                fputcsv($handle, [
-                    $emp->name,
-                    $emp->username,
-                    $emp->identity_number ?? '',
-                    $emp->category?->name ?? '',
-                    $emp->phone ?? '',
-                    $emp->isActive() ? 'Aktif' : 'Nonaktif',
-                    EmployeeBpjs::statusLabel($bpjs?->health_status),
-                    $bpjs?->health_number ?? '',
-                    $bpjs?->health_class ?? '',
-                    $bpjs?->health_active_since?->format('Y-m-d') ?? '',
-                    EmployeeBpjs::statusLabel($bpjs?->employment_status),
-                    $bpjs?->employment_number ?? '',
-                    $programs,
-                    $bpjs?->employment_active_since?->format('Y-m-d') ?? '',
-                    $bpjs?->notes ?? '',
-                ]);
-            }
-
-            fclose($handle);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+        return ExcelExporter::download(
+            filename: $filename,
+            sheetName: 'BPJS Driver',
+            title: 'Rekap BPJS Kesehatan & Ketenagakerjaan (JKK) Driver',
+            headers: $headers,
+            rows: $data
+        );
     }
 
     public function edit(User $user): View

@@ -156,16 +156,17 @@ class EmployeeBpjsTest extends TestCase
             ->get(route('bpjs.card', [$this->driverA, 'health']))
             ->assertForbidden();
 
-        // 5. Export CSV bekerja & Pimpinan (view only) bisa lihat/export tapi 403 saat edit
-        $csvResponse = $this->actingAs($this->pimpinan)
+        // 5. Export Excel (.xlsx) bekerja & Pimpinan (view only) bisa lihat/export tapi 403 saat edit
+        $xlsxResponse = $this->actingAs($this->pimpinan)
             ->get(route('bpjs.export', ['bpjs_filter' => 'employment_unregistered']));
 
-        $csvResponse->assertOk();
-        $csvContent = $csvResponse->streamedContent();
-        $this->assertStringContainsString('Rudi Belum', $csvContent);
-        $this->assertStringNotContainsString('Dedi Terdaftar', $csvContent);
-        $this->assertStringNotContainsString('Admin BPJS', $csvContent);
-        $this->assertStringNotContainsString('Pimpinan BPJS', $csvContent);
+        $xlsxResponse->assertOk()
+            ->assertHeader('content-type', \App\Support\ExcelExporter::XLSX_MIME);
+        $sheetXml = \App\Support\ExcelExporter::extractSheetXml($xlsxResponse->getContent());
+        $this->assertStringContainsString('Rudi Belum', $sheetXml);
+        $this->assertStringNotContainsString('Dedi Terdaftar', $sheetXml);
+        $this->assertStringNotContainsString('Admin BPJS', $sheetXml);
+        $this->assertStringNotContainsString('Pimpinan BPJS', $sheetXml);
 
         // Akun Admin & Pimpinan tidak muncul di tabel BPJS Pegawai
         $this->actingAs($this->admin)

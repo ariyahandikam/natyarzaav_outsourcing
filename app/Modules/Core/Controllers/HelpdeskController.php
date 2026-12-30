@@ -7,12 +7,12 @@ use App\Models\User;
 use App\Modules\Core\Models\DriverTicket;
 use App\Modules\Core\Services\PrivateFileService;
 use App\Support\AuditLogger;
+use App\Support\ExcelExporter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class HelpdeskController extends Controller
 {
@@ -42,57 +42,59 @@ class HelpdeskController extends Controller
         return view('core.helpdesk.index', compact('tickets', 'stats'));
     }
 
-    public function exportCsv(Request $request): StreamedResponse
+    public function exportCsv(Request $request): Response
     {
         $tickets = $this->filteredQuery($request)
             ->with(['user', 'assignee'])
             ->orderByDesc('created_at')
             ->get();
 
-        $filename = 'rekap-helpdesk-driver-'.now()->format('Ymd-His').'.csv';
+        $filename = 'rekap-helpdesk-driver-'.now()->format('Ymd-His').'.xlsx';
 
-        return response()->streamDownload(function () use ($tickets) {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF");
+        $headers = [
+            'No. Tiket',
+            'Tanggal Lapor',
+            'Nama Driver',
+            'No. Identitas',
+            'Sumber Laporan',
+            'Kategori',
+            'Prioritas',
+            'Status',
+            'Judul Permasalahan',
+            'Lokasi',
+            'Armada / Nopol',
+            'Petugas Penangan',
+            'Tanggal Selesai',
+            'Catatan Penyelesaian',
+        ];
 
-            fputcsv($out, [
-                'No. Tiket',
-                'Tanggal Lapor',
-                'Nama Driver',
-                'No. Identitas',
-                'Sumber Laporan',
-                'Kategori',
-                'Prioritas',
-                'Status',
-                'Judul Permasalahan',
-                'Lokasi',
-                'Armada / Nopol',
-                'Petugas Penangan',
-                'Tanggal Selesai',
-                'Catatan Penyelesaian',
-            ]);
+        $data = [];
+        foreach ($tickets as $t) {
+            $data[] = [
+                $t->ticket_number,
+                $t->created_at?->format('Y-m-d H:i') ?? '',
+                $t->user?->name ?? '-',
+                $t->user?->identity_number ?? '-',
+                $t->submitted_via === 'driver' ? 'Driver (HP)' : 'Admin Kantor',
+                $t->categoryLabel(),
+                $t->priorityLabel(),
+                $t->statusLabel(),
+                $t->subject,
+                $t->location ?? '-',
+                $t->vehicle_plate ?? '-',
+                $t->assignee?->name ?? '-',
+                $t->resolved_at?->format('Y-m-d H:i') ?? '-',
+                $t->resolution_note ?? '-',
+            ];
+        }
 
-            foreach ($tickets as $t) {
-                fputcsv($out, [
-                    $t->ticket_number,
-                    $t->created_at?->format('Y-m-d H:i') ?? '',
-                    $t->user?->name ?? '-',
-                    $t->user?->identity_number ?? '-',
-                    $t->submitted_via === 'driver' ? 'Driver (HP)' : 'Admin Kantor',
-                    $t->categoryLabel(),
-                    $t->priorityLabel(),
-                    $t->statusLabel(),
-                    $t->subject,
-                    $t->location ?? '-',
-                    $t->vehicle_plate ?? '-',
-                    $t->assignee?->name ?? '-',
-                    $t->resolved_at?->format('Y-m-d H:i') ?? '-',
-                    $t->resolution_note ?? '-',
-                ]);
-            }
-
-            fclose($out);
-        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+        return ExcelExporter::download(
+            filename: $filename,
+            sheetName: 'Helpdesk Driver',
+            title: 'Rekap Pelaporan Permasalahan (Helpdesk Driver)',
+            headers: $headers,
+            rows: $data
+        );
     }
 
     public function create(Request $request): View
