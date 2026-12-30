@@ -29,6 +29,11 @@
             </div>
             <div class="d-grid gap-2">
                 <a href="{{ route('drivers.edit', $driver) }}" class="btn btn-primary btn-sm">Edit Profil Driver</a>
+                @can('attendance.face.approve')
+                    <a href="{{ route('attendance.face.admin.enroll', ['user_id' => $driver->id]) }}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-person-bounding-box me-1"></i> Daftarkan Wajah Driver
+                    </a>
+                @endcan
                 @can('bpjs.manage')
                     <a href="{{ route('bpjs.edit', $driver) }}" class="btn btn-outline-success btn-sm">
                         <i class="bi bi-heart-pulse me-1"></i> Atur BPJS (Kesehatan &amp; JKK)

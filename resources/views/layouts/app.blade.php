@@ -167,29 +167,24 @@
                 @endcan
             @endif
 
-            @if($canSelfAttendance)
+            @if($isPengguna && $canSelfAttendance)
                 <div class="kb-nav-section">Absensi Driver</div>
                 @can('attendance.clock')
                 <a href="{{ route('attendance.clock.index') }}" class="kb-nav-link {{ request()->routeIs('attendance.clock.*') ? 'active' : '' }}">
                     <i class="bi bi-fingerprint"></i> Absensi
                 </a>
-                @if($isPengguna)
                 <a href="{{ route('attendance.my-schedule') }}" class="kb-nav-link {{ request()->routeIs('attendance.my-schedule') ? 'active' : '' }}">
                     <i class="bi bi-calendar-week"></i> Jadwal Kerja
                 </a>
                 <a href="{{ route('attendance.history.index') }}" class="kb-nav-link {{ request()->routeIs('attendance.history.*', 'attendance.corrections.*') ? 'active' : '' }}">
                     <i class="bi bi-clock-history"></i> Riwayat Absensi
                 </a>
-                @endif
                 @endcan
                 @can('attendance.face.enroll')
-                @if($isPengguna)
                 <a href="{{ route('attendance.face.enroll') }}" class="kb-nav-link {{ request()->routeIs('attendance.face.*') ? 'active' : '' }}">
                     <i class="bi bi-person-bounding-box"></i> Registrasi Wajah
                 </a>
-                @endif
                 @endcan
-                @if($isPengguna)
                 <a href="{{ route('recruitment.certificates.mine') }}" class="kb-nav-link {{ request()->routeIs('recruitment.certificates.*') ? 'active' : '' }}">
                     <i class="bi bi-award"></i> Sertifikat &amp; Kontrak
                 </a>
@@ -205,7 +200,6 @@
                 <a href="{{ route('helpdesk.mine') }}" class="kb-nav-link {{ request()->routeIs('helpdesk.mine*') ? 'active' : '' }}">
                     <i class="bi bi-headset"></i> Helpdesk Driver
                 </a>
-                @endif
             @endif
 
             @if($canSystem)

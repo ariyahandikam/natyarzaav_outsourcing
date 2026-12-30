@@ -122,6 +122,17 @@ Route::middleware(['web', 'auth', 'active.user', 'password.changed'])
                 ->name('revoke');
             Route::get('/{profile}/referensi', [FaceController::class, 'streamReference'])->name('reference');
 
+            // Registrasi Wajah Driver dibantu Admin (tatap muka di kantor)
+            Route::middleware('permission:attendance.face.approve')->group(function () {
+                Route::get('/admin-registrasi', [FaceController::class, 'adminEnrollForm'])->name('admin.enroll');
+                Route::post('/admin-registrasi/{user}/challenge', [FaceController::class, 'adminIssueEnrollChallenge'])
+                    ->middleware('throttle:15,1')
+                    ->name('admin.challenge');
+                Route::post('/admin-registrasi/{user}', [FaceController::class, 'adminStoreEnroll'])
+                    ->middleware('throttle:10,1')
+                    ->name('admin.store');
+            });
+
             // Halaman Uji Kamera & PoC Face Recognition
             Route::get('/poc', [FaceController::class, 'pocPage'])->name('poc');
             Route::post('/poc/uji', [FaceController::class, 'pocTestVerify'])

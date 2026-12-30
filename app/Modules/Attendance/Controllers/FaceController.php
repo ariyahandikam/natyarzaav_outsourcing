@@ -3,6 +3,7 @@
 namespace App\Modules\Attendance\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Modules\Attendance\Models\AttendanceFaceProfile;
 use App\Modules\Attendance\Models\BiometricConsent;
 use App\Modules\Attendance\Services\ChallengeService;
@@ -274,6 +275,220 @@ class FaceController extends Controller
                 ? 'Registrasi wajah diterima dan masuk antrean verifikasi khusus Admin PT Natyarzaav. Pastikan identitas resmi (KTP/SIM) Anda sudah sesuai.'
                 : 'Registrasi wajah berhasil diproses dan menunggu persetujuan Admin PT Natyarzaav.',
             'profile_id' => $profile->id,
+        ]);
+    }
+
+    public function adminEnrollForm(Request $request, FaceServiceClient $faceClient): View
+    {
+        $employees = User::operationalEmployees()
+            ->where('status', 'active')
+            ->with([
+                'category',
+                'profile',
+                'approvedFaceProfile',
+                'faceProfiles' => fn ($q) => $q->latest()->limit(1),
+            ])
+            ->orderBy('name')
+            ->get();
+
+        $selectedUserId = (int) $request->input('user_id', 0);
+        $selectedUser = $selectedUserId ? $employees->firstWhere('id', $selectedUserId) : null;
+
+        $noticeVersion = (string) SettingsRepository::get('consent_notice_version', config('kobanter.biometric.consent_notice_version', 'v1.0-2026'));
+
+        $selectedConsent = null;
+        if ($selectedUser) {
+            $selectedConsent = BiometricConsent::query()
+                ->where('user_id', $selectedUser->id)
+                ->where('notice_version', $noticeVersion)
+                ->whereNull('withdrawn_at')
+                ->latest('consented_at')
+                ->first();
+        }
+
+        $faceHealth = $faceClient->health();
+
+        return view('attendance.face.admin-enroll', compact(
+            'employees',
+            'selectedUser',
+            'selectedUserId',
+            'selectedConsent',
+            'noticeVersion',
+            'faceHealth'
+        ));
+    }
+
+    public function adminIssueEnrollChallenge(Request $request, User $user, ChallengeService $challenges): JsonResponse
+    {
+        if (! $user->isActive()) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Akun driver/pegawai tidak aktif.',
+            ], 422);
+        }
+
+        $sessionHash = hash('sha256', (string) $request->session()->getId());
+        $challenge = $challenges->issue($user, $sessionHash, 'enroll', null);
+
+        return response()->json([
+            'ok' => true,
+            'challenge' => [
+                'id' => $challenge->id,
+                'steps' => $challenge->steps,
+                'expires_at' => $challenge->expires_at->toIso8601String(),
+            ],
+        ]);
+    }
+
+    public function adminStoreEnroll(
+        Request $request,
+        User $user,
+        ChallengeService $challenges,
+        FaceServiceClient $faceClient,
+        FaceDeduplicationService $deduplication,
+        BiometricEncrypter $encrypter,
+        PrivateFileService $files
+    ): JsonResponse {
+        if (! $user->isActive()) {
+            return response()->json(['ok' => false, 'message' => 'Akun driver/pegawai tidak aktif.'], 422);
+        }
+
+        $validated = $request->validate([
+            'challenge_id' => ['required', 'uuid'],
+            'frames' => ['required', 'array', 'min:3', 'max:6'],
+            'frames.*' => ['required', 'string', 'max:400000'],
+            'confirm_driver_consent' => ['accepted'],
+            'auto_approve' => ['nullable', 'boolean'],
+        ], [
+            'confirm_driver_consent.accepted' => 'Wajib mencentang konfirmasi kehadiran dan persetujuan biometrik driver terlebih dahulu.',
+        ]);
+
+        $admin = $request->user();
+        $noticeVersion = (string) SettingsRepository::get('consent_notice_version', config('kobanter.biometric.consent_notice_version', 'v1.0-2026'));
+
+        $sessionHash = hash('sha256', (string) $request->session()->getId());
+        $challenge = $challenges->consumeAtomically($validated['challenge_id'], $user, $sessionHash, 'enroll');
+
+        $result = $faceClient->enroll($validated['frames'], $challenge->steps);
+        if (! ($result['ok'] ?? false) || empty($result['embedding'])) {
+            return response()->json([
+                'ok' => false,
+                'reason_code' => $result['reason_code'] ?? 'ENROLL_FAILED',
+                'message' => $result['message'] ?? 'Gagal memproses pendaftaran wajah pada Face Service.',
+            ], 422);
+        }
+
+        $duplicateMatch = $deduplication->findSuspectMatch($user->id, $result['embedding']);
+
+        $bestIdx = (int) ($result['best_frontal_index'] ?? 0);
+        $bestFrame = $validated['frames'][$bestIdx] ?? $validated['frames'][0];
+
+        $refPath = null;
+        $cleanB64 = preg_replace('/^data:image\/\w+;base64,/', '', $bestFrame);
+        $rawImg = base64_decode((string) $cleanB64, true);
+        if ($rawImg !== false && strlen($rawImg) > 100) {
+            $stored = $files->storeRawBytes($rawImg, 'face_references/'.$user->id, 'reference.jpg', 'image/jpeg', true);
+            $refPath = $stored['path'];
+        }
+
+        $autoApprove = $request->boolean('auto_approve', true) && $duplicateMatch === null;
+
+        $profile = DB::transaction(function () use ($user, $admin, $noticeVersion, $request, $result, $duplicateMatch, $encrypter, $refPath, $autoApprove) {
+            $consent = BiometricConsent::where('user_id', $user->id)
+                ->where('notice_version', $noticeVersion)
+                ->whereNull('withdrawn_at')
+                ->latest('consented_at')
+                ->first();
+
+            if (! $consent) {
+                $consent = BiometricConsent::create([
+                    'user_id' => $user->id,
+                    'notice_version' => $noticeVersion,
+                    'consented_at' => now(),
+                    'ip_address' => $request->ip(),
+                    'user_agent' => substr('[Assisted by Admin: '.$admin->username.'] '.(string) $request->userAgent(), 0, 500),
+                ]);
+
+                AuditLogger::log('attendance', 'biometric.consent_granted_assisted', $consent, null, [
+                    'target_user_id' => $user->id,
+                    'assisted_by' => $admin->id,
+                    'notice_version' => $noticeVersion,
+                ]);
+            }
+
+            AttendanceFaceProfile::where('user_id', $user->id)
+                ->where('status', 'pending')
+                ->update([
+                    'status' => 'revoked',
+                    'revoked_at' => now(),
+                    'revoke_reason' => 'Digantikan registrasi wajah oleh Admin',
+                ]);
+
+            if ($autoApprove) {
+                AttendanceFaceProfile::where('user_id', $user->id)
+                    ->where('status', 'approved')
+                    ->update([
+                        'status' => 'revoked',
+                        'revoked_at' => now(),
+                        'revoke_reason' => 'Digantikan registrasi wajah baru oleh Admin ('.$admin->name.')',
+                    ]);
+            }
+
+            $profile = AttendanceFaceProfile::create([
+                'user_id' => $user->id,
+                'biometric_consent_id' => $consent->id,
+                'template' => $encrypter->encryptArray($result['embedding']),
+                'engine' => (string) ($result['engine'] ?? 'unknown'),
+                'model_version' => (string) ($result['model_version'] ?? 'unknown'),
+                'enrollment_liveness_score' => $result['antispoof_score'] ?? null,
+                'quality_metrics' => $result['quality_metrics'] ?? null,
+                'reference_photo_path' => $refPath,
+                'status' => $autoApprove ? 'approved' : 'pending',
+                'reviewed_by' => $autoApprove ? $admin->id : null,
+                'reviewed_at' => $autoApprove ? now() : null,
+                'review_note' => $autoApprove ? 'Registrasi tatap muka di kantor dibantu Admin: '.$admin->name : null,
+                'duplicate_suspect' => $duplicateMatch !== null,
+                'duplicate_matched_user_id' => $duplicateMatch['user_id'] ?? null,
+                'duplicate_matched_profile_id' => $duplicateMatch['profile_id'] ?? null,
+                'duplicate_similarity' => $duplicateMatch['similarity'] ?? null,
+            ]);
+
+            AuditLogger::log('attendance', 'biometric.face_enrolled_by_admin', $profile, null, [
+                'target_user_id' => $user->id,
+                'assisted_by' => $admin->id,
+                'status' => $profile->status,
+                'duplicate_suspect' => $profile->duplicate_suspect,
+            ]);
+
+            if ($duplicateMatch !== null) {
+                AuditLogger::log('attendance', 'biometric.face_duplicate_suspect_detected', $profile, null, [
+                    'enrolling_user_id' => $user->id,
+                    'assisted_by' => $admin->id,
+                    'matched_user_id' => $duplicateMatch['user_id'],
+                    'matched_profile_id' => $duplicateMatch['profile_id'],
+                    'similarity' => $duplicateMatch['similarity'],
+                    'threshold' => $duplicateMatch['threshold'],
+                ]);
+            }
+
+            return $profile;
+        });
+
+        $message = match (true) {
+            $profile->duplicate_suspect => "Wajah {$user->name} terekam, namun terdeteksi indikasi DUPLIKAT dengan akun lain. Profil ditahan sebagai PENDING untuk verifikasi khusus di menu Verifikasi Wajah.",
+            $profile->status === 'approved' => "Registrasi wajah {$user->name} berhasil dan langsung AKTIF (APPROVED). Driver sudah dapat melakukan absensi wajah.",
+            default => "Registrasi wajah {$user->name} berhasil disimpan dan masuk antrean Persetujuan Wajah.",
+        };
+
+        return response()->json([
+            'ok' => true,
+            'status' => $profile->status,
+            'duplicate_review_required' => $profile->duplicate_suspect,
+            'message' => $message,
+            'profile_id' => $profile->id,
+            'redirect_url' => $profile->duplicate_suspect
+                ? route('attendance.face.index', ['status' => 'duplicate_suspect'])
+                : ($user->isDriver() ? route('drivers.show', $user) : route('attendance.face.index', ['status' => 'approved'])),
         ]);
     }
 

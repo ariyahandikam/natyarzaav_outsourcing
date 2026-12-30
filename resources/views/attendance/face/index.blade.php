@@ -19,12 +19,12 @@
             <div class="mt-1 fw-semibold">Face Recognition masih dalam tahap Proof of Concept.</div>
         @endif
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ route('attendance.face.admin.enroll') }}" class="btn btn-sm btn-primary">
+            <i class="bi bi-person-bounding-box me-1"></i> Daftarkan Wajah Driver
+        </a>
         <a href="{{ route('attendance.face.poc') }}" class="btn btn-sm btn-outline-dark">
             <i class="bi bi-camera-video me-1"></i> Uji Kamera &amp; Face PoC
-        </a>
-        <a href="{{ route('attendance.face.enroll') }}" class="btn btn-sm btn-primary">
-            <i class="bi bi-person-bounding-box me-1"></i> Registrasi Wajah Saya
         </a>
     </div>
 </div>
