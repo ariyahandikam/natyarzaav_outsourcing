@@ -15,7 +15,7 @@
         @if($isFirstTempLogin)
             <div class="kb-card p-4 mb-3">
                 <div class="d-flex align-items-start gap-3 mb-3">
-                    <div class="rounded-circle bg-warning bg-opacity-15 text-warning d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 46px; height: 46px; font-size: 1.4rem;">
+                    <div class="rounded-circle bg-warning bg-opacity-25 text-warning-emphasis d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 46px; height: 46px; font-size: 1.4rem;">
                         <i class="bi bi-shield-lock-fill"></i>
                     </div>
                     <div>
@@ -74,17 +74,32 @@
 
                 <div class="mb-3">
                     <label for="current_password" class="form-label small fw-medium">Password Saat Ini</label>
-                    <input type="password" class="form-control" id="current_password" name="current_password" required>
+                    <div class="input-group">
+                        <input type="password" class="form-control" id="current_password" name="current_password" required>
+                        <button type="button" class="btn btn-outline-secondary" data-toggle-password="current_password" aria-label="Lihat password" title="Lihat / Sembunyikan Password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="mb-3">
                     <label for="password" class="form-label small fw-medium">Password Baru (minimal 8 karakter)</label>
-                    <input type="password" class="form-control" id="password" name="password" required minlength="8">
+                    <div class="input-group">
+                        <input type="password" class="form-control" id="password" name="password" required minlength="8">
+                        <button type="button" class="btn btn-outline-secondary" data-toggle-password="password" aria-label="Lihat password" title="Lihat / Sembunyikan Password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="mb-4">
                     <label for="password_confirmation" class="form-label small fw-medium">Konfirmasi Password Baru</label>
-                    <input type="password" class="form-control" id="password_confirmation" name="password_confirmation" required minlength="8">
+                    <div class="input-group">
+                        <input type="password" class="form-control" id="password_confirmation" name="password_confirmation" required minlength="8">
+                        <button type="button" class="btn btn-outline-secondary" data-toggle-password="password_confirmation" aria-label="Lihat password" title="Lihat / Sembunyikan Password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="d-flex gap-2 flex-wrap">
@@ -125,4 +140,22 @@
     })();
 </script>
 @endif
+
+@push('scripts')
+<script>
+    document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.dataset.togglePassword);
+            if (!input) return;
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            const icon = btn.querySelector('i');
+            if (icon) {
+                icon.className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+            }
+            btn.setAttribute('aria-label', isHidden ? 'Sembunyikan password' : 'Lihat password');
+        });
+    });
+</script>
+@endpush
 @endsection

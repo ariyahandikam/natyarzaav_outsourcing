@@ -13,7 +13,7 @@
             <label for="login" class="form-label small fw-medium">Username atau Nomor Identitas</label>
             <input type="text" class="form-control @error('login') is-invalid @enderror"
                    id="login" name="login" value="{{ old('login') }}" required autofocus autocomplete="username"
-                   placeholder="Contoh: admin atau DEMO-SPR-001">
+                   placeholder="Contoh: username atau NTZ-MD-2026-0001">
         </div>
 
         <div class="mb-3">
@@ -21,8 +21,15 @@
                 <label for="password" class="form-label small fw-medium mb-1">Password</label>
                 <a href="{{ route('password.request') }}" class="small text-decoration-none">Lupa password?</a>
             </div>
-            <input type="password" class="form-control @error('password') is-invalid @enderror"
-                   id="password" name="password" required autocomplete="current-password">
+            <div class="input-group">
+                <input type="password" class="form-control @error('password') is-invalid @enderror"
+                       id="password" name="password" required autocomplete="current-password"
+                       placeholder="Masukkan password Anda">
+                <button type="button" class="btn btn-outline-secondary" data-toggle-password="password"
+                        aria-label="Lihat password" title="Lihat / Sembunyikan Password">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </div>
         </div>
 
         <div class="form-check mb-4">
@@ -49,3 +56,21 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.dataset.togglePassword);
+            if (!input) return;
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            const icon = btn.querySelector('i');
+            if (icon) {
+                icon.className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+            }
+            btn.setAttribute('aria-label', isHidden ? 'Sembunyikan password' : 'Lihat password');
+        });
+    });
+</script>
+@endpush
