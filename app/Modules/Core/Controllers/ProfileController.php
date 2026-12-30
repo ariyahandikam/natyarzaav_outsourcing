@@ -4,6 +4,7 @@ namespace App\Modules\Core\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Modules\Core\Models\EquipmentItem;
 use App\Modules\Core\Services\PrivateFileService;
 use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
@@ -17,9 +18,10 @@ class ProfileController extends Controller
 {
     public function show(Request $request): View
     {
-        $user = $request->user()->load(['category', 'profile', 'roles', 'bpjs']);
+        $user = $request->user()->load(['category', 'profile', 'roles', 'bpjs', 'equipments']);
+        $equipmentItems = EquipmentItem::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
 
-        return view('core.profile.show', compact('user'));
+        return view('core.profile.show', compact('user', 'equipmentItems'));
     }
 
     public function editPassword(): View

@@ -34,6 +34,11 @@
                         <i class="bi bi-heart-pulse me-1"></i> Atur BPJS (Kesehatan &amp; JKK)
                     </a>
                 @endcan
+                @can('equipment.manage')
+                    <a href="{{ route('equipment.edit', $driver) }}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-bag-check me-1"></i> Atur Kelengkapan Kerja
+                    </a>
+                @endcan
                 @can('warnings.manage')
                     <a href="{{ route('warnings.create', ['user_id' => $driver->id]) }}" class="btn btn-outline-danger btn-sm">
                         <i class="bi bi-exclamation-triangle me-1"></i> Beri Surat Peringatan (SP)
@@ -237,6 +242,62 @@
                     </table>
                 </div>
             @endif
+        </div>
+        @endcan
+
+        {{-- Kelengkapan Kerja Driver (ID Card, Seragam, KIP, dll.) --}}
+        @can('equipment.view')
+        @php $drvEqMap = $driver->equipments->keyBy('equipment_item_id'); @endphp
+        <div class="kb-card p-4 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h3 class="h6 fw-semibold mb-0">Kelengkapan Kerja Driver</h3>
+                <div class="d-flex gap-2">
+                    <a href="{{ route('equipment.print', $driver) }}" target="_blank" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-printer me-1"></i> Tanda Terima A4
+                    </a>
+                    @can('equipment.manage')
+                        <a href="{{ route('equipment.edit', $driver) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-pencil-square me-1"></i> Perbarui
+                        </a>
+                    @endcan
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-sm mb-0 align-middle small">
+                    <thead>
+                        <tr>
+                            <th>Atribut</th>
+                            <th>Status</th>
+                            <th>Detail (No. / Ukuran / Qty)</th>
+                            <th>Tgl. Terima</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($equipmentItems as $item)
+                            @php
+                                $eq = $drvEqMap->get($item->id);
+                                $st = $eq?->status ?? 'not_issued';
+                                $dets = [];
+                                if ($eq?->item_number) $dets[] = 'No: '.$eq->item_number;
+                                if ($eq?->size) $dets[] = 'Uk. '.$eq->size;
+                                if ($eq && $eq->status === 'issued') $dets[] = $eq->quantity.' pcs';
+                                if ($eq?->expires_at) $dets[] = 's/d '.$eq->expires_at->format('d/m/Y');
+                            @endphp
+                            <tr>
+                                <td class="fw-medium">{{ $item->name }}</td>
+                                <td>
+                                    <span class="badge {{ \App\Modules\Core\Models\EmployeeEquipment::statusBadgeClass($st) }}">
+                                        {{ \App\Modules\Core\Models\EmployeeEquipment::statusLabel($st) }}
+                                    </span>
+                                </td>
+                                <td class="text-muted">{{ !empty($dets) ? implode(' · ', $dets) : '—' }}</td>
+                                <td>{{ $eq?->issued_date?->format('d/m/Y') ?? '—' }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
         @endcan
 

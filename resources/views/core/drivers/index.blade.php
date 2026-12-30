@@ -27,6 +27,12 @@
             <option value="health_unregistered" @selected(request('bpjs_filter') === 'health_unregistered')>Belum BPJS Kesehatan</option>
             <option value="employment_unregistered" @selected(request('bpjs_filter') === 'employment_unregistered')>Belum BPJS TK / JKK</option>
         </select>
+        <select name="equipment_filter" class="form-select form-select-sm" style="width: 175px;">
+            <option value="">Semua Kelengkapan</option>
+            <option value="complete" @selected(request('equipment_filter') === 'complete')>Kelengkapan Lengkap</option>
+            <option value="incomplete" @selected(request('equipment_filter') === 'incomplete')>Kelengkapan Belum Lengkap</option>
+            <option value="damaged_lost" @selected(request('equipment_filter') === 'damaged_lost')>Ada Rusak / Hilang</option>
+        </select>
         <button type="submit" class="btn btn-sm btn-outline-primary">Cari</button>
         <a href="{{ route('drivers.index') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
     </form>
@@ -54,6 +60,7 @@
                         <th>Jadwal Kerja Aktif</th>
                         <th>Kontrak &amp; Sertifikat</th>
                         <th>BPJS (Kes &amp; TK)</th>
+                        <th>Kelengkapan</th>
                         <th>Peringatan (SP)</th>
                         <th>Wajah</th>
                         <th>Status</th>
@@ -113,6 +120,32 @@
                                         TK/JKK: {{ \App\Modules\Core\Models\EmployeeBpjs::statusShortLabel($eStat) }}
                                     </span>
                                 </div>
+                            </td>
+                            <td class="small">
+                                @php
+                                    $reqItems = $equipmentItems->where('is_required', true);
+                                    $drvEqMap = $drv->equipments->keyBy('equipment_item_id');
+                                    $missingNames = [];
+                                    $issuedReqCount = 0;
+                                    foreach ($reqItems as $ri) {
+                                        $eqRec = $drvEqMap->get($ri->id);
+                                        if ($eqRec && $eqRec->status === 'issued') {
+                                            $issuedReqCount++;
+                                        } else {
+                                            $missingNames[] = $ri->shortName();
+                                        }
+                                    }
+                                @endphp
+                                @if($reqItems->isEmpty())
+                                    <span class="text-muted">—</span>
+                                @elseif(empty($missingNames))
+                                    <span class="badge bg-success">Lengkap ({{ $issuedReqCount }}/{{ $reqItems->count() }})</span>
+                                @else
+                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">
+                                        {{ $issuedReqCount }}/{{ $reqItems->count() }}
+                                    </span>
+                                    <div class="text-muted" style="font-size: 0.71rem;">Kurang: {{ implode(', ', $missingNames) }}</div>
+                                @endif
                             </td>
                             <td class="small">
                                 @if($activeSp)

@@ -96,6 +96,43 @@
                 </div>
             </div>
         </div>
+
+        @php $myEqMap = $user->equipments->keyBy('equipment_item_id'); @endphp
+        <div class="kb-card p-4 mt-3">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h3 class="h6 fw-semibold mb-0">Kelengkapan Kerja Saya</h3>
+                <a href="{{ route('equipment.print', $user) }}" target="_blank" class="btn btn-sm btn-outline-secondary py-0 px-2">
+                    <i class="bi bi-printer me-1"></i> Tanda Terima
+                </a>
+            </div>
+            <div class="row g-2 small">
+                @foreach($equipmentItems as $item)
+                    @php
+                        $eq = $myEqMap->get($item->id);
+                        $st = $eq?->status ?? 'not_issued';
+                    @endphp
+                    <div class="col-md-4">
+                        <div class="border rounded p-2 px-3 bg-light h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-1 gap-1">
+                                <span class="fw-semibold">{{ $item->shortName() }}</span>
+                                <span class="badge {{ \App\Modules\Core\Models\EmployeeEquipment::statusBadgeClass($st) }}">
+                                    {{ \App\Modules\Core\Models\EmployeeEquipment::statusShortLabel($st) }}
+                                </span>
+                            </div>
+                            @if($eq?->item_number)
+                                <div class="text-muted font-monospace" style="font-size: 0.74rem;">No: {{ $eq->item_number }}</div>
+                            @endif
+                            @if($eq?->size)
+                                <div class="text-muted" style="font-size: 0.74rem;">Ukuran: {{ $eq->size }} ({{ $eq->quantity }} pcs)</div>
+                            @endif
+                            @if($eq?->expires_at)
+                                <div class="text-muted" style="font-size: 0.74rem;">s/d {{ $eq->expires_at->format('d/m/Y') }}</div>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
         @endif
     </div>
 </div>

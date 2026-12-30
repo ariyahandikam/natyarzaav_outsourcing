@@ -10,6 +10,7 @@ use App\Modules\Attendance\Models\AttendanceSession;
 use App\Modules\Attendance\Models\AttendanceUserSchedule;
 use App\Modules\Attendance\Models\BiometricConsent;
 use App\Modules\Core\Models\EmployeeBpjs;
+use App\Modules\Core\Models\EmployeeEquipment;
 use App\Modules\Core\Models\EmployeeWarning;
 use App\Modules\Core\Models\TrainingAttendance;
 use App\Modules\Core\Models\UserCategory;
@@ -206,6 +207,11 @@ class User extends Authenticatable
     public function trainingAttendances(): HasMany
     {
         return $this->hasMany(TrainingAttendance::class);
+    }
+
+    public function equipments(): HasMany
+    {
+        return $this->hasMany(EmployeeEquipment::class);
     }
 
     public function scopeOperationalEmployees(Builder $query): Builder

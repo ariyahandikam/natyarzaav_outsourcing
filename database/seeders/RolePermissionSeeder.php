@@ -42,6 +42,10 @@ class RolePermissionSeeder extends Seeder
             'training.view',
             'training.manage',
 
+            // Core — Kelengkapan Driver (ID Card, Seragam, KIP, dll.)
+            'equipment.view',
+            'equipment.manage',
+
             // Core — Roles, Settings, Audit
             'roles.manage',
             'settings.manage',
@@ -101,6 +105,8 @@ class RolePermissionSeeder extends Seeder
             'bpjs.manage',
             'training.view',
             'training.manage',
+            'equipment.view',
+            'equipment.manage',
             'settings.manage',
             'audit.view',
             'attendance.locations.manage',
@@ -132,6 +138,7 @@ class RolePermissionSeeder extends Seeder
             'warnings.view',
             'bpjs.view',
             'training.view',
+            'equipment.view',
         ]);
 
         $pengguna = Role::findOrCreate('Pengguna', 'web');

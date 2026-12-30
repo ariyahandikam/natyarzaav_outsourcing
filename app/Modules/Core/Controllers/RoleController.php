@@ -248,6 +248,27 @@ class RoleController extends Controller
                     ],
                 ],
             ],
+            'equipment' => [
+                'name' => 'Kelengkapan Driver',
+                'icon' => 'bi-bag-check',
+                'group' => 'Pengguna & Driver',
+                'desc' => 'Pendataan ID Card, Seragam Kerja, KIP, item kelengkapan kustom, cetak tanda terima A4, dan export rekap.',
+                'type' => 'level',
+                'levels' => [
+                    'none' => [
+                        'label' => 'Nonaktif',
+                        'permissions' => [],
+                    ],
+                    'view' => [
+                        'label' => 'Lihat Saja',
+                        'permissions' => ['equipment.view'],
+                    ],
+                    'manage' => [
+                        'label' => 'Kelola',
+                        'permissions' => ['equipment.view', 'equipment.manage'],
+                    ],
+                ],
+            ],
             'recruitment' => [
                 'name' => 'Recruitment Driver',
                 'icon' => 'bi-person-plus',

@@ -11,7 +11,7 @@
 </head>
 @php
     $authUser = auth()->user();
-    $canUsersDriver = $authUser->can('drivers.manage') || $authUser->can('users.view') || $authUser->can('warnings.view') || $authUser->can('bpjs.view') || $authUser->can('training.view');
+    $canUsersDriver = $authUser->can('drivers.manage') || $authUser->can('users.view') || $authUser->can('warnings.view') || $authUser->can('bpjs.view') || $authUser->can('training.view') || $authUser->can('equipment.view');
     $canRecruitment = $authUser->can('recruitment.view') || $authUser->can('contracts.view') || $authUser->can('certificates.view');
     $canLocations = $authUser->can('attendance.locations.manage');
     $canPresensiAdmin = $authUser->can('attendance.schedules.manage')
@@ -66,6 +66,11 @@
                 @can('training.view')
                 <a href="{{ route('trainings.index') }}" class="kb-nav-link {{ request()->routeIs('trainings.*') ? 'active' : '' }}">
                     <i class="bi bi-mortarboard"></i> Bimtek &amp; Pembinaan
+                </a>
+                @endcan
+                @can('equipment.view')
+                <a href="{{ route('equipment.index') }}" class="kb-nav-link {{ request()->routeIs('equipment.*') ? 'active' : '' }}">
+                    <i class="bi bi-bag-check"></i> Kelengkapan Driver
                 </a>
                 @endcan
             @endif

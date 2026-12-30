@@ -5,6 +5,7 @@ use App\Modules\Core\Controllers\BpjsController;
 use App\Modules\Core\Controllers\CategoryController;
 use App\Modules\Core\Controllers\DashboardController;
 use App\Modules\Core\Controllers\DriverController;
+use App\Modules\Core\Controllers\EquipmentController;
 use App\Modules\Core\Controllers\ProfileController;
 use App\Modules\Core\Controllers\RegistrationController;
 use App\Modules\Core\Controllers\RoleController;
@@ -113,6 +114,19 @@ Route::middleware(['web', 'auth', 'active.user'])->group(function () {
             Route::post('/{training}/absensi', [TrainingController::class, 'saveAttendance'])->middleware('permission:training.manage')->name('save-attendance');
             Route::post('/{training}/hadir-semua', [TrainingController::class, 'markAllPresent'])->middleware('permission:training.manage')->name('mark-all-present');
             Route::post('/{training}/peserta', [TrainingController::class, 'addParticipants'])->middleware('permission:training.manage')->name('add-participants');
+        });
+
+        // Kelengkapan Driver (ID Card, Seragam, KIP, dll.)
+        Route::prefix('kelengkapan-driver')->name('equipment.')->group(function () {
+            Route::get('/', [EquipmentController::class, 'index'])->middleware('permission:equipment.view')->name('index');
+            Route::get('/export-csv', [EquipmentController::class, 'exportCsv'])->middleware('permission:equipment.view')->name('export');
+            Route::get('/jenis', [EquipmentController::class, 'itemsIndex'])->middleware('permission:equipment.manage')->name('items.index');
+            Route::post('/jenis', [EquipmentController::class, 'itemsStore'])->middleware('permission:equipment.manage')->name('items.store');
+            Route::put('/jenis/{item}', [EquipmentController::class, 'itemsUpdate'])->middleware('permission:equipment.manage')->name('items.update');
+            Route::get('/{user}/atur', [EquipmentController::class, 'edit'])->middleware('permission:equipment.manage')->name('edit');
+            Route::put('/{user}', [EquipmentController::class, 'update'])->middleware('permission:equipment.manage')->name('update');
+            Route::get('/{user}/cetak', [EquipmentController::class, 'printReceipt'])->name('print');
+            Route::get('/{user}/foto/{equipment}', [EquipmentController::class, 'streamPhoto'])->name('photo');
         });
 
         // Manajemen Role

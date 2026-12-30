@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Attendance\Models\AttendanceLocation;
 use App\Modules\Attendance\Models\AttendanceSchedule;
+use App\Modules\Core\Models\EquipmentItem;
 use App\Modules\Core\Models\UserCategory;
 use App\Modules\Core\Models\UserProfile;
 use App\Modules\Core\Services\PasswordProvisioningService;
@@ -39,6 +40,7 @@ class DriverController extends Controller
                 'latestDriverContract.certificate',
                 'activeWarnings',
                 'bpjs',
+                'equipments',
                 'locationAssignments' => fn ($q) => $q->activeOn($today)->with('location'),
                 'scheduleAssignments' => fn ($q) => $q->activeOn($today)->with('schedule'),
             ]);
@@ -68,9 +70,13 @@ class DriverController extends Controller
 
         BpjsController::applyBpjsFilter($query, $request->input('bpjs_filter'));
 
+        $equipmentItems = EquipmentItem::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
+        $requiredEquipmentIds = $equipmentItems->where('is_required', true)->pluck('id')->all();
+        EquipmentController::applyEquipmentFilter($query, $request->input('equipment_filter'), $requiredEquipmentIds);
+
         $drivers = $query->orderBy('name')->paginate(15)->withQueryString();
 
-        return view('core.drivers.index', compact('drivers'));
+        return view('core.drivers.index', compact('drivers', 'equipmentItems'));
     }
 
     public function create(): View
@@ -164,6 +170,7 @@ class DriverController extends Controller
             'activeWarnings',
             'warnings.issuer',
             'bpjs.updatedBy',
+            'equipments.updatedBy',
             'trainingAttendances' => fn ($q) => $q->with('session')->whereHas('session', fn ($sq) => $sq->where('status', '!=', 'cancelled')),
             'faceProfiles' => fn ($q) => $q->latest(),
             'driverContracts' => fn ($q) => $q->with('certificate')->latest('effective_from')->latest('id'),
@@ -175,8 +182,9 @@ class DriverController extends Controller
 
         $locations = AttendanceLocation::where('is_active', true)->orderBy('name')->get();
         $schedules = AttendanceSchedule::where('is_active', true)->orderBy('name')->get();
+        $equipmentItems = EquipmentItem::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
 
-        return view('core.drivers.show', compact('driver', 'locations', 'schedules'));
+        return view('core.drivers.show', compact('driver', 'locations', 'schedules', 'equipmentItems'));
     }
 
     public function edit(User $driver): View
