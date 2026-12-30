@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\User;
 use App\Modules\Attendance\Models\AttendanceSchedule;
 use App\Modules\Attendance\Models\AttendanceScheduleRule;
-use App\Modules\Attendance\Models\AttendanceUserSchedule;
 use App\Modules\Core\Models\UserCategory;
 use App\Modules\Core\Models\UserProfile;
 use Illuminate\Database\Seeder;
@@ -17,7 +16,6 @@ class DemoSeeder extends Seeder
     {
         $catKaryawan = UserCategory::where('code', 'karyawan_kantor')->firstOrFail();
         $catPengurus = UserCategory::where('code', 'pengurus_koperasi')->firstOrFail();
-        $catSopir = UserCategory::where('code', 'sopir_angkot')->firstOrFail();
 
         $superAdmin = User::updateOrCreate(
             ['username' => 'superadmin'],
@@ -125,84 +123,6 @@ class DemoSeeder extends Seeder
                     'crosses_midnight' => false,
                 ]
             );
-        }
-
-        // Data Sopir DEMO (TIDAK menggunakan data pribadi asli dan TIDAK mengisi koordinat lokasi operasional fiktif)
-        $demoDrivers = [
-            [
-                'username' => 'demo.sopir1',
-                'identity_number' => 'DEMO-SPR-001',
-                'name' => '[DEMO] Sopir Uji 01',
-                'phone' => '080000000101',
-                'status' => 'active',
-                'sim' => 'DEMO-SIM-A-001',
-                'route' => '[DEMO] Trayek Uji A',
-                'schedule_id' => $schedPagi->id,
-            ],
-            [
-                'username' => 'demo.sopir2',
-                'identity_number' => 'DEMO-SPR-002',
-                'name' => '[DEMO] Sopir Uji 02',
-                'phone' => '080000000102',
-                'status' => 'active',
-                'sim' => 'DEMO-SIM-A-002',
-                'route' => '[DEMO] Trayek Uji B',
-                'schedule_id' => $schedSiang->id,
-            ],
-            [
-                'username' => 'demo.sopir3',
-                'identity_number' => 'DEMO-SPR-003',
-                'name' => '[DEMO] Sopir Uji 03 (Nonaktif)',
-                'phone' => '080000000103',
-                'status' => 'inactive',
-                'sim' => 'DEMO-SIM-A-003',
-                'route' => '[DEMO] Trayek Uji C',
-                'schedule_id' => null,
-            ],
-        ];
-
-        foreach ($demoDrivers as $drv) {
-            $user = User::updateOrCreate(
-                ['username' => $drv['username']],
-                [
-                    'identity_number' => $drv['identity_number'],
-                    'name' => $drv['name'],
-                    'phone' => $drv['phone'],
-                    'password' => Hash::make('SopirDemo#2026'),
-                    'user_category_id' => $catSopir->id,
-                    'status' => $drv['status'],
-                    'must_change_password' => false,
-                    'deactivated_at' => $drv['status'] === 'inactive' ? now() : null,
-                    'deactivated_by' => $drv['status'] === 'inactive' ? $admin->id : null,
-                ]
-            );
-            $user->syncRoles(['Pengguna']);
-
-            UserProfile::updateOrCreate(
-                ['user_id' => $user->id],
-                [
-                    'gender' => 'L',
-                    'joined_at' => now()->subMonths(2)->toDateString(),
-                    'driver_license_number' => $drv['sim'],
-                    'route_info' => $drv['route'],
-                    'notes' => 'Akun data DEMO untuk pengujian lokal.',
-                ]
-            );
-
-            if ($drv['schedule_id']) {
-                AttendanceUserSchedule::firstOrCreate(
-                    [
-                        'user_id' => $user->id,
-                        'effective_from' => now()->startOfMonth()->toDateString(),
-                    ],
-                    [
-                        'attendance_schedule_id' => $drv['schedule_id'],
-                        'effective_until' => null,
-                        'assigned_by' => $admin->id,
-                        'notes' => 'Penugasan jadwal DEMO awal',
-                    ]
-                );
-            }
         }
     }
 }
