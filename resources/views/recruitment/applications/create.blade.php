@@ -29,15 +29,16 @@
             </div>
             <div class="col-md-4">
                 <label class="form-label small fw-medium">Nomor HP <span class="text-danger">*</span></label>
-                <input type="tel" name="phone" inputmode="numeric" maxlength="14" pattern="(08|628)[0-9]{8,12}" data-digits-only="14"
+                <input type="tel" name="phone" inputmode="numeric" maxlength="14" pattern="(08|628)[0-9]{8,12}" data-digits-only="14" data-live-validate="phone" data-live-hint="kbAdminPhoneHint"
                        class="form-control form-control-sm @error('phone') is-invalid @enderror" value="{{ old('phone') }}" required placeholder="08xxxxxxxxxx">
-                <div class="form-text" style="font-size: 0.72rem;">Hanya angka, 10–14 digit (diawali 08 atau 628).</div>
+                <div id="kbAdminPhoneHint" class="form-text" style="font-size: 0.72rem;">Hanya angka, 10–14 digit (diawali 08 atau 628).</div>
                 @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-4">
                 <label class="form-label small fw-medium">Email (Opsional)</label>
-                <input type="email" name="email" inputmode="email"
+                <input type="email" name="email" inputmode="email" data-live-validate="email" data-live-hint="kbAdminEmailHint"
                        class="form-control form-control-sm @error('email') is-invalid @enderror" value="{{ old('email') }}" placeholder="nama@email.com">
+                <div id="kbAdminEmailHint" class="form-text" style="font-size: 0.72rem;">Contoh: nama@email.com</div>
                 @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-4">
@@ -54,8 +55,9 @@
                     <label class="form-label small fw-medium mb-0">NIK (KTP)</label>
                     <span class="text-muted" id="kbAdminNikCount" style="font-size: 0.72rem;">{{ strlen((string) old('nik')) }}/16 digit</span>
                 </div>
-                <input type="text" name="nik" inputmode="numeric" maxlength="16" pattern="[0-9]{16}" data-digits-only="16" data-digit-counter="kbAdminNikCount"
+                <input type="text" name="nik" inputmode="numeric" maxlength="16" pattern="[0-9]{16}" data-digits-only="16" data-digit-counter="kbAdminNikCount" data-live-validate="nik" data-live-hint="kbAdminNikHint"
                        class="form-control form-control-sm @error('nik') is-invalid @enderror" value="{{ old('nik') }}" placeholder="16 digit angka NIK">
+                <div id="kbAdminNikHint" class="form-text" style="font-size: 0.72rem;">Tepat 16 digit angka (opsional).</div>
                 @error('nik')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-4">
@@ -86,8 +88,9 @@
             </div>
             <div class="col-md-4">
                 <label class="form-label small fw-medium">Nomor SIM <span class="text-danger">*</span></label>
-                <input type="text" name="driver_license_number" inputmode="numeric" minlength="12" maxlength="16" pattern="[0-9]{12,16}" data-digits-only="16"
+                <input type="text" name="driver_license_number" inputmode="numeric" minlength="12" maxlength="16" pattern="[0-9]{12,16}" data-digits-only="16" data-live-validate="sim" data-live-hint="kbAdminSimHint"
                        class="form-control form-control-sm @error('driver_license_number') is-invalid @enderror" value="{{ old('driver_license_number') }}" required placeholder="12–16 digit angka SIM">
+                <div id="kbAdminSimHint" class="form-text" style="font-size: 0.72rem;">12–16 digit angka SIM.</div>
                 @error('driver_license_number')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-4">
@@ -183,6 +186,65 @@ document.addEventListener('DOMContentLoaded', () => {
         input.addEventListener('input', clean);
         input.addEventListener('paste', () => setTimeout(clean, 0));
         clean();
+    });
+
+    const validators = {
+        phone: (v) => {
+            if (!v) return { state: 'neutral', msg: 'Hanya angka, 10–14 digit (diawali 08 atau 628).' };
+            if (!/^(08|628)/.test(v)) return { state: 'invalid', msg: 'Harus diawali 08 atau 628.' };
+            if (v.length < 10) return { state: 'invalid', msg: `Minimal 10 digit (saat ini ${v.length} digit).` };
+            if (v.length > 14) return { state: 'invalid', msg: 'Maksimal 14 digit angka.' };
+            return { state: 'valid', msg: `Nomor HP valid (${v.length} digit).` };
+        },
+        email: (v) => {
+            if (!v) return { state: 'neutral', msg: 'Contoh: nama@email.com' };
+            if (/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)) return { state: 'valid', msg: 'Format email valid.' };
+            return { state: 'invalid', msg: 'Format email belum sesuai (contoh: nama@email.com).' };
+        },
+        nik: (v) => {
+            if (!v) return { state: 'neutral', msg: 'Tepat 16 digit angka (opsional).' };
+            if (/^[0-9]{16}$/.test(v)) return { state: 'valid', msg: 'NIK 16 digit valid.' };
+            return { state: 'invalid', msg: `Kurang ${16 - v.length} digit lagi (${v.length}/16 digit).` };
+        },
+        sim: (v) => {
+            if (!v) return { state: 'neutral', msg: '12–16 digit angka SIM.' };
+            if (/^[0-9]{12,16}$/.test(v)) return { state: 'valid', msg: `Nomor SIM valid (${v.length} digit).` };
+            return { state: 'invalid', msg: `Minimal 12 digit angka (saat ini ${v.length}/12–16 digit).` };
+        },
+    };
+
+    document.querySelectorAll('[data-live-validate]').forEach((input) => {
+        const type = input.dataset.liveValidate;
+        const hintEl = input.dataset.liveHint ? document.getElementById(input.dataset.liveHint) : null;
+        const fn = validators[type];
+        if (!fn) return;
+
+        const runCheck = () => {
+            const res = fn((input.value || '').trim());
+            input.classList.remove('is-valid', 'is-invalid');
+            if (res.state === 'valid') {
+                input.classList.add('is-valid');
+                if (hintEl) {
+                    hintEl.className = 'form-text text-success fw-medium';
+                    hintEl.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>' + res.msg;
+                }
+            } else if (res.state === 'invalid') {
+                input.classList.add('is-invalid');
+                if (hintEl) {
+                    hintEl.className = 'form-text text-danger';
+                    hintEl.innerHTML = '<i class="bi bi-exclamation-circle-fill me-1"></i>' + res.msg;
+                }
+            } else if (hintEl) {
+                hintEl.className = 'form-text text-muted';
+                hintEl.textContent = res.msg;
+            }
+        };
+
+        input.addEventListener('input', runCheck);
+        input.addEventListener('blur', runCheck);
+        if (input.value && !input.classList.contains('is-invalid')) {
+            runCheck();
+        }
     });
 
     const firstInvalid = document.querySelector('.is-invalid');
