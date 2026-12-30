@@ -10,8 +10,8 @@
     @stack('styles')
 </head>
 <body>
-<div class="kb-auth-wrapper">
-    <div class="kb-auth-card" style="@yield('card_style', '')">
+<div class="kb-auth-wrapper @yield('wrapper_class', '')">
+    <div class="kb-auth-card @yield('card_class', '')" style="@yield('card_style', '')">
         <div class="d-flex align-items-center justify-content-between gap-2 mb-4">
             <a href="{{ route('home') }}" class="d-flex align-items-center text-decoration-none text-dark">
                 <img src="{{ asset('images/logo-nav-dark.png') }}" alt="PT. Natyarza Artha Vardhana" style="height: 44px; width: auto; max-width: 225px; object-fit: contain;">
@@ -28,7 +28,8 @@
             <div class="alert alert-success small">{{ session('success') }}</div>
         @endif
         @if($errors->any())
-            <div class="alert alert-danger small">
+            <div class="alert alert-danger small" role="alert">
+                <div class="fw-semibold mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i>Mohon periksa kembali isian berikut:</div>
                 <ul class="mb-0 ps-3">
                     @foreach($errors->all() as $error)
                         <li>{{ $error }}</li>

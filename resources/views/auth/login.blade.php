@@ -1,75 +1,91 @@
 @extends('layouts.guest')
 
 @section('title', 'Masuk')
+@section('card_class', 'kb-auth-friendly')
+@section('wrapper_class', 'kb-auth-friendly-wrap')
+@section('card_style', 'max-width: 480px;')
 
 @section('content')
+    @include('partials.auth-friendly-styles')
     @php
         $recaptcha = app(\App\Support\RecaptchaService::class);
         $recaptchaEnabled = $recaptcha->isEnabled();
         $recaptchaSiteKey = $recaptcha->siteKey();
     @endphp
 
-    <h2 class="h6 fw-semibold mb-1">Masuk ke Sistem</h2>
-    <p class="text-muted small mb-4">Gunakan username atau nomor identitas PT Natyarzaav Anda.</p>
+    <div class="kb-friendly">
+        <h1 class="kb-f-title">Selamat Datang</h1>
+        <p class="kb-f-subtitle">Silakan masuk menggunakan <strong>username</strong> atau <strong>nomor identitas</strong> Anda.</p>
 
-    <form method="POST" action="{{ route('login') }}" id="kbLoginForm">
-        @csrf
+        <form method="POST" action="{{ route('login') }}" id="kbLoginForm" novalidate>
+            @csrf
 
-        @if($recaptchaEnabled)
-            <input type="hidden" name="g-recaptcha-response" id="kbRecaptchaToken" value="">
-        @endif
+            @if($recaptchaEnabled)
+                <input type="hidden" name="g-recaptcha-response" id="kbRecaptchaToken" value="">
+            @endif
 
-        <div class="mb-3">
-            <label for="login" class="form-label small fw-medium">Username atau Nomor Identitas</label>
-            <input type="text" class="form-control @error('login') is-invalid @enderror"
-                   id="login" name="login" value="{{ old('login') }}" required autofocus autocomplete="username"
-                   placeholder="Contoh: username atau NTZ-MD-2026-0001">
-        </div>
-
-        <div class="mb-3">
-            <div class="d-flex justify-content-between align-items-center">
-                <label for="password" class="form-label small fw-medium mb-1">Password</label>
-                <a href="{{ route('password.request') }}" class="small text-decoration-none">Lupa password?</a>
+            <div class="mb-3">
+                <label for="login" class="form-label">Username / Nomor Identitas</label>
+                <div class="kb-f-icon-input">
+                    <i class="bi bi-person"></i>
+                    <input type="text" class="form-control @error('login') is-invalid @enderror"
+                           id="login" name="login" value="{{ old('login') }}" required autofocus autocomplete="username"
+                           autocapitalize="none" spellcheck="false"
+                           placeholder="Contoh: budi atau NTZ-MD-2026-0001">
+                </div>
             </div>
-            <div class="input-group">
-                <input type="password" class="form-control @error('password') is-invalid @enderror"
-                       id="password" name="password" required autocomplete="current-password"
-                       placeholder="Masukkan password Anda">
-                <button type="button" class="btn btn-outline-secondary" data-toggle-password="password"
-                        aria-label="Lihat password" title="Lihat / Sembunyikan Password">
-                    <i class="bi bi-eye"></i>
-                </button>
+
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <div class="kb-f-icon-input has-eye">
+                    <i class="bi bi-lock"></i>
+                    <input type="password" class="form-control @error('password') is-invalid @enderror"
+                           id="password" name="password" required autocomplete="current-password"
+                           placeholder="Ketik password Anda">
+                    <button type="button" class="kb-f-eye" data-toggle-password="password"
+                            aria-label="Lihat password" title="Lihat / Sembunyikan Password">
+                        <i class="bi bi-eye"></i><span>Lihat</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                <label class="kb-f-check" for="remember">
+                    <input type="checkbox" name="remember" id="remember">
+                    <span>Ingat saya</span>
+                </label>
+                <a href="{{ route('password.request') }}" class="kb-f-link">Lupa password?</a>
+            </div>
+
+            @if($recaptchaEnabled)
+                <div id="kbRecaptchaClientError" class="alert alert-danger d-none mb-3" style="font-size: 1rem; border-radius: 12px;"></div>
+            @endif
+
+            <button type="submit" id="kbLoginSubmitBtn" class="btn btn-primary w-100 kb-f-btn">
+                <i class="bi bi-box-arrow-in-right"></i> Masuk
+            </button>
+
+            @if($recaptchaEnabled)
+                <div class="text-muted text-center mt-2" style="font-size: 0.8rem; line-height: 1.45;">
+                    <i class="bi bi-shield-check text-success me-1"></i>Dilindungi Google reCAPTCHA v3 ·
+                    <a href="https://policies.google.com/privacy" target="_blank" rel="noopener" class="text-muted">Privasi</a> &amp;
+                    <a href="https://policies.google.com/terms" target="_blank" rel="noopener" class="text-muted">Ketentuan</a> berlaku.
+                </div>
+            @endif
+        </form>
+
+        <div class="kb-f-cta mt-4">
+            <div class="kb-f-cta-title"><i class="bi bi-car-front-fill me-1"></i>Belum Punya Akun Mitra Driver?</div>
+            <div class="kb-f-cta-text">Daftar menjadi Mitra Driver PT Natyarzaav secara online, lalu pantau hasil seleksinya.</div>
+            <div class="d-grid gap-2">
+                <a href="{{ route('recruitment.public.create') }}" class="btn btn-outline-primary kb-f-btn-secondary bg-white">
+                    <i class="bi bi-pencil-square"></i> Daftar Mitra Driver
+                </a>
+                <a href="{{ route('recruitment.public.status') }}" class="btn btn-light kb-f-btn-secondary border">
+                    <i class="bi bi-search"></i> Cek Status Pendaftaran
+                </a>
             </div>
         </div>
-
-        <div class="form-check mb-3">
-            <input class="form-check-input" type="checkbox" name="remember" id="remember">
-            <label class="form-check-label small" for="remember">Ingat sesi saya</label>
-        </div>
-
-        @if($recaptchaEnabled)
-            <div id="kbRecaptchaClientError" class="alert alert-danger py-2 px-3 small d-none mb-3"></div>
-        @endif
-
-        <button type="submit" id="kbLoginSubmitBtn" class="btn btn-primary w-100 py-2 fw-medium">
-            <i class="bi bi-box-arrow-in-right me-1"></i> Masuk
-        </button>
-
-        @if($recaptchaEnabled)
-            <div class="text-muted text-center mt-2" style="font-size: 0.72rem; line-height: 1.4;">
-                <i class="bi bi-shield-check text-success me-1"></i>Dilindungi Google reCAPTCHA v3 ·
-                <a href="https://policies.google.com/privacy" target="_blank" rel="noopener" class="text-muted">Privasi</a> &amp;
-                <a href="https://policies.google.com/terms" target="_blank" rel="noopener" class="text-muted">Ketentuan</a> berlaku.
-            </div>
-        @endif
-    </form>
-
-    <hr class="my-4">
-    <div class="text-center small">
-        <span class="text-muted">Calon Driver Angkot?</span>
-        <a href="{{ route('recruitment.public.create') }}" class="text-decoration-none fw-semibold ms-1">Daftar Rekrutmen Mitra Driver</a>
-        <span class="text-muted mx-1">·</span>
-        <a href="{{ route('recruitment.public.status') }}" class="text-decoration-none">Cek Status</a>
     </div>
 @endsection
 
@@ -87,6 +103,10 @@
             const icon = btn.querySelector('i');
             if (icon) {
                 icon.className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+            }
+            const label = btn.querySelector('span');
+            if (label) {
+                label.textContent = isHidden ? 'Tutup' : 'Lihat';
             }
             btn.setAttribute('aria-label', isHidden ? 'Sembunyikan password' : 'Lihat password');
         });
@@ -117,16 +137,21 @@
         form?.addEventListener('submit', (e) => {
             if (submitting) return;
             e.preventDefault();
+
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
             submitting = true;
 
             if (errBox) errBox.classList.add('d-none');
             if (submitBtn) {
                 submitBtn.disabled = true;
-                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Memverifikasi keamanan...';
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Mohon tunggu...';
             }
 
             if (typeof window.grecaptcha === 'undefined') {
-                showErr('Skrip Google reCAPTCHA belum termuat. Periksa koneksi internet atau nonaktifkan pemblokir iklan lalu muat ulang halaman.');
+                showErr('Skrip Google reCAPTCHA belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
                 return;
             }
 
