@@ -1,6 +1,7 @@
 import * as bootstrap from 'bootstrap';
 import L from 'leaflet';
 import { initImageUploadOptimizer } from './image-upload-optimizer';
+import { initTrainingQrScanner } from './qr-training-scanner';
 
 window.bootstrap = bootstrap;
 window.L = L;
@@ -8,6 +9,7 @@ window.L = L;
 // Sidebar drawer toggle for mobile
 document.addEventListener('DOMContentLoaded', () => {
     initImageUploadOptimizer();
+    initTrainingQrScanner();
     const sidebar = document.getElementById('kbSidebar');
     const backdrop = document.getElementById('kbSidebarBackdrop');
     const toggles = document.querySelectorAll('[data-kb-sidebar-toggle]');

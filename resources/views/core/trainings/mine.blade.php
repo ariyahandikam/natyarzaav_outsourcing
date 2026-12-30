@@ -13,15 +13,42 @@
                 <i class="bi bi-qr-code-scan text-primary me-1"></i> Absen Hadir Kegiatan Bimtek
             </h2>
             <p class="small text-muted mb-3">
-                Masukkan <strong>Kode 6 Digit</strong> yang ditampilkan Admin/Pembina saat acara berlangsung, atau scan QR Code acara.
+                Scan <strong>QR Code</strong> di layar Admin/Proyektor menggunakan kamera HP, atau ketik <strong>Kode 6 Digit</strong> secara manual.
             </p>
 
-            <form method="POST" action="{{ route('trainings.self-checkin') }}">
+            {{-- Tombol & Area Kamera Scan QR Langsung --}}
+            <div class="d-grid mb-3">
+                <button type="button" id="kbStartQrScanBtn" class="btn btn-primary btn-lg fw-semibold">
+                    <i class="bi bi-camera-fill me-2"></i> Scan QR dengan Kamera
+                </button>
+            </div>
+
+            <div id="kbQrScannerWrap" class="d-none mb-3">
+                <div class="position-relative rounded-3 overflow-hidden bg-dark mx-auto" style="max-width: 380px; aspect-ratio: 4 / 3;">
+                    <video id="kbQrVideo" playsinline muted style="width: 100%; height: 100%; object-fit: cover;"></video>
+                    <div
+                        class="position-absolute top-50 start-50 translate-middle border border-2 border-warning rounded-3"
+                        style="width: 62%; height: 62%; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.38); pointer-events: none;"
+                    ></div>
+                </div>
+                <div class="d-grid mt-2">
+                    <button type="button" id="kbStopQrScanBtn" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-x-circle me-1"></i> Tutup Kamera
+                    </button>
+                </div>
+            </div>
+
+            <div id="kbQrScanStatus" class="small mb-2"></div>
+
+            <div class="text-center small text-muted mb-2">— atau masukkan kode 6 digit manual —</div>
+
+            <form method="POST" action="{{ route('trainings.self-checkin') }}" id="kbTrainingCheckinForm">
                 @csrf
                 <div class="input-group mb-2">
                     <input
                         type="text"
                         name="checkin_code"
+                        id="kbTrainingCodeInput"
                         class="form-control form-control-lg font-monospace text-uppercase fw-bold text-center"
                         style="letter-spacing: 0.2em;"
                         maxlength="12"
@@ -29,7 +56,7 @@
                         placeholder="XXXXXX"
                         required
                     >
-                    <button type="submit" class="btn btn-primary px-4 fw-semibold">
+                    <button type="submit" class="btn btn-outline-primary px-4 fw-semibold">
                         <i class="bi bi-check-circle me-1"></i> Hadir
                     </button>
                 </div>
