@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Support\AuditLogger;
+use App\Support\RecaptchaService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -56,6 +57,28 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::authenticateUsing(function (Request $request) {
             $identifier = trim((string) $request->input(Fortify::username()));
             $password = (string) $request->input('password');
+
+            $recaptcha = app(RecaptchaService::class);
+            if ($recaptcha->isEnabled()) {
+                $check = $recaptcha->verify(
+                    token: $request->input('g-recaptcha-response'),
+                    expectedAction: 'login',
+                    remoteIp: $request->ip()
+                );
+
+                if (! $check['ok']) {
+                    AuditLogger::log('core', 'auth.recaptcha_failed', null, null, [
+                        'identifier' => $identifier,
+                        'reason' => $check['reason'],
+                        'score' => $check['score'],
+                        'action' => $check['action'],
+                    ]);
+
+                    throw ValidationException::withMessages([
+                        'g-recaptcha-response' => [$check['message']],
+                    ]);
+                }
+            }
 
             $lowerIdentifier = Str::lower($identifier);
 

@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'recaptcha' => [
+        'enabled' => filter_var(env('RECAPTCHA_ENABLED', false), FILTER_VALIDATE_BOOL),
+        'site_key' => (string) env('RECAPTCHA_SITE_KEY', ''),
+        'secret_key' => (string) env('RECAPTCHA_SECRET_KEY', ''),
+        'min_score' => (float) env('RECAPTCHA_MIN_SCORE', 0.5),
+        'timeout' => (int) env('RECAPTCHA_TIMEOUT', 5),
+    ],
+
 ];
