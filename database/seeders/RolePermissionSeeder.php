@@ -50,6 +50,10 @@ class RolePermissionSeeder extends Seeder
             'kasuistis.view',
             'kasuistis.manage',
 
+            // Core — Helpdesk Driver (Pelaporan Permasalahan & Kendala Driver)
+            'helpdesk.view',
+            'helpdesk.manage',
+
             // Core — Roles, Settings, Audit
             'roles.manage',
             'settings.manage',
@@ -113,6 +117,8 @@ class RolePermissionSeeder extends Seeder
             'equipment.manage',
             'kasuistis.view',
             'kasuistis.manage',
+            'helpdesk.view',
+            'helpdesk.manage',
             'settings.manage',
             'audit.view',
             'attendance.locations.manage',
@@ -146,6 +152,7 @@ class RolePermissionSeeder extends Seeder
             'training.view',
             'equipment.view',
             'kasuistis.view',
+            'helpdesk.view',
         ]);
 
         $pengguna = Role::findOrCreate('Pengguna', 'web');

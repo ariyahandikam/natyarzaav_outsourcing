@@ -172,6 +172,7 @@ class DriverController extends Controller
             'bpjs.updatedBy',
             'equipments.updatedBy',
             'accidentCases',
+            'helpdeskTickets',
             'trainingAttendances' => fn ($q) => $q->with('session')->whereHas('session', fn ($sq) => $sq->where('status', '!=', 'cancelled')),
             'faceProfiles' => fn ($q) => $q->latest(),
             'driverContracts' => fn ($q) => $q->with('certificate')->latest('effective_from')->latest('id'),

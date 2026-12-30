@@ -49,6 +49,11 @@
                         <i class="bi bi-car-front me-1"></i> Catat Kasuistis (Kecelakaan)
                     </a>
                 @endcan
+                @can('helpdesk.manage')
+                    <a href="{{ route('helpdesk.create', ['user_id' => $driver->id]) }}" class="btn btn-outline-info btn-sm text-dark">
+                        <i class="bi bi-headset me-1"></i> Catat Helpdesk Driver
+                    </a>
+                @endcan
                 @can('users.reset-password')
                     <form method="POST" action="{{ route('users.reset-password', $driver) }}" onsubmit="return confirm('Terbitkan password sementara baru?')">
                         @csrf
@@ -260,6 +265,58 @@
                                     <td><span class="badge {{ $acc->statusBadgeClass() }}">{{ $acc->statusLabel() }}</span></td>
                                     <td class="text-end text-nowrap">
                                         <a href="{{ route('kasuistis.show', $acc) }}" class="btn btn-sm btn-outline-primary py-0 px-2">Detail</a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
+        @endcan
+
+        {{-- Helpdesk Driver (Riwayat Laporan Permasalahan) --}}
+        @can('helpdesk.view')
+        @php $drvTickets = $driver->helpdeskTickets; @endphp
+        <div class="kb-card p-4 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h3 class="h6 fw-semibold mb-0">Helpdesk Driver (Laporan Kendala)</h3>
+                @can('helpdesk.manage')
+                    <a href="{{ route('helpdesk.create', ['user_id' => $driver->id]) }}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-plus-lg me-1"></i> Catat Laporan
+                    </a>
+                @endcan
+            </div>
+
+            @if($drvTickets->isEmpty())
+                <p class="text-muted small mb-0">Belum ada laporan permasalahan driver pada Helpdesk.</p>
+            @else
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 align-middle small">
+                        <thead>
+                            <tr>
+                                <th>No. Tiket &amp; Tgl</th>
+                                <th>Kategori &amp; Judul</th>
+                                <th>Prioritas</th>
+                                <th>Status</th>
+                                <th class="text-end">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($drvTickets->take(10) as $t)
+                                <tr>
+                                    <td class="text-nowrap">
+                                        <div class="font-monospace fw-semibold">{{ $t->ticket_number }}</div>
+                                        <div class="text-muted" style="font-size: 0.72rem;">{{ $t->created_at?->format('d/m/Y') }}</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">{{ $t->categoryLabel() }}</span>
+                                        <div>{{ $t->subject }}</div>
+                                    </td>
+                                    <td><span class="badge {{ $t->priorityBadgeClass() }}">{{ $t->priorityLabel() }}</span></td>
+                                    <td><span class="badge {{ $t->statusBadgeClass() }}">{{ $t->statusLabel() }}</span></td>
+                                    <td class="text-end">
+                                        <a href="{{ route('helpdesk.show', $t) }}" class="btn btn-sm btn-outline-primary py-0 px-2">Detail</a>
                                     </td>
                                 </tr>
                             @endforeach

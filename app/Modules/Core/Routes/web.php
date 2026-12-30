@@ -7,6 +7,7 @@ use App\Modules\Core\Controllers\CategoryController;
 use App\Modules\Core\Controllers\DashboardController;
 use App\Modules\Core\Controllers\DriverController;
 use App\Modules\Core\Controllers\EquipmentController;
+use App\Modules\Core\Controllers\HelpdeskController;
 use App\Modules\Core\Controllers\ProfileController;
 use App\Modules\Core\Controllers\RegistrationController;
 use App\Modules\Core\Controllers\RoleController;
@@ -154,6 +155,28 @@ Route::middleware(['web', 'auth', 'active.user'])->group(function () {
             Route::get('/{accident}/cetak', [AccidentCaseController::class, 'printReport'])->name('print');
             Route::get('/{accident}/lampiran/{type}/{itemId?}', [AccidentCaseController::class, 'streamAttachment'])
                 ->whereIn('type', ['evidence', 'cost', 'repayment'])
+                ->name('attachment');
+        });
+
+        // Helpdesk Driver (Pelaporan Permasalahan & Kendala Operasional Driver)
+        Route::prefix('helpdesk-saya')->name('helpdesk.mine')->group(function () {
+            Route::get('/', [HelpdeskController::class, 'mine']);
+            Route::get('/buat', [HelpdeskController::class, 'createSelf'])->name('.create');
+            Route::post('/', [HelpdeskController::class, 'storeSelf'])->name('.store');
+            Route::get('/{ticket}', [HelpdeskController::class, 'showMine'])->name('.show');
+            Route::post('/{ticket}/balas', [HelpdeskController::class, 'replyDriver'])->name('.reply');
+        });
+
+        Route::prefix('helpdesk-driver')->name('helpdesk.')->group(function () {
+            Route::get('/', [HelpdeskController::class, 'index'])->middleware('permission:helpdesk.view')->name('index');
+            Route::get('/export-csv', [HelpdeskController::class, 'exportCsv'])->middleware('permission:helpdesk.view')->name('export');
+            Route::get('/buat', [HelpdeskController::class, 'create'])->middleware('permission:helpdesk.manage')->name('create');
+            Route::post('/', [HelpdeskController::class, 'store'])->middleware('permission:helpdesk.manage')->name('store');
+            Route::get('/{ticket}', [HelpdeskController::class, 'show'])->middleware('permission:helpdesk.view')->name('show');
+            Route::put('/{ticket}/status', [HelpdeskController::class, 'updateStatus'])->middleware('permission:helpdesk.manage')->name('status.update');
+            Route::post('/{ticket}/balas', [HelpdeskController::class, 'replyAdmin'])->middleware('permission:helpdesk.manage')->name('reply');
+            Route::get('/{ticket}/lampiran/{type}/{replyId?}', [HelpdeskController::class, 'streamAttachment'])
+                ->whereIn('type', ['ticket', 'reply'])
                 ->name('attachment');
         });
 

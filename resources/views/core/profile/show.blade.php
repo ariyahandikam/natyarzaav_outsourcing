@@ -452,6 +452,71 @@
                     </div>
                 </div>
             </div>
+
+            @php
+                $myTickets = $user->helpdeskTickets;
+                $myOpenTickets = $myTickets->whereIn('status', ['open', 'in_progress'])->count();
+                $myTktBadgeClass = $myOpenTickets > 0
+                    ? 'bg-primary-subtle text-primary'
+                    : ($myTickets->isNotEmpty() ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary');
+                $myTktBadgeText = $myOpenTickets > 0
+                    ? $myOpenTickets . ' Diproses'
+                    : ($myTickets->count() . ' Laporan');
+            @endphp
+            {{-- Dropdown 5: Helpdesk Driver --}}
+            <div class="kb-card kb-profile-accordion-card">
+                <button
+                    type="button"
+                    class="kb-profile-collapse-trigger"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#collapseHelpdeskSaya"
+                    aria-expanded="false"
+                    aria-controls="collapseHelpdeskSaya"
+                >
+                    <span class="kb-profile-trigger-main">
+                        <span class="kb-profile-section-icon bg-info bg-opacity-10 text-info-emphasis">
+                            <i class="bi bi-headset"></i>
+                        </span>
+                        <span class="kb-profile-trigger-text">
+                            <span class="kb-profile-trigger-heading">
+                                <span class="fw-semibold text-dark">Helpdesk Driver Saya</span>
+                                <span class="badge {{ $myTktBadgeClass }}">{{ $myTktBadgeText }}</span>
+                            </span>
+                            <span class="kb-profile-trigger-sub">Laporan kendala armada, lapangan, administrasi &amp; respons kantor</span>
+                        </span>
+                    </span>
+                    <i class="bi bi-chevron-down kb-collapse-chevron"></i>
+                </button>
+                <div id="collapseHelpdeskSaya" class="collapse">
+                    <div class="kb-profile-collapse-body">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                            <a href="{{ route('helpdesk.mine') }}" class="btn btn-sm btn-outline-primary py-1 px-2">
+                                <i class="bi bi-list-ul me-1"></i> Lihat Semua Laporan
+                            </a>
+                            <a href="{{ route('helpdesk.mine.create') }}" class="btn btn-sm btn-primary py-1 px-2">
+                                <i class="bi bi-plus-circle me-1"></i> Buat Laporan Kendala
+                            </a>
+                        </div>
+                        @if($myTickets->isEmpty())
+                            <div class="small text-muted">Belum ada laporan kendala yang dikirim.</div>
+                        @else
+                            <div class="d-flex flex-column gap-2 small">
+                                @foreach($myTickets->take(3) as $tkt)
+                                    <a href="{{ route('helpdesk.mine.show', $tkt) }}" class="border rounded p-2 px-3 bg-light text-decoration-none text-dark d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                                        <div>
+                                            <div class="fw-semibold">{{ $tkt->subject }}</div>
+                                            <div class="text-muted" style="font-size: 0.74rem;">
+                                                {{ $tkt->ticket_number }} · {{ $tkt->categoryLabel() }}
+                                            </div>
+                                        </div>
+                                        <span class="badge {{ $tkt->statusBadgeClass() }}">{{ $tkt->statusLabel() }}</span>
+                                    </a>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
             @endif
         </div>
     </div>

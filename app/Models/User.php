@@ -10,6 +10,7 @@ use App\Modules\Attendance\Models\AttendanceSession;
 use App\Modules\Attendance\Models\AttendanceUserSchedule;
 use App\Modules\Attendance\Models\BiometricConsent;
 use App\Modules\Core\Models\AccidentCase;
+use App\Modules\Core\Models\DriverTicket;
 use App\Modules\Core\Models\EmployeeBpjs;
 use App\Modules\Core\Models\EmployeeEquipment;
 use App\Modules\Core\Models\EmployeeWarning;
@@ -229,6 +230,13 @@ class User extends Authenticatable
             : $this->accidentCases()->get();
 
         return (int) $cases->sum(fn (AccidentCase $c) => $c->remainingAdvance());
+    }
+
+    public function helpdeskTickets(): HasMany
+    {
+        return $this->hasMany(DriverTicket::class)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
     }
 
     public function scopeOperationalEmployees(Builder $query): Builder

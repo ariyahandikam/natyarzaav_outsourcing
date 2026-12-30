@@ -18,7 +18,7 @@ class ProfileController extends Controller
 {
     public function show(Request $request): View
     {
-        $user = $request->user()->load(['category', 'profile', 'roles', 'bpjs', 'equipments', 'accidentCases']);
+        $user = $request->user()->load(['category', 'profile', 'roles', 'bpjs', 'equipments', 'accidentCases', 'helpdeskTickets']);
         $equipmentItems = EquipmentItem::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
 
         return view('core.profile.show', compact('user', 'equipmentItems'));

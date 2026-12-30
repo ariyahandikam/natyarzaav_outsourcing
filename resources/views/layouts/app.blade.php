@@ -11,7 +11,7 @@
 </head>
 @php
     $authUser = auth()->user();
-    $canUsersDriver = $authUser->can('drivers.manage') || $authUser->can('users.view') || $authUser->can('warnings.view') || $authUser->can('bpjs.view') || $authUser->can('training.view') || $authUser->can('equipment.view') || $authUser->can('kasuistis.view');
+    $canUsersDriver = $authUser->can('drivers.manage') || $authUser->can('users.view') || $authUser->can('warnings.view') || $authUser->can('bpjs.view') || $authUser->can('training.view') || $authUser->can('equipment.view') || $authUser->can('kasuistis.view') || $authUser->can('helpdesk.view');
     $canRecruitment = $authUser->can('recruitment.view') || $authUser->can('contracts.view') || $authUser->can('certificates.view');
     $canLocations = $authUser->can('attendance.locations.manage');
     $canPresensiAdmin = $authUser->can('attendance.schedules.manage')
@@ -80,6 +80,17 @@
                     @if(($pendingKasuistisCount ?? 0) > 0)
                         <span class="badge rounded-pill bg-danger ms-auto" data-kb-kasuistis-badge title="{{ $pendingKasuistisCount }} laporan kecelakaan baru menunggu penanganan">
                             {{ $pendingKasuistisCount }}
+                        </span>
+                    @endif
+                </a>
+                @endcan
+                @can('helpdesk.view')
+                <a href="{{ route('helpdesk.index') }}" class="kb-nav-link {{ request()->routeIs('helpdesk.*') && !request()->routeIs('helpdesk.mine*') ? 'active' : '' }}">
+                    <i class="bi bi-headset"></i>
+                    <span class="flex-grow-1">Helpdesk Driver</span>
+                    @if(($pendingHelpdeskCount ?? 0) > 0)
+                        <span class="badge rounded-pill bg-info text-dark ms-auto" data-kb-helpdesk-badge title="{{ $pendingHelpdeskCount }} laporan kendala driver baru menunggu respons">
+                            {{ $pendingHelpdeskCount }}
                         </span>
                     @endif
                 </a>
@@ -191,6 +202,9 @@
                 <a href="{{ route('kasuistis.mine') }}" class="kb-nav-link {{ request()->routeIs('kasuistis.mine*') ? 'active' : '' }}">
                     <i class="bi bi-car-front"></i> Kasuistis (Kecelakaan)
                 </a>
+                <a href="{{ route('helpdesk.mine') }}" class="kb-nav-link {{ request()->routeIs('helpdesk.mine*') ? 'active' : '' }}">
+                    <i class="bi bi-headset"></i> Helpdesk Driver
+                </a>
                 @endif
             @endif
 
@@ -256,6 +270,13 @@
                         <span class="badge rounded-pill bg-white text-danger">{{ $pendingKasuistisCount }}</span>
                     </a>
                 @endif
+                @if(($pendingHelpdeskCount ?? 0) > 0)
+                    <a href="{{ route('helpdesk.index', ['status' => 'open']) }}" class="btn btn-sm btn-info text-dark d-inline-flex align-items-center gap-1 fw-semibold" title="{{ $pendingHelpdeskCount }} laporan kendala driver baru menunggu respons">
+                        <i class="bi bi-headset"></i>
+                        <span class="d-none d-sm-inline">Helpdesk</span>
+                        <span class="badge rounded-pill bg-dark text-info">{{ $pendingHelpdeskCount }}</span>
+                    </a>
+                @endif
                 @if(($pendingRecruitmentCount ?? 0) > 0)
                     <a href="{{ route('recruitment.applications.index') }}" class="btn btn-sm btn-warning text-dark d-inline-flex align-items-center gap-1 fw-semibold" title="{{ $pendingRecruitmentCount }} pendaftaran calon driver perlu ditindaklanjuti">
                         <i class="bi bi-person-plus-fill"></i>
@@ -295,6 +316,7 @@
                             <li><a class="dropdown-item small" href="{{ route('warnings.mine') }}"><i class="bi bi-exclamation-triangle me-2"></i>Surat Peringatan Saya</a></li>
                             <li><a class="dropdown-item small" href="{{ route('trainings.mine') }}"><i class="bi bi-mortarboard me-2"></i>Bimtek &amp; Pembinaan</a></li>
                             <li><a class="dropdown-item small" href="{{ route('kasuistis.mine') }}"><i class="bi bi-car-front me-2"></i>Kasuistis (Kecelakaan)</a></li>
+                            <li><a class="dropdown-item small" href="{{ route('helpdesk.mine') }}"><i class="bi bi-headset me-2"></i>Helpdesk Driver</a></li>
                         @endif
                         <li><a class="dropdown-item small" href="{{ route('password.change') }}"><i class="bi bi-key me-2"></i>Ganti Password</a></li>
                         <li><hr class="dropdown-divider"></li>
