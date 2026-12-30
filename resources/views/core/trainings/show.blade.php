@@ -164,9 +164,10 @@
                     @csrf
                     <div class="col-md-9">
                         <label class="form-label small fw-semibold mb-1">Pilih Peserta Tambahan (tahan Ctrl untuk pilih lebih dari 1)</label>
-                        <select name="user_ids[]" class="form-select form-select-sm" multiple size="4" required>
+                        <input type="search" id="kbAddParticipantSearch" class="form-control form-control-sm mb-2" placeholder="Cari nama atau no. identitas peserta tambahan...">
+                        <select name="user_ids[]" id="kbAddParticipantSelect" class="form-select form-select-sm" multiple size="4" required>
                             @foreach($availableUsers as $au)
-                                <option value="{{ $au->id }}">{{ $au->name }} ({{ $au->category?->name ?? '-' }}{{ $au->identity_number ? ' · '.$au->identity_number : '' }})</option>
+                                <option value="{{ $au->id }}" data-search="{{ mb_strtolower(($au->name ?? '').' '.($au->username ?? '').' '.($au->identity_number ?? '').' '.($au->phone ?? '')) }}">{{ $au->name }} ({{ $au->category?->name ?? '-' }}{{ $au->identity_number ? ' · '.$au->identity_number : '' }})</option>
                             @endforeach
                         </select>
                     </div>
@@ -184,8 +185,40 @@
             <div>Belum ada peserta terdaftar pada kegiatan ini.</div>
         </div>
     @else
-        <form method="POST" action="{{ route('trainings.save-attendance', $training) }}">
+        <form method="POST" action="{{ route('trainings.save-attendance', $training) }}" id="kbAttendanceForm">
             @csrf
+
+            {{-- Search & Filter Instan Daftar Hadir --}}
+            <div class="p-3 border-bottom bg-light d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
+                    <div class="input-group input-group-sm" style="max-width: 310px;">
+                        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                        <input
+                            type="search"
+                            id="kbAttendanceSearch"
+                            class="form-control border-start-0"
+                            placeholder="Cari nama, no. identitas, atau HP..."
+                            autocomplete="off"
+                        >
+                    </div>
+                    <select id="kbAttendanceStatusFilter" class="form-select form-select-sm" style="width: 165px;">
+                        <option value="">Semua Status</option>
+                        @foreach(\App\Modules\Core\Models\TrainingAttendance::STATUSES as $sKey => $sLabel)
+                            <option value="{{ $sKey }}">{{ $sLabel }}</option>
+                        @endforeach
+                    </select>
+                    <span class="small text-muted" id="kbAttendanceMatchInfo">
+                        Menampilkan <strong>{{ $stats['total'] }}</strong> dari {{ $stats['total'] }} peserta
+                    </span>
+                </div>
+
+                @can('training.manage')
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="bi bi-save me-1"></i> Simpan Absensi
+                    </button>
+                @endcan
+            </div>
+
             <div class="table-responsive">
                 <table class="table table-hover mb-0 align-middle">
                     <thead>
@@ -197,20 +230,30 @@
                             <th>Catatan</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="kbAttendanceTableBody">
                         @foreach($training->attendances as $idx => $att)
-                            <tr>
+                            @php
+                                $rowSearch = mb_strtolower(trim(
+                                    ($att->user?->name ?? '').' '.
+                                    ($att->user?->username ?? '').' '.
+                                    ($att->user?->identity_number ?? '').' '.
+                                    ($att->user?->phone ?? '').' '.
+                                    ($att->user?->category?->name ?? '')
+                                ));
+                            @endphp
+                            <tr class="kb-att-row" data-search="{{ $rowSearch }}" data-status="{{ $att->status }}">
                                 <td class="small text-muted">{{ $idx + 1 }}</td>
                                 <td>
                                     <div class="fw-semibold small">{{ $att->user?->name ?? '-' }}</div>
                                     <div class="text-muted" style="font-size: 0.74rem;">
                                         {{ $att->user?->category?->name ?? '-' }}
                                         @if($att->user?->identity_number) · <span class="font-monospace">{{ $att->user->identity_number }}</span> @endif
+                                        @if($att->user?->phone) · {{ $att->user->phone }} @endif
                                     </div>
                                 </td>
                                 <td style="min-width: 170px;">
                                     @can('training.manage')
-                                        <select name="attendance[{{ $att->id }}][status]" class="form-select form-select-sm">
+                                        <select name="attendance[{{ $att->id }}][status]" class="form-select form-select-sm kb-att-status-select">
                                             @foreach(\App\Modules\Core\Models\TrainingAttendance::STATUSES as $sKey => $sLabel)
                                                 <option value="{{ $sKey }}" @selected($att->status === $sKey)>{{ $sLabel }}</option>
                                             @endforeach
@@ -236,6 +279,11 @@
                                 </td>
                             </tr>
                         @endforeach
+                        <tr id="kbAttendanceEmptyRow" class="d-none">
+                            <td colspan="5" class="text-center text-muted small py-4">
+                                Tidak ada peserta yang cocok dengan pencarian atau filter status.
+                            </td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -412,4 +460,66 @@
     </script>
     @endpush
 @endif
+
+@push('scripts')
+<script>
+    (function () {
+        const searchInput = document.getElementById('kbAttendanceSearch');
+        const statusFilter = document.getElementById('kbAttendanceStatusFilter');
+        const matchInfo = document.getElementById('kbAttendanceMatchInfo');
+        const emptyRow = document.getElementById('kbAttendanceEmptyRow');
+        const rows = Array.from(document.querySelectorAll('#kbAttendanceTableBody .kb-att-row'));
+        const totalRows = rows.length;
+
+        const applyAttendanceFilter = () => {
+            const q = (searchInput?.value || '').trim().toLowerCase();
+            const st = statusFilter?.value || '';
+            let visible = 0;
+
+            rows.forEach((row) => {
+                const hay = row.getAttribute('data-search') || '';
+                const selectEl = row.querySelector('.kb-att-status-select');
+                const currentStatus = selectEl ? selectEl.value : (row.getAttribute('data-status') || '');
+
+                const matchQ = !q || hay.includes(q);
+                const matchSt = !st || currentStatus === st;
+                const show = matchQ && matchSt;
+
+                row.classList.toggle('d-none', !show);
+                if (show) visible += 1;
+            });
+
+            if (emptyRow) {
+                emptyRow.classList.toggle('d-none', visible > 0 || totalRows === 0);
+            }
+            if (matchInfo) {
+                matchInfo.innerHTML = 'Menampilkan <strong>' + visible + '</strong> dari ' + totalRows + ' peserta';
+            }
+        };
+
+        searchInput?.addEventListener('input', applyAttendanceFilter);
+        statusFilter?.addEventListener('change', applyAttendanceFilter);
+        rows.forEach((row) => {
+            const sel = row.querySelector('.kb-att-status-select');
+            sel?.addEventListener('change', () => {
+                row.setAttribute('data-status', sel.value);
+            });
+        });
+
+        // Filter cepat untuk kotak Tambah Peserta susulan
+        const addSearch = document.getElementById('kbAddParticipantSearch');
+        const addSelect = document.getElementById('kbAddParticipantSelect');
+        if (addSearch && addSelect) {
+            const opts = Array.from(addSelect.options);
+            addSearch.addEventListener('input', () => {
+                const q = (addSearch.value || '').trim().toLowerCase();
+                opts.forEach((opt) => {
+                    const hay = opt.getAttribute('data-search') || opt.textContent.toLowerCase();
+                    opt.hidden = q !== '' && !hay.includes(q);
+                });
+            });
+        }
+    })();
+</script>
+@endpush
 @endsection
