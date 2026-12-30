@@ -70,7 +70,7 @@
                 <tbody>
                     @foreach($drivers as $drv)
                         @php $activeSp = $drv->highestActiveWarning(); @endphp
-                        <tr>
+                        <tr class="{{ $drv->isActive() ? '' : 'table-light opacity-75' }}">
                             <td>
                                 <a href="{{ route('drivers.show', $drv) }}" class="fw-semibold text-decoration-none">{{ $drv->name }}</a>
                                 <div class="small text-muted">{{ $drv->username }} · {{ $drv->profile?->route_info ?? 'Trayek belum diisi' }}</div>
@@ -172,13 +172,23 @@
                             <td class="text-end">
                                 <div class="btn-group btn-group-sm">
                                     <a href="{{ route('drivers.show', $drv) }}" class="btn btn-outline-primary">Detail</a>
-                                    <a href="{{ route('drivers.edit', $drv) }}" class="btn btn-outline-secondary">Edit</a>
-                                    @can('bpjs.manage')
-                                        <a href="{{ route('bpjs.edit', $drv) }}" class="btn btn-outline-success" title="Atur BPJS Kesehatan &amp; Ketenagakerjaan">BPJS</a>
-                                    @endcan
-                                    @can('warnings.manage')
-                                        <a href="{{ route('warnings.create', ['user_id' => $drv->id]) }}" class="btn btn-outline-danger" title="Terbitkan Surat Peringatan (SP 1–3)">SP</a>
-                                    @endcan
+                                    @if($drv->isActive())
+                                        <a href="{{ route('drivers.edit', $drv) }}" class="btn btn-outline-secondary">Edit</a>
+                                        @can('bpjs.manage')
+                                            <a href="{{ route('bpjs.edit', $drv) }}" class="btn btn-outline-success" title="Atur BPJS Kesehatan &amp; Ketenagakerjaan">BPJS</a>
+                                        @endcan
+                                        @can('warnings.manage')
+                                            <a href="{{ route('warnings.create', ['user_id' => $drv->id]) }}" class="btn btn-outline-danger" title="Terbitkan Surat Peringatan (SP 1–3)">SP</a>
+                                        @endcan
+                                    @else
+                                        <button type="button" class="btn btn-outline-secondary" disabled title="Driver nonaktif — aktifkan kembali di halaman Detail">Edit</button>
+                                        @can('bpjs.manage')
+                                            <button type="button" class="btn btn-outline-secondary" disabled title="Driver nonaktif — aktifkan kembali di halaman Detail">BPJS</button>
+                                        @endcan
+                                        @can('warnings.manage')
+                                            <button type="button" class="btn btn-outline-secondary" disabled title="Driver nonaktif — aktifkan kembali di halaman Detail">SP</button>
+                                        @endcan
+                                    @endif
                                 </div>
                             </td>
                         </tr>

@@ -28,48 +28,61 @@
                 @endif
             </div>
             <div class="d-grid gap-2">
-                <a href="{{ route('drivers.edit', $driver) }}" class="btn btn-primary btn-sm">Edit Profil Driver</a>
-                @can('attendance.face.approve')
-                    <a href="{{ route('attendance.face.admin.enroll', ['user_id' => $driver->id]) }}" class="btn btn-outline-primary btn-sm">
-                        <i class="bi bi-person-bounding-box me-1"></i> Daftarkan Wajah Driver
-                    </a>
-                @endcan
-                @can('bpjs.manage')
-                    <a href="{{ route('bpjs.edit', $driver) }}" class="btn btn-outline-success btn-sm">
-                        <i class="bi bi-heart-pulse me-1"></i> Atur BPJS (Kesehatan &amp; JKK)
-                    </a>
-                @endcan
-                @can('equipment.manage')
-                    <a href="{{ route('equipment.edit', $driver) }}" class="btn btn-outline-primary btn-sm">
-                        <i class="bi bi-bag-check me-1"></i> Atur Kelengkapan Kerja
-                    </a>
-                @endcan
-                @can('warnings.manage')
-                    <a href="{{ route('warnings.create', ['user_id' => $driver->id]) }}" class="btn btn-outline-danger btn-sm">
-                        <i class="bi bi-exclamation-triangle me-1"></i> Beri Surat Peringatan (SP)
-                    </a>
-                @endcan
-                @can('kasuistis.manage')
-                    <a href="{{ route('kasuistis.create', ['user_id' => $driver->id]) }}" class="btn btn-outline-dark btn-sm">
-                        <i class="bi bi-car-front me-1"></i> Catat Kasuistis (Kecelakaan)
-                    </a>
-                @endcan
-                @can('helpdesk.manage')
-                    <a href="{{ route('helpdesk.create', ['user_id' => $driver->id]) }}" class="btn btn-outline-info btn-sm text-dark">
-                        <i class="bi bi-headset me-1"></i> Catat Helpdesk Driver
-                    </a>
-                @endcan
-                @can('users.reset-password')
-                    <form method="POST" action="{{ route('users.reset-password', $driver) }}" onsubmit="return confirm('Terbitkan password sementara baru?')">
-                        @csrf
-                        <button type="submit" class="btn btn-outline-warning btn-sm w-100">Reset Password Sementara</button>
-                    </form>
-                @endcan
+                @if($driver->isActive())
+                    <a href="{{ route('drivers.edit', $driver) }}" class="btn btn-primary btn-sm">Edit Profil Driver</a>
+                    @can('attendance.face.approve')
+                        <a href="{{ route('attendance.face.admin.enroll', ['user_id' => $driver->id]) }}" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-person-bounding-box me-1"></i> Daftarkan Wajah Driver
+                        </a>
+                    @endcan
+                    @can('bpjs.manage')
+                        <a href="{{ route('bpjs.edit', $driver) }}" class="btn btn-outline-success btn-sm">
+                            <i class="bi bi-heart-pulse me-1"></i> Atur BPJS (Kesehatan &amp; JKK)
+                        </a>
+                    @endcan
+                    @can('equipment.manage')
+                        <a href="{{ route('equipment.edit', $driver) }}" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-bag-check me-1"></i> Atur Kelengkapan Kerja
+                        </a>
+                    @endcan
+                    @can('warnings.manage')
+                        <a href="{{ route('warnings.create', ['user_id' => $driver->id]) }}" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-exclamation-triangle me-1"></i> Beri Surat Peringatan (SP)
+                        </a>
+                    @endcan
+                    @can('kasuistis.manage')
+                        <a href="{{ route('kasuistis.create', ['user_id' => $driver->id]) }}" class="btn btn-outline-dark btn-sm">
+                            <i class="bi bi-car-front me-1"></i> Catat Kasuistis (Kecelakaan)
+                        </a>
+                    @endcan
+                    @can('helpdesk.manage')
+                        <a href="{{ route('helpdesk.create', ['user_id' => $driver->id]) }}" class="btn btn-outline-info btn-sm text-dark">
+                            <i class="bi bi-headset me-1"></i> Catat Helpdesk Driver
+                        </a>
+                    @endcan
+                    @can('users.reset-password')
+                        <form method="POST" action="{{ route('users.reset-password', $driver) }}" onsubmit="return confirm('Terbitkan password sementara baru?')">
+                            @csrf
+                            <button type="submit" class="btn btn-outline-warning btn-sm w-100">Reset Password Sementara</button>
+                        </form>
+                    @endcan
+                @else
+                    <div class="alert alert-secondary small py-2 px-3 mb-1 text-start">
+                        <i class="bi bi-pause-circle me-1"></i> Akun driver sedang <strong>Nonaktif</strong>. Aktifkan kembali untuk mengedit profil, BPJS, wajah, atau menerbitkan SP.
+                    </div>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" disabled>Edit Profil Driver</button>
+                    @can('bpjs.manage')
+                        <button type="button" class="btn btn-outline-secondary btn-sm" disabled><i class="bi bi-heart-pulse me-1"></i> Atur BPJS (Kesehatan &amp; JKK)</button>
+                    @endcan
+                    @can('warnings.manage')
+                        <button type="button" class="btn btn-outline-secondary btn-sm" disabled><i class="bi bi-exclamation-triangle me-1"></i> Beri Surat Peringatan (SP)</button>
+                    @endcan
+                @endif
                 @can('users.toggle-status')
                     <form method="POST" action="{{ route('users.toggle-status', $driver) }}" onsubmit="return confirm('Ubah status aktif driver ini?')">
                         @csrf
                         @method('PATCH')
-                        <button type="submit" class="btn btn-sm w-100 {{ $driver->isActive() ? 'btn-outline-danger' : 'btn-outline-success' }}">
+                        <button type="submit" class="btn btn-sm w-100 {{ $driver->isActive() ? 'btn-outline-danger' : 'btn-success' }}">
                             {{ $driver->isActive() ? 'Nonaktifkan Akun' : 'Aktifkan Kembali' }}
                         </button>
                     </form>
