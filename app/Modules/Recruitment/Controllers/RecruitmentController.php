@@ -11,6 +11,8 @@ use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -18,9 +20,13 @@ use Symfony\Component\HttpFoundation\Response;
 
 class RecruitmentController extends Controller
 {
-    public function publicForm(): View
+    private const DOC_TYPES = ['ktp', 'sim', 'kk', 'pas_foto', 'skck', 'surat_sehat'];
+
+    public function publicForm(Request $request): View
     {
-        return view('recruitment.public.register');
+        $draftDocs = $this->getActiveDraftDocs($request, 'self_register');
+
+        return view('recruitment.public.register', compact('draftDocs'));
     }
 
     public function publicStore(
@@ -68,6 +74,7 @@ class RecruitmentController extends Controller
             'kk' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
             'pas_foto' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:3072'],
             'skck' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
+            'surat_sehat' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
             'bebas_narkoba' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
             'driver_license_expires_at' => ['nullable', 'date'],
         ]);
@@ -82,7 +89,7 @@ class RecruitmentController extends Controller
 
         $uploadedAny = false;
         DB::transaction(function () use ($request, $validated, $application, $files, &$uploadedAny) {
-            foreach (['ktp', 'sim', 'kk', 'pas_foto', 'skck', 'bebas_narkoba'] as $docType) {
+            foreach (['ktp', 'sim', 'kk', 'pas_foto', 'skck', 'surat_sehat', 'bebas_narkoba'] as $docType) {
                 if ($request->hasFile($docType)) {
                     $uploadedAny = true;
                     $stored = $files->storeUploadedFile($request->file($docType), 'recruitment_docs/'.$application->id, true);
@@ -147,9 +154,11 @@ class RecruitmentController extends Controller
         return view('recruitment.applications.index', compact('applications', 'status', 'search', 'counts'));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('recruitment.applications.create');
+        $draftDocs = $this->getActiveDraftDocs($request, 'admin_entry');
+
+        return view('recruitment.applications.create', compact('draftDocs'));
     }
 
     public function store(
@@ -312,36 +321,47 @@ class RecruitmentController extends Controller
         PrivateFileService $files,
         string $source
     ): DriverApplication {
+        // Amankan berkas valid yang baru diunggah ke draft sementara (session) sebelum validasi lain berjalan,
+        // sehingga jika ada kolom biodata yang salah, user tidak perlu mengunggah ulang berkas dari awal.
+        $draftDocs = $this->stageValidUploadedDrafts($request, $files, $source);
+
+        $hasDraftKtp = ! empty($draftDocs['ktp']);
+        $hasDraftSim = ! empty($draftDocs['sim']);
+
         $validated = $request->validate([
             'username' => ['required', 'string', 'min:3', 'max:60', 'regex:/^[A-Za-z0-9][A-Za-z0-9._-]*$/', Rule::unique('users', 'username')],
             'identity_number' => ['nullable', 'string', 'max:50', Rule::unique('users', 'identity_number')],
-            'nik' => ['nullable', 'string', 'max:30'],
+            'nik' => ['nullable', 'digits:16'],
             'name' => ['required', 'string', 'max:150'],
-            'phone' => ['required', 'string', 'max:30'],
-            'email' => ['nullable', 'email', 'max:150', Rule::unique('users', 'email')],
+            'phone' => ['required', 'regex:/^(08|628)[0-9]{8,12}$/'],
+            'email' => ['nullable', 'email:rfc', 'regex:/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/', 'max:150', Rule::unique('users', 'email')],
             'gender' => ['nullable', Rule::in(['L', 'P'])],
             'birth_place' => ['nullable', 'string', 'max:100'],
             'birth_date' => ['nullable', 'date'],
             'address' => ['required', 'string', 'max:500'],
-            'driver_license_number' => ['required', 'string', 'max:60'],
+            'driver_license_number' => ['required', 'digits_between:12,16'],
             'driver_license_type' => ['required', Rule::in(['SIM A', 'SIM A Umum', 'SIM B1', 'SIM B1 Umum'])],
             'driver_license_expires_at' => ['required', 'date', 'after:today'],
             'route_preference' => ['nullable', 'string', 'max:150'],
             'experience_years' => ['nullable', 'integer', 'min:0', 'max:60'],
             'applicant_notes' => ['nullable', 'string', 'max:500'],
-            'ktp' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
-            'sim' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
+            'ktp' => [$hasDraftKtp ? 'nullable' : 'required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
+            'sim' => [$hasDraftSim ? 'nullable' : 'required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
             'kk' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
             'pas_foto' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:3072'],
             'skck' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
-            'bebas_narkoba' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
+            'surat_sehat' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
         ], [
+            'phone.regex' => 'Nomor HP harus berupa 10–14 digit angka yang valid (diawali 08 atau 628).',
+            'email.regex' => 'Format email tidak valid (contoh: nama@email.com).',
+            'nik.digits' => 'NIK (KTP) harus terdiri dari tepat 16 digit angka.',
+            'driver_license_number.digits_between' => 'Nomor SIM harus berupa 12–16 digit angka saja (tanpa huruf atau simbol).',
             'driver_license_expires_at.after' => 'Masa berlaku SIM harus masih aktif (setelah hari ini).',
             'ktp.required' => 'Foto/scan KTP wajib diunggah.',
             'sim.required' => 'Foto/scan SIM wajib diunggah.',
         ]);
 
-        return DB::transaction(function () use ($request, $validated, $contractService, $files, $source) {
+        return DB::transaction(function () use ($request, $validated, $contractService, $files, $source, $draftDocs) {
             $application = DriverApplication::create([
                 'application_code' => $contractService->generateApplicationCode(),
                 'source' => $source,
@@ -364,9 +384,23 @@ class RecruitmentController extends Controller
                 'status' => 'submitted',
             ]);
 
-            foreach (['ktp', 'sim', 'kk', 'pas_foto', 'skck', 'bebas_narkoba'] as $docType) {
-                if ($request->hasFile($docType)) {
+            foreach (self::DOC_TYPES as $docType) {
+                $stored = null;
+                $draft = $draftDocs[$docType] ?? null;
+
+                if ($draft && ! empty($draft['path'])) {
+                    $disk = $draft['disk'] ?? 'local';
+                    if (Storage::disk($disk)->exists($draft['path'])) {
+                        $finalPath = 'recruitment_docs/'.$application->id.'/'.basename($draft['path']);
+                        Storage::disk($disk)->move($draft['path'], $finalPath);
+                        $stored = $draft;
+                        $stored['path'] = $finalPath;
+                    }
+                } elseif ($request->hasFile($docType)) {
                     $stored = $files->storeUploadedFile($request->file($docType), 'recruitment_docs/'.$application->id, true);
+                }
+
+                if ($stored !== null) {
                     DriverApplicationDocument::create([
                         'driver_application_id' => $application->id,
                         'document_type' => $docType,
@@ -377,6 +411,8 @@ class RecruitmentController extends Controller
                 }
             }
 
+            $request->session()->forget("recruitment_draft_docs.{$source}");
+
             AuditLogger::log('recruitment', 'recruitment.application_submitted', $application, null, [
                 'application_code' => $application->application_code,
                 'source' => $source,
@@ -385,5 +421,73 @@ class RecruitmentController extends Controller
 
             return $application;
         });
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private function getActiveDraftDocs(Request $request, string $source): array
+    {
+        $sessionKey = "recruitment_draft_docs.{$source}";
+        $raw = (array) $request->session()->get($sessionKey, []);
+        $active = [];
+
+        foreach ($raw as $docType => $meta) {
+            if (! is_array($meta) || empty($meta['path'])) {
+                continue;
+            }
+            $disk = $meta['disk'] ?? 'local';
+            if (Storage::disk($disk)->exists($meta['path'])) {
+                $active[$docType] = $meta;
+            }
+        }
+
+        if (count($active) !== count($raw)) {
+            $request->session()->put($sessionKey, $active);
+        }
+
+        return $active;
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private function stageValidUploadedDrafts(Request $request, PrivateFileService $files, string $source): array
+    {
+        $sessionKey = "recruitment_draft_docs.{$source}";
+        $drafts = $this->getActiveDraftDocs($request, $source);
+        $draftDir = 'recruitment_drafts/'.substr(hash('sha256', (string) $request->session()->getId()), 0, 16);
+
+        foreach (self::DOC_TYPES as $docType) {
+            if (! $request->hasFile($docType)) {
+                continue;
+            }
+
+            $file = $request->file($docType);
+            if (! $file || ! $file->isValid()) {
+                continue;
+            }
+
+            $fileRules = $docType === 'pas_foto'
+                ? ['file', 'mimes:jpg,jpeg,png', 'max:3072']
+                : ['file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'];
+
+            $v = Validator::make([$docType => $file], [$docType => $fileRules]);
+            if ($v->fails()) {
+                continue;
+            }
+
+            if (! empty($drafts[$docType]['path'])) {
+                $files->deleteIfExists($drafts[$docType]['path'], $drafts[$docType]['disk'] ?? 'local');
+            }
+
+            $drafts[$docType] = $files->storeUploadedFile($file, $draftDir, true);
+        }
+
+        if (! empty($drafts)) {
+            $request->session()->put($sessionKey, $drafts);
+        }
+
+        return $drafts;
     }
 }

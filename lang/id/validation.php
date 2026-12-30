@@ -147,6 +147,7 @@ return [
         'kk' => 'Foto/Scan KK',
         'pas_foto' => 'Pas Foto',
         'skck' => 'SKCK / Surat Domisili',
+        'surat_sehat' => 'Surat Keterangan Sehat',
         'bebas_narkoba' => 'Surat Keterangan Bebas Narkoba',
         'photo' => 'Foto Profil',
         'incident_at' => 'Tanggal & Jam Kejadian',

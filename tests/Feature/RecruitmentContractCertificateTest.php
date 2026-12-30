@@ -83,7 +83,7 @@ class RecruitmentContractCertificateTest extends TestCase
             'phone' => '081234567890',
             'address' => 'Jl. Rahasia Alamat Pribadi No. 99 Bandung',
             'driver_license_type' => 'SIM A Umum',
-            'driver_license_number' => 'SIM-99887766',
+            'driver_license_number' => '32731122334455',
             'driver_license_expires_at' => now()->addYears(2)->toDateString(),
             'route_preference' => 'Cicaheum - Ciroyom',
             'experience_years' => 4,
@@ -384,7 +384,7 @@ class RecruitmentContractCertificateTest extends TestCase
             'phone' => '081230001111',
             'address' => 'Bandung',
             'driver_license_type' => 'SIM A Umum',
-            'driver_license_number' => 'SIM-M-001',
+            'driver_license_number' => '32730001112233',
             'driver_license_expires_at' => now()->addYear()->toDateString(),
             'ktp' => UploadedFile::fake()->image('ktp1.jpg'),
             'sim' => UploadedFile::fake()->image('sim1.jpg'),
@@ -398,7 +398,7 @@ class RecruitmentContractCertificateTest extends TestCase
                 'phone' => '081230002222',
                 'address' => 'Bandung',
                 'driver_license_type' => 'SIM B1 Umum',
-                'driver_license_number' => 'SIM-K-002',
+                'driver_license_number' => '32730002223344',
                 'driver_license_expires_at' => now()->addYear()->toDateString(),
                 'ktp' => UploadedFile::fake()->image('ktp2.jpg'),
                 'sim' => UploadedFile::fake()->image('sim2.jpg'),
@@ -438,7 +438,7 @@ class RecruitmentContractCertificateTest extends TestCase
             'phone' => '081223468728',
             'address' => 'Bandung',
             'driver_license_type' => 'SIM A Umum',
-            'driver_license_number' => 'SIM-ARIEF-01',
+            'driver_license_number' => '32730003334455',
             'driver_license_expires_at' => now()->addYear()->toDateString(),
             'route_preference' => 'FD1',
             'ktp' => UploadedFile::fake()->image('ktp-arief.jpg'),
@@ -455,7 +455,7 @@ class RecruitmentContractCertificateTest extends TestCase
                 'phone' => '081223468729',
                 'address' => 'Bandung',
                 'driver_license_type' => 'SIM A Umum',
-                'driver_license_number' => 'SIM-ARIEF-02',
+                'driver_license_number' => '32730004445566',
                 'driver_license_expires_at' => now()->addYear()->toDateString(),
                 'ktp' => UploadedFile::fake()->image('ktp2.jpg'),
                 'sim' => UploadedFile::fake()->image('sim2.jpg'),
@@ -465,5 +465,59 @@ class RecruitmentContractCertificateTest extends TestCase
         $errorMessage = session('errors')->first('username');
         $this->assertStringNotContainsString('validation.', $errorMessage);
         $this->assertStringContainsString('tanpa spasi', $errorMessage);
+    }
+
+    public function test_validasi_hp_email_nik_sim_dan_dokumen_tetap_tersimpan_sementara_saat_salah_input(): void
+    {
+        app()->setLocale('id');
+
+        // 1. Kirim form dengan beberapa input biodata salah, namun berkas KTP, SIM & Surat Keterangan Sehat sudah valid
+        $failedResp = $this->from(route('recruitment.public.create'))
+            ->post(route('recruitment.public.store'), [
+                'name' => 'Dedi Coba',
+                'username' => 'dedi.coba',
+                'phone' => '12345', // salah (bukan 08/628 & < 10 digit)
+                'email' => 'dedi@gmail', // salah (tanpa TLD)
+                'nik' => '3273012345', // salah (bukan 16 digit)
+                'address' => 'Bandung',
+                'driver_license_type' => 'SIM A Umum',
+                'driver_license_number' => 'ABC123', // salah (bukan 12-16 digit angka)
+                'driver_license_expires_at' => now()->addYear()->toDateString(),
+                'ktp' => UploadedFile::fake()->image('ktp-draft.jpg'),
+                'sim' => UploadedFile::fake()->image('sim-draft.jpg'),
+                'surat_sehat' => UploadedFile::fake()->image('sehat-draft.jpg'),
+            ]);
+
+        $failedResp->assertSessionHasErrors(['phone', 'email', 'nik', 'driver_license_number']);
+
+        // Pastikan berkas yang sudah valid diamankan di session draft dan tampil di halaman form
+        $this->get(route('recruitment.public.create'))
+            ->assertOk()
+            ->assertSee('ktp-draft.jpg')
+            ->assertSee('sim-draft.jpg')
+            ->assertSee('sehat-draft.jpg');
+
+        // 2. User cukup membetulkan field yang salah SAJA tanpa mengunggah ulang berkas
+        $this->post(route('recruitment.public.store'), [
+            'name' => 'Dedi Coba',
+            'username' => 'dedi.coba',
+            'phone' => '081299887766',
+            'email' => 'dedi.coba@gmail.com',
+            'nik' => '3273012345678901',
+            'address' => 'Bandung',
+            'driver_license_type' => 'SIM A Umum',
+            'driver_license_number' => '32731234567890',
+            'driver_license_expires_at' => now()->addYear()->toDateString(),
+        ])->assertRedirect();
+
+        $app = DriverApplication::where('username', 'dedi.coba')->with('documents')->firstOrFail();
+        $this->assertSame('3273012345678901', $app->nik);
+        $this->assertCount(3, $app->documents);
+
+        $sehatDoc = $app->documents->firstWhere('document_type', 'surat_sehat');
+        $this->assertNotNull($sehatDoc);
+        $this->assertSame('Surat Keterangan Sehat', $sehatDoc->typeLabel());
+        Storage::disk('local')->assertExists($sehatDoc->path);
+        $this->assertEmpty(session('recruitment_draft_docs.self_register'));
     }
 }
