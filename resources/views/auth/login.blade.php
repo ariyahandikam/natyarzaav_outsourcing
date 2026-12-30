@@ -65,17 +65,11 @@
     </form>
 
     <hr class="my-4">
-    <div class="text-center small d-flex flex-column gap-1">
-        <div>
-            <span class="text-muted">Calon Driver Angkot?</span>
-            <a href="{{ route('recruitment.public.create') }}" class="text-decoration-none fw-semibold ms-1">Daftar Rekrutmen Mitra Driver</a>
-            <span class="text-muted mx-1">·</span>
-            <a href="{{ route('recruitment.public.status') }}" class="text-decoration-none">Cek Status</a>
-        </div>
-        <div>
-            <span class="text-muted">Pendaftaran kategori lain?</span>
-            <a href="{{ route('register.public') }}" class="text-decoration-none fw-medium ms-1">Daftar Mandiri</a>
-        </div>
+    <div class="text-center small">
+        <span class="text-muted">Calon Driver Angkot?</span>
+        <a href="{{ route('recruitment.public.create') }}" class="text-decoration-none fw-semibold ms-1">Daftar Rekrutmen Mitra Driver</a>
+        <span class="text-muted mx-1">·</span>
+        <a href="{{ route('recruitment.public.status') }}" class="text-decoration-none">Cek Status</a>
     </div>
 @endsection
 
