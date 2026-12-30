@@ -66,25 +66,29 @@
             </p>
 
             {{-- Indikator 4 langkah registrasi --}}
-            <div class="row g-1 text-center small mb-3" id="enrollStepsBar">
+            <div class="row g-2 text-center small mb-3" id="enrollStepsBar">
                 <div class="col-3">
-                    <div class="border rounded py-1 px-1 bg-light text-muted" data-step-pill="0">
-                        <div class="fw-semibold" style="font-size: 0.72rem;">1. Lurus</div>
+                    <div class="border rounded py-2 px-1 bg-light text-muted h-100 d-flex flex-column align-items-center justify-content-center" data-step-pill="0">
+                        <div style="font-size: 0.64rem; opacity: 0.78; line-height: 1.15;">Tahap 1</div>
+                        <div class="fw-semibold text-nowrap" style="font-size: 0.7rem; line-height: 1.25;">Lurus</div>
                     </div>
                 </div>
                 <div class="col-3">
-                    <div class="border rounded py-1 px-1 bg-light text-muted" data-step-pill="1">
-                        <div class="fw-semibold" style="font-size: 0.72rem;">2. Kiri</div>
+                    <div class="border rounded py-2 px-1 bg-light text-muted h-100 d-flex flex-column align-items-center justify-content-center" data-step-pill="1">
+                        <div style="font-size: 0.64rem; opacity: 0.78; line-height: 1.15;">Tahap 2</div>
+                        <div class="fw-semibold text-nowrap" style="font-size: 0.7rem; line-height: 1.25;">Kiri</div>
                     </div>
                 </div>
                 <div class="col-3">
-                    <div class="border rounded py-1 px-1 bg-light text-muted" data-step-pill="2">
-                        <div class="fw-semibold" style="font-size: 0.72rem;">3. Kanan</div>
+                    <div class="border rounded py-2 px-1 bg-light text-muted h-100 d-flex flex-column align-items-center justify-content-center" data-step-pill="2">
+                        <div style="font-size: 0.64rem; opacity: 0.78; line-height: 1.15;">Tahap 3</div>
+                        <div class="fw-semibold text-nowrap" style="font-size: 0.7rem; line-height: 1.25;">Kanan</div>
                     </div>
                 </div>
                 <div class="col-3">
-                    <div class="border rounded py-1 px-1 bg-light text-muted" data-step-pill="3">
-                        <div class="fw-semibold" style="font-size: 0.72rem;">4. Atas/Bawah</div>
+                    <div class="border rounded py-2 px-1 bg-light text-muted h-100 d-flex flex-column align-items-center justify-content-center" data-step-pill="3">
+                        <div style="font-size: 0.64rem; opacity: 0.78; line-height: 1.15;">Tahap 4</div>
+                        <div class="fw-semibold text-nowrap" style="font-size: 0.7rem; line-height: 1.25;">Atas/Bawah</div>
                     </div>
                 </div>
             </div>
@@ -212,15 +216,16 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const highlightStep = (activeIdx) => {
+        const base = 'rounded py-2 px-1 h-100 d-flex flex-column align-items-center justify-content-center';
         stepPills.forEach((pill, i) => {
             if (activeIdx < 0) {
-                pill.className = 'border rounded py-1 px-1 bg-light text-muted';
+                pill.className = 'border bg-light text-muted ' + base;
             } else if (i < activeIdx) {
-                pill.className = 'border border-success rounded py-1 px-1 bg-success-subtle text-success';
+                pill.className = 'border border-success bg-success-subtle text-success ' + base;
             } else if (i === activeIdx) {
-                pill.className = 'border border-primary rounded py-1 px-1 bg-primary text-white';
+                pill.className = 'border border-primary bg-primary text-white ' + base;
             } else {
-                pill.className = 'border rounded py-1 px-1 bg-light text-muted';
+                pill.className = 'border bg-light text-muted ' + base;
             }
         });
     };
