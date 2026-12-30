@@ -69,7 +69,11 @@
             </div>
             <div class="col-md-6">
                 <label class="form-label small fw-medium">Rencana Trayek</label>
-                <input type="text" name="route_preference" class="form-control form-control-sm" value="{{ old('route_preference') }}">
+                <select name="route_preference" class="form-select form-select-sm">
+                    <option value="">— Pilih Rencana Trayek —</option>
+                    <option value="FD1" @selected(old('route_preference') === 'FD1')>FD1</option>
+                    <option value="FD2" @selected(old('route_preference') === 'FD2')>FD2</option>
+                </select>
             </div>
             <div class="col-md-3">
                 <label class="form-label small fw-medium">Pengalaman (Tahun)</label>

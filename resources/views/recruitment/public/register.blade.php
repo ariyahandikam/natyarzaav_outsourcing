@@ -76,8 +76,12 @@
                 <input type="date" name="driver_license_expires_at" class="form-control form-control-sm" value="{{ old('driver_license_expires_at') }}" required>
             </div>
             <div class="col-md-8">
-                <label class="form-label small fw-medium mb-1">Rencana Trayek / Lintasan (Opsional)</label>
-                <input type="text" name="route_preference" class="form-control form-control-sm" value="{{ old('route_preference') }}" placeholder="Contoh: Cicaheum - Ciroyom">
+                <label class="form-label small fw-medium mb-1">Rencana Trayek</label>
+                <select name="route_preference" class="form-select form-select-sm">
+                    <option value="">— Pilih Rencana Trayek —</option>
+                    <option value="FD1" @selected(old('route_preference') === 'FD1')>FD1</option>
+                    <option value="FD2" @selected(old('route_preference') === 'FD2')>FD2</option>
+                </select>
             </div>
             <div class="col-md-4">
                 <label class="form-label small fw-medium mb-1">Pengalaman (Tahun)</label>

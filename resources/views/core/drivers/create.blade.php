@@ -50,8 +50,12 @@
                 <input type="text" name="driver_license_number" class="form-control" value="{{ old('driver_license_number') }}">
             </div>
             <div class="col-md-6">
-                <label class="form-label small fw-medium">Info Trayek / Armada (opsional)</label>
-                <input type="text" name="route_info" class="form-control" value="{{ old('route_info') }}">
+                <label class="form-label small fw-medium">Info Trayek (opsional)</label>
+                <select name="route_info" class="form-select">
+                    <option value="">— Pilih Trayek —</option>
+                    <option value="FD1" @selected(old('route_info') === 'FD1')>FD1</option>
+                    <option value="FD2" @selected(old('route_info') === 'FD2')>FD2</option>
+                </select>
             </div>
             <div class="col-md-12">
                 <label class="form-label small fw-medium">Alamat</label>

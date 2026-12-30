@@ -49,9 +49,17 @@
                 <label class="form-label small fw-medium">Nomor SIM</label>
                 <input type="text" name="driver_license_number" class="form-control" value="{{ old('driver_license_number', $driver->profile?->driver_license_number) }}">
             </div>
+            @php $currentRoute = old('route_info', $driver->profile?->route_info); @endphp
             <div class="col-md-6">
                 <label class="form-label small fw-medium">Info Trayek</label>
-                <input type="text" name="route_info" class="form-control" value="{{ old('route_info', $driver->profile?->route_info) }}">
+                <select name="route_info" class="form-select">
+                    <option value="">— Pilih Trayek —</option>
+                    <option value="FD1" @selected($currentRoute === 'FD1')>FD1</option>
+                    <option value="FD2" @selected($currentRoute === 'FD2')>FD2</option>
+                    @if($currentRoute && ! in_array($currentRoute, ['FD1', 'FD2'], true))
+                        <option value="{{ $currentRoute }}" selected>{{ $currentRoute }}</option>
+                    @endif
+                </select>
             </div>
             <div class="col-md-12">
                 <label class="form-label small fw-medium">Alamat</label>
