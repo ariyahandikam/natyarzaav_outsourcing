@@ -302,8 +302,9 @@
     <script>
         (function () {
             const endpoint = @json(route('trainings.dynamic-code', $training));
-            let remaining = {{ (int) $secondsRemaining }};
             const period = {{ (int) \App\Modules\Core\Models\TrainingSession::DYNAMIC_CODE_PERIOD_SECONDS }};
+            let nextRefreshAt = Date.now() + ({{ (int) $secondsRemaining }} * 1000) + 400;
+            let lastSyncAt = Date.now();
             let fetching = false;
 
             const qrBox = document.getElementById('kbTrainingQrBox');
@@ -322,19 +323,29 @@
             const projPresent = document.getElementById('kbProjectorPresentCount');
             const projTotal = document.getElementById('kbProjectorTotalCount');
 
+            const getRemainingSeconds = () => {
+                return Math.max(0, Math.ceil((nextRefreshAt - Date.now()) / 1000));
+            };
+
             const renderTimer = () => {
-                const pct = Math.max(0, Math.min(100, Math.round((remaining / period) * 100)));
+                const rem = getRemainingSeconds();
+                const pct = Math.max(0, Math.min(100, Math.round((rem / period) * 100)));
                 if (timerBar) timerBar.style.width = pct + '%';
-                if (timerText) timerText.innerHTML = 'Berganti otomatis dalam <strong>' + remaining + '</strong> detik';
+                if (timerText) timerText.innerHTML = 'Berganti otomatis dalam <strong>' + rem + '</strong> detik';
                 if (projTimerBar) projTimerBar.style.width = pct + '%';
-                if (projTimerText) projTimerText.innerHTML = 'Kode berganti otomatis dalam <strong>' + remaining + '</strong> detik';
+                if (projTimerText) projTimerText.innerHTML = 'Kode berganti otomatis dalam <strong>' + rem + '</strong> detik';
             };
 
             const refreshCode = async () => {
                 if (fetching) return;
                 fetching = true;
                 try {
-                    const res = await fetch(endpoint, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' });
+                    const url = endpoint + (endpoint.includes('?') ? '&' : '?') + '_t=' + Date.now();
+                    const res = await fetch(url, {
+                        headers: { 'Accept': 'application/json', 'Cache-Control': 'no-cache' },
+                        cache: 'no-store',
+                        credentials: 'same-origin',
+                    });
                     if (!res.ok) throw new Error('HTTP ' + res.status);
                     const data = await res.json();
 
@@ -351,29 +362,37 @@
                     if (projPresent && typeof data.present_count === 'number') projPresent.textContent = data.present_count;
                     if (projTotal && typeof data.total_count === 'number') projTotal.textContent = data.total_count;
 
-                    remaining = Number(data.seconds_remaining) || period;
+                    const sec = Number(data.seconds_remaining) || period;
+                    nextRefreshAt = Date.now() + (sec * 1000) + 400;
+                    lastSyncAt = Date.now();
                     renderTimer();
                 } catch {
                     if (timerText) timerText.textContent = 'Menyambung ulang ke server...';
+                    nextRefreshAt = Date.now() + 5000;
                 } finally {
                     fetching = false;
                 }
             };
 
+            // Gunakan wall-clock Date.now() agar tidak pernah tertinggal saat tab sempat di-background
             window.setInterval(() => {
-                remaining -= 1;
-                if (remaining <= 0) {
-                    remaining = 0;
+                if (Date.now() >= nextRefreshAt) {
                     renderTimer();
                     refreshCode();
-                } else {
-                    renderTimer();
-                    // Setiap 10 detik sinkronkan jumlah hadir live saat layar proyektor terbuka
-                    if (remaining % 10 === 0 && overlay && !overlay.classList.contains('d-none')) {
-                        refreshCode();
-                    }
+                    return;
                 }
-            }, 1000);
+                renderTimer();
+                // Saat mode proyektor terbuka, sinkronkan hitungan hadir tiap 10 detik
+                if (overlay && !overlay.classList.contains('d-none') && (Date.now() - lastSyncAt) >= 10000) {
+                    refreshCode();
+                }
+            }, 500);
+
+            // Langsung sinkronkan QR & kode setiap kali tab/jendela Admin dibuka kembali
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) refreshCode();
+            });
+            window.addEventListener('focus', refreshCode);
 
             const closeProjector = () => {
                 overlay?.classList.add('d-none');

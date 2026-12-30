@@ -231,7 +231,7 @@ class TrainingController extends Controller
             'period_seconds' => TrainingSession::DYNAMIC_CODE_PERIOD_SECONDS,
             'present_count' => $presentCount,
             'total_count' => $totalCount,
-        ]);
+        ])->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
 
     public function updateStatus(Request $request, TrainingSession $training): RedirectResponse
