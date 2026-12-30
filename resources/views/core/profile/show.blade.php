@@ -12,7 +12,7 @@
         width: 100%;
         border: 0;
         background: transparent;
-        padding: 1.05rem 1.35rem;
+        padding: 0.95rem 1.05rem;
         text-align: left;
         display: flex;
         align-items: center;
@@ -20,12 +20,41 @@
         gap: 0.75rem;
         transition: background-color 0.15s ease;
     }
+    @media (min-width: 576px) {
+        .kb-profile-collapse-trigger {
+            padding: 1.05rem 1.35rem;
+        }
+    }
     .kb-profile-collapse-trigger:hover {
         background-color: #f8fafc;
     }
     .kb-profile-collapse-trigger:focus-visible {
         outline: 2px solid var(--kb-primary);
         outline-offset: -2px;
+    }
+    .kb-profile-trigger-main {
+        flex: 1 1 0%;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    .kb-profile-trigger-text {
+        flex: 1 1 0%;
+        min-width: 0;
+    }
+    .kb-profile-trigger-heading {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 0.5rem;
+        margin-bottom: 0.15rem;
+    }
+    .kb-profile-trigger-sub {
+        display: block;
+        font-size: 0.79rem;
+        line-height: 1.35;
+        color: #64748b;
     }
     .kb-profile-section-icon {
         width: 38px;
@@ -48,8 +77,13 @@
         color: var(--kb-primary);
     }
     .kb-profile-collapse-body {
-        padding: 1.1rem 1.35rem 1.35rem;
+        padding: 1rem 1.05rem 1.2rem;
         border-top: 1px solid #f1f5f9;
+    }
+    @media (min-width: 576px) {
+        .kb-profile-collapse-body {
+            padding: 1.1rem 1.35rem 1.35rem;
+        }
     }
 </style>
 @endpush
@@ -160,21 +194,21 @@
                     aria-expanded="false"
                     aria-controls="collapseDetailAkun"
                 >
-                    <span class="d-flex align-items-center gap-3 min-w-0">
+                    <span class="kb-profile-trigger-main">
                         <span class="kb-profile-section-icon bg-primary bg-opacity-10 text-primary">
                             <i class="bi bi-person-vcard"></i>
                         </span>
-                        <span class="min-w-0">
-                            <span class="d-block fw-semibold text-dark">Detail Akun</span>
-                            <span class="d-block text-muted small text-truncate">Identitas, kontak, SIM &amp; info trayek</span>
+                        <span class="kb-profile-trigger-text">
+                            <span class="kb-profile-trigger-heading">
+                                <span class="fw-semibold text-dark">Detail Akun</span>
+                                <span class="badge {{ $user->isActive() ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}">
+                                    {{ $user->isActive() ? 'Aktif' : 'Nonaktif' }}
+                                </span>
+                            </span>
+                            <span class="kb-profile-trigger-sub">Identitas, kontak, SIM &amp; info trayek</span>
                         </span>
                     </span>
-                    <span class="d-flex align-items-center gap-2 flex-shrink-0">
-                        <span class="badge {{ $user->isActive() ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}">
-                            {{ $user->isActive() ? 'Aktif' : 'Nonaktif' }}
-                        </span>
-                        <i class="bi bi-chevron-down kb-collapse-chevron"></i>
-                    </span>
+                    <i class="bi bi-chevron-down kb-collapse-chevron"></i>
                 </button>
                 <div id="collapseDetailAkun" class="collapse">
                     <div class="kb-profile-collapse-body">
@@ -219,19 +253,19 @@
                     aria-expanded="false"
                     aria-controls="collapseBpjsSaya"
                 >
-                    <span class="d-flex align-items-center gap-3 min-w-0">
+                    <span class="kb-profile-trigger-main">
                         <span class="kb-profile-section-icon bg-success bg-opacity-10 text-success">
                             <i class="bi bi-shield-check"></i>
                         </span>
-                        <span class="min-w-0">
-                            <span class="d-block fw-semibold text-dark">Kepesertaan BPJS Saya</span>
-                            <span class="d-block text-muted small text-truncate">BPJS Kesehatan &amp; Ketenagakerjaan (JKK)</span>
+                        <span class="kb-profile-trigger-text">
+                            <span class="kb-profile-trigger-heading">
+                                <span class="fw-semibold text-dark">Kepesertaan BPJS Saya</span>
+                                <span class="badge {{ $bpjsBadgeClass }}">{{ $bpjsRegisteredCount }}/2 Terdaftar</span>
+                            </span>
+                            <span class="kb-profile-trigger-sub">BPJS Kesehatan &amp; Ketenagakerjaan (JKK)</span>
                         </span>
                     </span>
-                    <span class="d-flex align-items-center gap-2 flex-shrink-0">
-                        <span class="badge {{ $bpjsBadgeClass }}">{{ $bpjsRegisteredCount }}/2 Terdaftar</span>
-                        <i class="bi bi-chevron-down kb-collapse-chevron"></i>
-                    </span>
+                    <i class="bi bi-chevron-down kb-collapse-chevron"></i>
                 </button>
                 <div id="collapseBpjsSaya" class="collapse">
                     <div class="kb-profile-collapse-body">
@@ -297,19 +331,19 @@
                     aria-expanded="false"
                     aria-controls="collapseKelengkapanSaya"
                 >
-                    <span class="d-flex align-items-center gap-3 min-w-0">
+                    <span class="kb-profile-trigger-main">
                         <span class="kb-profile-section-icon bg-warning bg-opacity-10 text-warning-emphasis">
                             <i class="bi bi-bag-check"></i>
                         </span>
-                        <span class="min-w-0">
-                            <span class="d-block fw-semibold text-dark">Kelengkapan Kerja Saya</span>
-                            <span class="d-block text-muted small text-truncate">ID Card, seragam, KIP &amp; perlengkapan kerja</span>
+                        <span class="kb-profile-trigger-text">
+                            <span class="kb-profile-trigger-heading">
+                                <span class="fw-semibold text-dark">Kelengkapan Kerja Saya</span>
+                                <span class="badge {{ $eqBadgeClass }}">{{ $receivedEq }}/{{ $totalEq }} Diterima</span>
+                            </span>
+                            <span class="kb-profile-trigger-sub">ID Card, seragam, KIP &amp; perlengkapan kerja</span>
                         </span>
                     </span>
-                    <span class="d-flex align-items-center gap-2 flex-shrink-0">
-                        <span class="badge {{ $eqBadgeClass }}">{{ $receivedEq }}/{{ $totalEq }} Diterima</span>
-                        <i class="bi bi-chevron-down kb-collapse-chevron"></i>
-                    </span>
+                    <i class="bi bi-chevron-down kb-collapse-chevron"></i>
                 </button>
                 <div id="collapseKelengkapanSaya" class="collapse">
                     <div class="kb-profile-collapse-body">
