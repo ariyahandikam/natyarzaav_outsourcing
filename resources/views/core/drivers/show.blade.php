@@ -21,9 +21,19 @@
                 @if($driver->faceProfiles->where('status', 'approved')->isNotEmpty())
                     <span class="badge bg-info text-dark">Wajah Disetujui</span>
                 @endif
+                @if($activeDriverSp = $driver->highestActiveWarning())
+                    <a href="{{ route('warnings.show', $activeDriverSp) }}" class="badge {{ $activeDriverSp->levelBadgeClass() }} text-decoration-none">
+                        {{ $activeDriverSp->levelLabel() }} Aktif
+                    </a>
+                @endif
             </div>
             <div class="d-grid gap-2">
                 <a href="{{ route('drivers.edit', $driver) }}" class="btn btn-primary btn-sm">Edit Profil Driver</a>
+                @can('warnings.manage')
+                    <a href="{{ route('warnings.create', ['user_id' => $driver->id]) }}" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-exclamation-triangle me-1"></i> Beri Surat Peringatan (SP)
+                    </a>
+                @endcan
                 @can('users.reset-password')
                     <form method="POST" action="{{ route('users.reset-password', $driver) }}" onsubmit="return confirm('Terbitkan password sementara baru?')">
                         @csrf
@@ -112,6 +122,57 @@
                 </div>
             @endif
         </div>
+
+        {{-- Surat Peringatan (SP 1, SP 2, SP 3) --}}
+        @can('warnings.view')
+        <div class="kb-card p-4 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h3 class="h6 fw-semibold mb-0">Surat Peringatan (SP 1–3)</h3>
+                @can('warnings.manage')
+                    <a href="{{ route('warnings.create', ['user_id' => $driver->id]) }}" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-plus-lg me-1"></i> Terbitkan SP
+                    </a>
+                @endcan
+            </div>
+
+            @if($driver->warnings->isEmpty())
+                <p class="text-muted small mb-0">Tidak ada riwayat Surat Peringatan (Bersih).</p>
+            @else
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th>Tingkat &amp; No. Surat</th>
+                                <th>Perihal</th>
+                                <th>Berlaku s/d</th>
+                                <th>Status</th>
+                                <th class="text-end">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($driver->warnings as $w)
+                                <tr>
+                                    <td class="small">
+                                        <span class="badge {{ $w->levelBadgeClass() }} me-1">{{ $w->levelLabel() }}</span>
+                                        <span class="font-monospace">{{ $w->warning_number }}</span>
+                                    </td>
+                                    <td class="small">{{ $w->subject }}</td>
+                                    <td class="small">{{ $w->valid_until->format('d/m/Y') }}</td>
+                                    <td><span class="badge {{ $w->effectiveStatusBadgeClass() }}">{{ $w->effectiveStatusLabel() }}</span></td>
+                                    <td class="text-end">
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ route('warnings.show', $w) }}" class="btn btn-outline-primary">Detail</a>
+                                            <a href="{{ route('warnings.print', $w) }}" target="_blank" class="btn btn-outline-secondary" title="Cetak A4"><i class="bi bi-printer"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
+        @endcan
 
         {{-- Penugasan Lokasi + Riwayat --}}
         <div class="kb-card p-4 mb-3">

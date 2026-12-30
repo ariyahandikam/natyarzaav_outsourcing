@@ -167,6 +167,7 @@ class DashboardController extends Controller
         $latestFaceProfile = $user->faceProfiles()->latest()->first();
         $latestContract = $user->latestDriverContract()->with('certificate')->first();
         $latestCertificate = $user->latestDriverCertificate()->first();
+        $activeWarnings = $user->activeWarnings()->get();
         $statusInfo = app(AttendanceService::class)->determineStatus($user);
         $countdown = $activeSchedule?->schedule?->countdownPayload($statusInfo['action'], $openSession);
 
@@ -180,6 +181,7 @@ class DashboardController extends Controller
             'latestFaceProfile',
             'latestContract',
             'latestCertificate',
+            'activeWarnings',
             'statusInfo',
             'countdown'
         ));

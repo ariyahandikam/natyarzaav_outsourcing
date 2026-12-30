@@ -13,6 +13,13 @@
             <option value="active" @selected(request('status') === 'active')>Aktif</option>
             <option value="inactive" @selected(request('status') === 'inactive')>Nonaktif</option>
         </select>
+        <select name="warning_level" class="form-select form-select-sm" style="width: 155px;">
+            <option value="">Semua Peringatan</option>
+            <option value="none" @selected(request('warning_level') === 'none')>Tanpa SP (Bersih)</option>
+            <option value="1" @selected(request('warning_level') === '1')>SP 1 Aktif</option>
+            <option value="2" @selected(request('warning_level') === '2')>SP 2 Aktif</option>
+            <option value="3" @selected(request('warning_level') === '3')>SP 3 Aktif</option>
+        </select>
         <button type="submit" class="btn btn-sm btn-outline-primary">Cari</button>
         <a href="{{ route('drivers.index') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
     </form>
@@ -39,6 +46,7 @@
                         <th>Lokasi Tugas Aktif</th>
                         <th>Jadwal Kerja Aktif</th>
                         <th>Kontrak &amp; Sertifikat</th>
+                        <th>Peringatan (SP)</th>
                         <th>Wajah</th>
                         <th>Status</th>
                         <th class="text-end">Aksi</th>
@@ -46,6 +54,7 @@
                 </thead>
                 <tbody>
                     @foreach($drivers as $drv)
+                        @php $activeSp = $drv->highestActiveWarning(); @endphp
                         <tr>
                             <td>
                                 <a href="{{ route('drivers.show', $drv) }}" class="fw-semibold text-decoration-none">{{ $drv->name }}</a>
@@ -81,6 +90,16 @@
                                     <span class="text-muted">Belum kontrak</span>
                                 @endif
                             </td>
+                            <td class="small">
+                                @if($activeSp)
+                                    <a href="{{ route('warnings.show', $activeSp) }}" class="badge {{ $activeSp->levelBadgeClass() }} text-decoration-none" title="{{ $activeSp->subject }}">
+                                        {{ $activeSp->levelLabel() }}
+                                    </a>
+                                    <div class="text-muted" style="font-size: 0.72rem;">s/d {{ $activeSp->valid_until->format('d/m/Y') }}</div>
+                                @else
+                                    <span class="badge bg-light text-muted border fw-normal">Bersih</span>
+                                @endif
+                            </td>
                             <td>
                                 @if($drv->approvedFaceProfile)
                                     <span class="badge bg-success">Terverifikasi</span>
@@ -97,6 +116,9 @@
                                 <div class="btn-group btn-group-sm">
                                     <a href="{{ route('drivers.show', $drv) }}" class="btn btn-outline-primary">Detail</a>
                                     <a href="{{ route('drivers.edit', $drv) }}" class="btn btn-outline-secondary">Edit</a>
+                                    @can('warnings.manage')
+                                        <a href="{{ route('warnings.create', ['user_id' => $drv->id]) }}" class="btn btn-outline-danger" title="Terbitkan Surat Peringatan (SP 1–3)">SP</a>
+                                    @endcan
                                 </div>
                             </td>
                         </tr>

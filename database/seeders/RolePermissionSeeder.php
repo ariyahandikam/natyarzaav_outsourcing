@@ -30,6 +30,10 @@ class RolePermissionSeeder extends Seeder
             'registrations.view-documents',
             'registrations.approve',
 
+            // Core — Surat Peringatan (SP 1, SP 2, SP 3)
+            'warnings.view',
+            'warnings.manage',
+
             // Core — Roles, Settings, Audit
             'roles.manage',
             'settings.manage',
@@ -83,6 +87,8 @@ class RolePermissionSeeder extends Seeder
             'registrations.view',
             'registrations.view-documents',
             'registrations.approve',
+            'warnings.view',
+            'warnings.manage',
             'settings.manage',
             'audit.view',
             'attendance.locations.manage',
@@ -111,6 +117,7 @@ class RolePermissionSeeder extends Seeder
             'recruitment.view',
             'contracts.view',
             'certificates.view',
+            'warnings.view',
         ]);
 
         $pengguna = Role::findOrCreate('Pengguna', 'web');

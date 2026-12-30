@@ -9,6 +9,7 @@ use App\Modules\Attendance\Models\AttendanceLocationUser;
 use App\Modules\Attendance\Models\AttendanceSession;
 use App\Modules\Attendance\Models\AttendanceUserSchedule;
 use App\Modules\Attendance\Models\BiometricConsent;
+use App\Modules\Core\Models\EmployeeWarning;
 use App\Modules\Core\Models\UserCategory;
 use App\Modules\Core\Models\UserProfile;
 use App\Modules\Recruitment\Models\DriverApplication;
@@ -144,6 +145,42 @@ class User extends Authenticatable
     public function latestDriverCertificate(): HasOne
     {
         return $this->hasOne(DriverCertificate::class)->latestOfMany();
+    }
+
+    public function warnings(): HasMany
+    {
+        return $this->hasMany(EmployeeWarning::class)
+            ->orderByDesc('issued_date')
+            ->orderByDesc('id');
+    }
+
+    public function activeWarnings(): HasMany
+    {
+        return $this->hasMany(EmployeeWarning::class)
+            ->where('status', 'active')
+            ->whereDate('valid_until', '>=', now()->toDateString())
+            ->orderByDesc('level')
+            ->orderByDesc('issued_date')
+            ->orderByDesc('id');
+    }
+
+    public function highestActiveWarning(): ?EmployeeWarning
+    {
+        if ($this->relationLoaded('activeWarnings')) {
+            return $this->activeWarnings->first();
+        }
+
+        return $this->activeWarnings()->first();
+    }
+
+    public function recommendedNextWarningLevel(): int
+    {
+        $highest = $this->highestActiveWarning();
+        if (! $highest) {
+            return 1;
+        }
+
+        return min(3, $highest->level + 1);
     }
 
     public function isActive(): bool

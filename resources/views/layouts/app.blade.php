@@ -11,7 +11,7 @@
 </head>
 @php
     $authUser = auth()->user();
-    $canUsersDriver = $authUser->can('drivers.manage') || $authUser->can('users.view');
+    $canUsersDriver = $authUser->can('drivers.manage') || $authUser->can('users.view') || $authUser->can('warnings.view');
     $canRecruitment = $authUser->can('recruitment.view') || $authUser->can('contracts.view') || $authUser->can('certificates.view');
     $canLocations = $authUser->can('attendance.locations.manage');
     $canPresensiAdmin = $authUser->can('attendance.schedules.manage')
@@ -51,6 +51,11 @@
                 @can('users.view')
                 <a href="{{ route('users.index') }}" class="kb-nav-link {{ request()->routeIs('users.*', 'categories.*', 'registrations.*') ? 'active' : '' }}">
                     <i class="bi bi-people"></i> Manajemen Pengguna
+                </a>
+                @endcan
+                @can('warnings.view')
+                <a href="{{ route('warnings.index') }}" class="kb-nav-link {{ request()->routeIs('warnings.*') ? 'active' : '' }}">
+                    <i class="bi bi-exclamation-triangle"></i> Surat Peringatan
                 </a>
                 @endcan
             @endif
@@ -151,6 +156,9 @@
                 <a href="{{ route('recruitment.certificates.mine') }}" class="kb-nav-link {{ request()->routeIs('recruitment.certificates.*') ? 'active' : '' }}">
                     <i class="bi bi-award"></i> Sertifikat &amp; Kontrak
                 </a>
+                <a href="{{ route('warnings.mine') }}" class="kb-nav-link {{ request()->routeIs('warnings.mine') ? 'active' : '' }}">
+                    <i class="bi bi-exclamation-triangle"></i> Surat Peringatan Saya
+                </a>
                 @endif
             @endif
 
@@ -241,6 +249,7 @@
                         <li><a class="dropdown-item small" href="{{ route('profile.show') }}"><i class="bi bi-person me-2"></i>Profil Saya</a></li>
                         @if($isPengguna)
                             <li><a class="dropdown-item small" href="{{ route('recruitment.certificates.mine') }}"><i class="bi bi-award me-2"></i>Sertifikat &amp; Kontrak Saya</a></li>
+                            <li><a class="dropdown-item small" href="{{ route('warnings.mine') }}"><i class="bi bi-exclamation-triangle me-2"></i>Surat Peringatan Saya</a></li>
                         @endif
                         <li><a class="dropdown-item small" href="{{ route('password.change') }}"><i class="bi bi-key me-2"></i>Ganti Password</a></li>
                         <li><hr class="dropdown-divider"></li>

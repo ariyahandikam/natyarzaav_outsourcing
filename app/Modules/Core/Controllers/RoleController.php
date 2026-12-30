@@ -185,6 +185,27 @@ class RoleController extends Controller
                     'registrations.approve',
                 ],
             ],
+            'warnings' => [
+                'name' => 'Surat Peringatan (SP 1–3)',
+                'icon' => 'bi-exclamation-triangle',
+                'group' => 'Pengguna & Driver',
+                'desc' => 'Penerbitan, pencetakan, riwayat, dan pencabutan Surat Peringatan 1, 2, dan 3 pegawai/driver.',
+                'type' => 'level',
+                'levels' => [
+                    'none' => [
+                        'label' => 'Nonaktif',
+                        'permissions' => [],
+                    ],
+                    'view' => [
+                        'label' => 'Lihat Saja',
+                        'permissions' => ['warnings.view'],
+                    ],
+                    'manage' => [
+                        'label' => 'Kelola',
+                        'permissions' => ['warnings.view', 'warnings.manage'],
+                    ],
+                ],
+            ],
             'recruitment' => [
                 'name' => 'Recruitment Driver',
                 'icon' => 'bi-person-plus',

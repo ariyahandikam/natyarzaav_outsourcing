@@ -376,6 +376,12 @@ body {
     opacity: 1;
 }
 
+/* Badge warna khusus Surat Peringatan 2 (Oranye tegas) */
+.kb-badge-sp2 {
+    background-color: #ea580c !important;
+    color: #ffffff !important;
+}
+
 /* Hak Akses Role — Module Access Control */
 .kb-role-tab {
     display: inline-flex;

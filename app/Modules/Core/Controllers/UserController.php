@@ -22,7 +22,7 @@ class UserController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = User::query()->with(['category', 'roles']);
+        $query = User::query()->with(['category', 'roles', 'activeWarnings']);
 
         if ($search = trim((string) $request->input('q'))) {
             $query->where(function ($q) use ($search) {
@@ -39,6 +39,16 @@ class UserController extends Controller
 
         if ($status = $request->input('status')) {
             $query->where('status', $status);
+        }
+
+        if ($warningLevel = $request->input('warning_level')) {
+            if ($warningLevel === 'none') {
+                $query->whereDoesntHave('activeWarnings');
+            } elseif (in_array((int) $warningLevel, [1, 2, 3], true)) {
+                $lvl = (int) $warningLevel;
+                $query->whereHas('activeWarnings', fn ($wq) => $wq->where('level', $lvl))
+                    ->whereDoesntHave('activeWarnings', fn ($wq) => $wq->where('level', '>', $lvl));
+            }
         }
 
         $users = $query->orderBy('name')->paginate(15)->withQueryString();
@@ -122,7 +132,7 @@ class UserController extends Controller
 
     public function show(User $user): View
     {
-        $user->load(['category', 'profile', 'roles', 'deactivatedByUser']);
+        $user->load(['category', 'profile', 'roles', 'deactivatedByUser', 'activeWarnings', 'warnings.issuer']);
 
         return view('core.users.show', compact('user'));
     }

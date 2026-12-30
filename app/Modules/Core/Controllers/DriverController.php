@@ -37,6 +37,7 @@ class DriverController extends Controller
                 'profile',
                 'approvedFaceProfile',
                 'latestDriverContract.certificate',
+                'activeWarnings',
                 'locationAssignments' => fn ($q) => $q->activeOn($today)->with('location'),
                 'scheduleAssignments' => fn ($q) => $q->activeOn($today)->with('schedule'),
             ]);
@@ -52,6 +53,16 @@ class DriverController extends Controller
 
         if ($status = $request->input('status')) {
             $query->where('status', $status);
+        }
+
+        if ($warningLevel = $request->input('warning_level')) {
+            if ($warningLevel === 'none') {
+                $query->whereDoesntHave('activeWarnings');
+            } elseif (in_array((int) $warningLevel, [1, 2, 3], true)) {
+                $lvl = (int) $warningLevel;
+                $query->whereHas('activeWarnings', fn ($wq) => $wq->where('level', $lvl))
+                    ->whereDoesntHave('activeWarnings', fn ($wq) => $wq->where('level', '>', $lvl));
+            }
         }
 
         $drivers = $query->orderBy('name')->paginate(15)->withQueryString();
@@ -147,6 +158,8 @@ class DriverController extends Controller
         $driver->load([
             'category',
             'profile',
+            'activeWarnings',
+            'warnings.issuer',
             'faceProfiles' => fn ($q) => $q->latest(),
             'driverContracts' => fn ($q) => $q->with('certificate')->latest('effective_from')->latest('id'),
             'driverCertificates' => fn ($q) => $q->latest('issued_at')->latest('id'),

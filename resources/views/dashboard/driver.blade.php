@@ -5,6 +5,27 @@
 @section('page_subtitle', \Illuminate\Support\Carbon::parse($today)->translatedFormat('l, d F Y'))
 
 @section('content')
+@if(isset($activeWarnings) && $activeWarnings->isNotEmpty())
+    @php $topSp = $activeWarnings->first(); @endphp
+    <div class="alert {{ $topSp->level >= 3 ? 'alert-danger' : 'alert-warning' }} d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div class="small">
+            <div class="fw-bold mb-1">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                Surat Peringatan Aktif: <span class="badge {{ $topSp->levelBadgeClass() }} ms-1">{{ $topSp->levelLabel() }}</span>
+                @if($activeWarnings->count() > 1)
+                    <span class="text-muted fw-normal">({{ $activeWarnings->count() }} SP aktif)</span>
+                @endif
+            </div>
+            <div>{{ $topSp->subject }} — berlaku s/d <strong>{{ $topSp->valid_until->format('d/m/Y') }}</strong>.</div>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ route('warnings.mine') }}" class="btn btn-sm {{ $topSp->level >= 3 ? 'btn-danger' : 'btn-dark' }}">
+                Lihat Surat Peringatan
+            </a>
+        </div>
+    </div>
+@endif
+
 <div class="row g-3 mb-4">
     <div class="col-lg-6">
         <div class="kb-card p-4">

@@ -29,7 +29,7 @@
 
 <div class="kb-card p-3 mb-3">
     <form method="GET" class="row g-2 align-items-end">
-        <div class="col-md-4">
+        <div class="col-md-3">
             <label class="form-label small mb-1">Pencarian</label>
             <input type="text" name="q" class="form-control form-control-sm" value="{{ request('q') }}" placeholder="Nama, username, no. identitas, HP">
         </div>
@@ -50,7 +50,17 @@
                 <option value="inactive" @selected(request('status') === 'inactive')>Nonaktif</option>
             </select>
         </div>
-        <div class="col-md-3 d-flex gap-2">
+        <div class="col-md-2">
+            <label class="form-label small mb-1">Peringatan (SP)</label>
+            <select name="warning_level" class="form-select form-select-sm">
+                <option value="">Semua</option>
+                <option value="none" @selected(request('warning_level') === 'none')>Tanpa SP</option>
+                <option value="1" @selected(request('warning_level') === '1')>SP 1 Aktif</option>
+                <option value="2" @selected(request('warning_level') === '2')>SP 2 Aktif</option>
+                <option value="3" @selected(request('warning_level') === '3')>SP 3 Aktif</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
             <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-search me-1"></i>Filter</button>
             <a href="{{ route('users.index') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
         </div>
@@ -72,12 +82,14 @@
                         <th>No. Identitas</th>
                         <th>Kategori</th>
                         <th>Role</th>
+                        <th>Peringatan (SP)</th>
                         <th>Status</th>
                         <th class="text-end">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($users as $u)
+                        @php $activeUserSp = $u->highestActiveWarning(); @endphp
                         <tr>
                             <td>
                                 <a href="{{ route('users.show', $u) }}" class="fw-semibold text-decoration-none">{{ $u->name }}</a>
@@ -86,6 +98,16 @@
                             <td class="font-monospace small">{{ $u->identity_number ?? '—' }}</td>
                             <td><span class="badge bg-light text-dark border">{{ $u->category?->name }}</span></td>
                             <td><span class="badge bg-primary-subtle text-primary">{{ $u->getRoleNames()->implode(', ') }}</span></td>
+                            <td class="small">
+                                @if($activeUserSp)
+                                    <a href="{{ route('warnings.show', $activeUserSp) }}" class="badge {{ $activeUserSp->levelBadgeClass() }} text-decoration-none" title="{{ $activeUserSp->subject }}">
+                                        {{ $activeUserSp->levelLabel() }}
+                                    </a>
+                                    <div class="text-muted" style="font-size: 0.72rem;">s/d {{ $activeUserSp->valid_until->format('d/m/Y') }}</div>
+                                @else
+                                    <span class="badge bg-light text-muted border fw-normal">Bersih</span>
+                                @endif
+                            </td>
                             <td>
                                 <span class="badge {{ $u->isActive() ? 'bg-success' : 'bg-secondary' }}">
                                     {{ $u->isActive() ? 'Aktif' : 'Nonaktif' }}
@@ -99,6 +121,9 @@
                                     <a href="{{ route('users.show', $u) }}" class="btn btn-outline-secondary">Detail</a>
                                     @can('users.update')
                                         <a href="{{ route('users.edit', $u) }}" class="btn btn-outline-primary">Edit</a>
+                                    @endcan
+                                    @can('warnings.manage')
+                                        <a href="{{ route('warnings.create', ['user_id' => $u->id]) }}" class="btn btn-outline-danger" title="Terbitkan Surat Peringatan (SP 1–3)">SP</a>
                                     @endcan
                                 </div>
                             </td>

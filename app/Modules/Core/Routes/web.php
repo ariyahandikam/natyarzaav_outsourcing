@@ -9,6 +9,7 @@ use App\Modules\Core\Controllers\RegistrationController;
 use App\Modules\Core\Controllers\RoleController;
 use App\Modules\Core\Controllers\SettingController;
 use App\Modules\Core\Controllers\UserController;
+use App\Modules\Core\Controllers\WarningController;
 use Illuminate\Support\Facades\Route;
 
 // Pendaftaran mandiri publik (tanpa password di registration_requests)
@@ -69,6 +70,19 @@ Route::middleware(['web', 'auth', 'active.user'])->group(function () {
             Route::patch('/dokumen/{document}/verify', [RegistrationController::class, 'verifyDocument'])->middleware('permission:registrations.approve')->name('documents.verify');
             Route::post('/{registration}/approve', [RegistrationController::class, 'approve'])->middleware('permission:registrations.approve')->name('approve');
             Route::post('/{registration}/reject', [RegistrationController::class, 'reject'])->middleware('permission:registrations.approve')->name('reject');
+        });
+
+        // Surat Peringatan (SP 1, SP 2, SP 3)
+        Route::get('/surat-peringatan-saya', [WarningController::class, 'mine'])->name('warnings.mine');
+        Route::prefix('surat-peringatan')->name('warnings.')->group(function () {
+            Route::get('/', [WarningController::class, 'index'])->middleware('permission:warnings.view')->name('index');
+            Route::get('/buat', [WarningController::class, 'create'])->middleware('permission:warnings.manage')->name('create');
+            Route::post('/', [WarningController::class, 'store'])->middleware('permission:warnings.manage')->name('store');
+            Route::get('/{warning}', [WarningController::class, 'show'])->middleware('permission:warnings.view')->name('show');
+            Route::get('/{warning}/cetak', [WarningController::class, 'print'])->name('print');
+            Route::post('/{warning}/unggah-ttd', [WarningController::class, 'uploadSigned'])->middleware('permission:warnings.manage')->name('upload-signed');
+            Route::post('/{warning}/cabut', [WarningController::class, 'revoke'])->middleware('permission:warnings.manage')->name('revoke');
+            Route::get('/{warning}/berkas/{type}', [WarningController::class, 'streamDocument'])->whereIn('type', ['evidence', 'signed'])->name('document');
         });
 
         // Manajemen Role
