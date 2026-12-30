@@ -8,45 +8,57 @@
 <div class="row g-3 mb-3">
     <div class="col-6 col-md-3">
         <div class="kb-stat-card">
-            <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex justify-content-between align-items-start gap-2">
                 <div>
                     <div class="text-muted small">SP 1 Aktif</div>
                     <div class="h4 fw-bold mb-0">{{ $summary['active_sp1'] }}</div>
+                    <div class="text-muted" style="font-size: 0.74rem;">Peringatan pertama</div>
                 </div>
-                <span class="kb-stat-icon bg-warning bg-opacity-25 text-warning-emphasis fw-bold">1</span>
+                <span class="kb-stat-icon bg-warning bg-opacity-25 text-warning-emphasis">
+                    <i class="bi bi-exclamation-circle"></i>
+                </span>
             </div>
         </div>
     </div>
     <div class="col-6 col-md-3">
         <div class="kb-stat-card">
-            <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex justify-content-between align-items-start gap-2">
                 <div>
                     <div class="text-muted small">SP 2 Aktif</div>
                     <div class="h4 fw-bold mb-0">{{ $summary['active_sp2'] }}</div>
+                    <div class="text-muted" style="font-size: 0.74rem;">Peringatan kedua</div>
                 </div>
-                <span class="kb-stat-icon kb-badge-sp2 fw-bold">2</span>
+                <span class="kb-stat-icon" style="background: #ffedd5; color: #c2410c;">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </span>
             </div>
         </div>
     </div>
     <div class="col-6 col-md-3">
         <div class="kb-stat-card">
-            <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex justify-content-between align-items-start gap-2">
                 <div>
                     <div class="text-muted small">SP 3 Aktif (Terakhir)</div>
                     <div class="h4 fw-bold mb-0 text-danger">{{ $summary['active_sp3'] }}</div>
+                    <div class="text-muted" style="font-size: 0.74rem;">Peringatan terakhir</div>
                 </div>
-                <span class="kb-stat-icon bg-danger bg-opacity-15 text-danger fw-bold">3</span>
+                <span class="kb-stat-icon bg-danger bg-opacity-10 text-danger">
+                    <i class="bi bi-exclamation-octagon"></i>
+                </span>
             </div>
         </div>
     </div>
     <div class="col-6 col-md-3">
         <div class="kb-stat-card">
-            <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex justify-content-between align-items-start gap-2">
                 <div>
                     <div class="text-muted small">Total Riwayat SP</div>
                     <div class="h4 fw-bold mb-0">{{ $summary['total_all'] }}</div>
+                    <div class="text-muted" style="font-size: 0.74rem;">Aktif, dicabut &amp; kedaluwarsa</div>
                 </div>
-                <span class="kb-stat-icon bg-secondary bg-opacity-10 text-secondary"><i class="bi bi-file-earmark-text"></i></span>
+                <span class="kb-stat-icon bg-secondary bg-opacity-10 text-secondary">
+                    <i class="bi bi-file-earmark-text"></i>
+                </span>
             </div>
         </div>
     </div>
