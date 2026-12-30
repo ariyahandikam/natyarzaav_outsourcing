@@ -34,6 +34,7 @@ Route::middleware(['web', 'auth', 'active.user'])->group(function () {
     Route::middleware(['password.changed'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/profil', [ProfileController::class, 'show'])->name('profile.show');
+        Route::post('/profil/foto', [ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
         Route::get('/users/{user}/photo', [ProfileController::class, 'streamPhoto'])->name('users.photo');
 
         // Manajemen Sopir

@@ -7,24 +7,96 @@
 <div class="row g-3">
     <div class="col-lg-4">
         <div class="kb-card p-4 text-center">
-            @if($user->profile?->photo_path)
-                <img src="{{ route('users.photo', $user) }}" alt="Foto Profil" class="rounded-circle mb-3 border" style="width: 110px; height: 110px; object-fit: cover;">
-            @else
-                <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center mb-3" style="width: 96px; height: 96px; font-size: 2.5rem;">
-                    <i class="bi bi-person"></i>
-                </div>
-            @endif
+            <div class="position-relative d-inline-block mb-3">
+                @if($user->profile?->photo_path)
+                    <img
+                        id="kbProfilePhotoPreview"
+                        src="{{ route('users.photo', $user) }}?v={{ $user->profile->updated_at?->timestamp }}"
+                        alt="Foto Profil"
+                        class="rounded-circle border shadow-sm"
+                        style="width: 118px; height: 118px; object-fit: cover;"
+                    >
+                @else
+                    <div
+                        id="kbProfilePhotoPlaceholder"
+                        class="rounded-circle bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center border"
+                        style="width: 118px; height: 118px; font-size: 2.75rem;"
+                    >
+                        <i class="bi bi-person"></i>
+                    </div>
+                    <img
+                        id="kbProfilePhotoPreview"
+                        src=""
+                        alt="Preview Foto Profil"
+                        class="rounded-circle border shadow-sm d-none"
+                        style="width: 118px; height: 118px; object-fit: cover;"
+                    >
+                @endif
+                <label
+                    for="kbProfilePhotoInput"
+                    class="btn btn-primary btn-sm rounded-circle position-absolute bottom-0 end-0 shadow-sm d-inline-flex align-items-center justify-content-center"
+                    style="width: 34px; height: 34px; cursor: pointer;"
+                    title="Ganti Foto Profil"
+                >
+                    <i class="bi bi-camera-fill"></i>
+                </label>
+            </div>
+
             <h2 class="h6 fw-bold mb-1">{{ $user->name }}</h2>
             <div class="text-muted small mb-2">{{ $user->username }}</div>
             <span class="badge bg-primary-subtle text-primary">{{ $user->category?->name }}</span>
             <span class="badge bg-secondary-subtle text-secondary">{{ $user->getRoleNames()->implode(', ') }}</span>
-            <div class="mt-3">
-                <a href="{{ route('password.change') }}" class="btn btn-sm btn-outline-primary w-100">
-                    <i class="bi bi-key me-1"></i> Ganti Password
-                </a>
-            </div>
+
+            <form method="POST" action="{{ route('profile.photo.update') }}" enctype="multipart/form-data" class="mt-3 pt-3 border-top text-start">
+                @csrf
+                <input
+                    type="file"
+                    name="photo"
+                    id="kbProfilePhotoInput"
+                    class="d-none"
+                    accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+                    required
+                >
+                <div class="d-grid gap-2">
+                    <label for="kbProfilePhotoInput" class="btn btn-sm btn-outline-secondary mb-0" style="cursor: pointer;">
+                        <i class="bi bi-image me-1"></i> {{ $user->profile?->photo_path ? 'Ganti Foto Profil' : 'Unggah Foto Profil' }}
+                    </label>
+                    <button type="submit" id="kbProfilePhotoSubmit" class="btn btn-sm btn-primary d-none">
+                        <i class="bi bi-upload me-1"></i> Simpan Foto Baru
+                    </button>
+                    <a href="{{ route('password.change') }}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-key me-1"></i> Ganti Password
+                    </a>
+                </div>
+                <div class="text-muted text-center mt-2" style="font-size: 0.72rem;">
+                    Format JPG/PNG. Foto kamera HP otomatis dioptimalkan.
+                </div>
+            </form>
         </div>
     </div>
+
+    @push('scripts')
+    <script>
+        (function () {
+            const input = document.getElementById('kbProfilePhotoInput');
+            const preview = document.getElementById('kbProfilePhotoPreview');
+            const placeholder = document.getElementById('kbProfilePhotoPlaceholder');
+            const submitBtn = document.getElementById('kbProfilePhotoSubmit');
+
+            input?.addEventListener('change', () => {
+                const file = input.files?.[0];
+                if (!file) return;
+                const url = URL.createObjectURL(file);
+                if (preview) {
+                    preview.src = url;
+                    preview.classList.remove('d-none');
+                }
+                placeholder?.classList.add('d-none');
+                submitBtn?.classList.remove('d-none');
+            });
+        })();
+    </script>
+    @endpush
     <div class="col-lg-8">
         <div class="kb-card p-4">
             <h3 class="h6 fw-semibold mb-3">Detail Akun</h3>

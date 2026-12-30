@@ -8,7 +8,7 @@
     <div class="col-lg-4">
         <div class="kb-card p-4 text-center">
             @if($driver->profile?->photo_path)
-                <img src="{{ route('users.photo', $driver) }}" alt="Foto Driver" class="rounded-circle mb-3 border" style="width: 112px; height: 112px; object-fit: cover;">
+                <img src="{{ route('users.photo', $driver) }}?v={{ $driver->profile->updated_at?->timestamp }}" alt="Foto Driver" class="rounded-circle mb-3 border" style="width: 112px; height: 112px; object-fit: cover;">
             @else
                 <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center mb-3" style="width: 96px; height: 96px; font-size: 2.5rem;">
                     <i class="bi bi-person-badge"></i>

@@ -256,7 +256,11 @@
 
                 <div class="dropdown">
                     <button class="btn btn-sm btn-light border dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="bi bi-person-circle text-primary"></i>
+                        @if($authUser->profile?->photo_path)
+                            <img src="{{ route('users.photo', $authUser) }}?v={{ $authUser->profile->updated_at?->timestamp }}" alt="Foto" class="rounded-circle" style="width: 22px; height: 22px; object-fit: cover;">
+                        @else
+                            <i class="bi bi-person-circle text-primary"></i>
+                        @endif
                         <span class="d-none d-sm-inline">{{ $authUser->username }}</span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm">

@@ -89,4 +89,50 @@ class RegistrationAndUserManagementTest extends TestCase
         $this->assertNotNull($created->temp_password_expires_at);
         $this->assertTrue($created->hasRole('Pengguna'));
     }
+
+    public function test_driver_dapat_mengunggah_dan_mengganti_foto_profil_sendiri(): void
+    {
+        Storage::fake('local');
+
+        $catSopir = UserCategory::where('code', 'sopir_angkot')->firstOrFail();
+        $driver = User::create([
+            'username' => 'driver_foto_test',
+            'name' => 'Driver Foto',
+            'phone' => '081200009999',
+            'password' => bcrypt('password123'),
+            'user_category_id' => $catSopir->id,
+            'status' => 'active',
+            'must_change_password' => false,
+        ]);
+        $driver->assignRole('Pengguna');
+
+        // Upload foto pertama
+        $this->actingAs($driver)
+            ->post(route('profile.photo.update'), [
+                'photo' => UploadedFile::fake()->image('avatar1.jpg', 400, 400),
+            ])
+            ->assertRedirect(route('profile.show'))
+            ->assertSessionHas('success');
+
+        $firstPath = $driver->fresh()->profile->photo_path;
+        $this->assertNotNull($firstPath);
+        Storage::disk('local')->assertExists($firstPath);
+
+        // Stream foto sendiri -> 200
+        $this->actingAs($driver)
+            ->get(route('users.photo', $driver))
+            ->assertOk();
+
+        // Ganti dengan foto kedua -> foto lama terhapus
+        $this->actingAs($driver)
+            ->post(route('profile.photo.update'), [
+                'photo' => UploadedFile::fake()->image('avatar2.png', 400, 400),
+            ])
+            ->assertRedirect(route('profile.show'));
+
+        $secondPath = $driver->fresh()->profile->photo_path;
+        $this->assertNotSame($firstPath, $secondPath);
+        Storage::disk('local')->assertMissing($firstPath);
+        Storage::disk('local')->assertExists($secondPath);
+    }
 }
