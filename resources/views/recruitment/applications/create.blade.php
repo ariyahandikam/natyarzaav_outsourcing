@@ -157,7 +157,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-name-only]').forEach((input) => {
         const cleanName = () => {
-            const cleaned = (input.value || '').replace(/[^\p{L}\s.',-]+/gu, '');
+            const cleaned = (input.value || '').replace(/[^\p{L}\s]+/gu, '');
             if (input.value !== cleaned) input.value = cleaned;
         };
         input.addEventListener('input', cleanName);
