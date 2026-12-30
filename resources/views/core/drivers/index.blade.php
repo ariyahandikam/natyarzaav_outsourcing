@@ -33,6 +33,13 @@
             <option value="incomplete" @selected(request('equipment_filter') === 'incomplete')>Kelengkapan Belum Lengkap</option>
             <option value="damaged_lost" @selected(request('equipment_filter') === 'damaged_lost')>Ada Rusak / Hilang</option>
         </select>
+        <select name="sort" class="form-select form-select-sm" style="width: 175px;" onchange="this.form.submit()" aria-label="Urutkan driver">
+            <option value="newest" @selected(($sort ?? 'newest') === 'newest')>Urutkan: Terbaru</option>
+            <option value="oldest" @selected(($sort ?? '') === 'oldest')>Urutkan: Terlama</option>
+            <option value="name_asc" @selected(($sort ?? '') === 'name_asc')>Urutkan: Nama (A–Z)</option>
+            <option value="name_desc" @selected(($sort ?? '') === 'name_desc')>Urutkan: Nama (Z–A)</option>
+            <option value="active_first" @selected(($sort ?? '') === 'active_first')>Urutkan: Aktif Dulu</option>
+        </select>
         <button type="submit" class="btn btn-sm btn-outline-primary">Cari</button>
         <a href="{{ route('drivers.index') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
     </form>

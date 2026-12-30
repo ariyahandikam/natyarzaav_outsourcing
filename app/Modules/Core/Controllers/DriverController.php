@@ -74,9 +74,18 @@ class DriverController extends Controller
         $requiredEquipmentIds = $equipmentItems->where('is_required', true)->pluck('id')->all();
         EquipmentController::applyEquipmentFilter($query, $request->input('equipment_filter'), $requiredEquipmentIds);
 
-        $drivers = $query->orderBy('name')->paginate(15)->withQueryString();
+        $sort = (string) $request->input('sort', 'newest');
+        match ($sort) {
+            'oldest' => $query->orderBy('created_at')->orderBy('id'),
+            'name_asc' => $query->orderBy('name')->orderByDesc('id'),
+            'name_desc' => $query->orderByDesc('name')->orderByDesc('id'),
+            'active_first' => $query->orderBy('status')->orderByDesc('created_at')->orderByDesc('id'),
+            default => $query->orderByDesc('created_at')->orderByDesc('id'),
+        };
 
-        return view('core.drivers.index', compact('drivers', 'equipmentItems'));
+        $drivers = $query->paginate(15)->withQueryString();
+
+        return view('core.drivers.index', compact('drivers', 'equipmentItems', 'sort'));
     }
 
     public function create(): View
