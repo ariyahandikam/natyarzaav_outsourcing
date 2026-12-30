@@ -269,6 +269,48 @@ class RoleController extends Controller
                     ],
                 ],
             ],
+            'kasuistis' => [
+                'name' => 'Kasuistis (Penanganan Kecelakaan)',
+                'icon' => 'bi-car-front',
+                'group' => 'Pengguna & Driver',
+                'desc' => 'Penanganan insiden kecelakaan, rincian biaya kerusakan, mekanisme pembiayaan/talangan, cicilan, dan Berita Acara A4.',
+                'type' => 'level',
+                'levels' => [
+                    'none' => [
+                        'label' => 'Nonaktif',
+                        'permissions' => [],
+                    ],
+                    'view' => [
+                        'label' => 'Lihat Saja',
+                        'permissions' => ['kasuistis.view'],
+                    ],
+                    'manage' => [
+                        'label' => 'Kelola',
+                        'permissions' => ['kasuistis.view', 'kasuistis.manage'],
+                    ],
+                ],
+            ],
+            'helpdesk' => [
+                'name' => 'Helpdesk Driver',
+                'icon' => 'bi-headset',
+                'group' => 'Pengguna & Driver',
+                'desc' => 'Pelaporan permasalahan/kendala driver di lapangan, balasan dua arah, status penanganan, dan export rekap.',
+                'type' => 'level',
+                'levels' => [
+                    'none' => [
+                        'label' => 'Nonaktif',
+                        'permissions' => [],
+                    ],
+                    'view' => [
+                        'label' => 'Lihat Saja',
+                        'permissions' => ['helpdesk.view'],
+                    ],
+                    'manage' => [
+                        'label' => 'Kelola',
+                        'permissions' => ['helpdesk.view', 'helpdesk.manage'],
+                    ],
+                ],
+            ],
             'recruitment' => [
                 'name' => 'Recruitment Driver',
                 'icon' => 'bi-person-plus',
