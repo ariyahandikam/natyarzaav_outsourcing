@@ -164,6 +164,7 @@ class DriverController extends Controller
             'activeWarnings',
             'warnings.issuer',
             'bpjs.updatedBy',
+            'trainingAttendances' => fn ($q) => $q->with('session')->whereHas('session', fn ($sq) => $sq->where('status', '!=', 'cancelled')),
             'faceProfiles' => fn ($q) => $q->latest(),
             'driverContracts' => fn ($q) => $q->with('certificate')->latest('effective_from')->latest('id'),
             'driverCertificates' => fn ($q) => $q->latest('issued_at')->latest('id'),

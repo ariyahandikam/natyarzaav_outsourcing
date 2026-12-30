@@ -11,6 +11,7 @@ use App\Modules\Attendance\Models\AttendanceUserSchedule;
 use App\Modules\Attendance\Models\BiometricConsent;
 use App\Modules\Core\Models\EmployeeBpjs;
 use App\Modules\Core\Models\EmployeeWarning;
+use App\Modules\Core\Models\TrainingAttendance;
 use App\Modules\Core\Models\UserCategory;
 use App\Modules\Core\Models\UserProfile;
 use App\Modules\Recruitment\Models\DriverApplication;
@@ -200,6 +201,11 @@ class User extends Authenticatable
     public function bpjsEmploymentStatus(): string
     {
         return $this->bpjs?->employment_status ?? 'not_registered';
+    }
+
+    public function trainingAttendances(): HasMany
+    {
+        return $this->hasMany(TrainingAttendance::class);
     }
 
     public function scopeOperationalEmployees(Builder $query): Builder

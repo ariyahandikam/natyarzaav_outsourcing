@@ -11,7 +11,7 @@
 </head>
 @php
     $authUser = auth()->user();
-    $canUsersDriver = $authUser->can('drivers.manage') || $authUser->can('users.view') || $authUser->can('warnings.view') || $authUser->can('bpjs.view');
+    $canUsersDriver = $authUser->can('drivers.manage') || $authUser->can('users.view') || $authUser->can('warnings.view') || $authUser->can('bpjs.view') || $authUser->can('training.view');
     $canRecruitment = $authUser->can('recruitment.view') || $authUser->can('contracts.view') || $authUser->can('certificates.view');
     $canLocations = $authUser->can('attendance.locations.manage');
     $canPresensiAdmin = $authUser->can('attendance.schedules.manage')
@@ -61,6 +61,11 @@
                 @can('bpjs.view')
                 <a href="{{ route('bpjs.index') }}" class="kb-nav-link {{ request()->routeIs('bpjs.*') ? 'active' : '' }}">
                     <i class="bi bi-heart-pulse"></i> BPJS Driver
+                </a>
+                @endcan
+                @can('training.view')
+                <a href="{{ route('trainings.index') }}" class="kb-nav-link {{ request()->routeIs('trainings.*') ? 'active' : '' }}">
+                    <i class="bi bi-mortarboard"></i> Bimtek &amp; Pembinaan
                 </a>
                 @endcan
             @endif
@@ -164,6 +169,9 @@
                 <a href="{{ route('warnings.mine') }}" class="kb-nav-link {{ request()->routeIs('warnings.mine') ? 'active' : '' }}">
                     <i class="bi bi-exclamation-triangle"></i> Surat Peringatan Saya
                 </a>
+                <a href="{{ route('trainings.mine') }}" class="kb-nav-link {{ request()->routeIs('trainings.mine') ? 'active' : '' }}">
+                    <i class="bi bi-mortarboard"></i> Bimtek &amp; Pembinaan
+                </a>
                 @endif
             @endif
 
@@ -255,6 +263,7 @@
                         @if($isPengguna)
                             <li><a class="dropdown-item small" href="{{ route('recruitment.certificates.mine') }}"><i class="bi bi-award me-2"></i>Sertifikat &amp; Kontrak Saya</a></li>
                             <li><a class="dropdown-item small" href="{{ route('warnings.mine') }}"><i class="bi bi-exclamation-triangle me-2"></i>Surat Peringatan Saya</a></li>
+                            <li><a class="dropdown-item small" href="{{ route('trainings.mine') }}"><i class="bi bi-mortarboard me-2"></i>Bimtek &amp; Pembinaan</a></li>
                         @endif
                         <li><a class="dropdown-item small" href="{{ route('password.change') }}"><i class="bi bi-key me-2"></i>Ganti Password</a></li>
                         <li><hr class="dropdown-divider"></li>

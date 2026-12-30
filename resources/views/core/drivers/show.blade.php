@@ -240,6 +240,63 @@
         </div>
         @endcan
 
+        {{-- Riwayat Bimtek & Pembinaan --}}
+        @can('training.view')
+        @php
+            $drvTrainings = $driver->trainingAttendances->sortByDesc(fn ($a) => $a->session?->session_date?->timestamp ?? 0);
+            $drvTrTotal = $drvTrainings->count();
+            $drvTrPresent = $drvTrainings->where('status', 'present')->count();
+            $drvTrPct = $drvTrTotal > 0 ? (int) round(($drvTrPresent / $drvTrTotal) * 100) : null;
+        @endphp
+        <div class="kb-card p-4 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div>
+                    <h3 class="h6 fw-semibold mb-0">Bimtek &amp; Pembinaan</h3>
+                    @if($drvTrTotal > 0)
+                        <div class="small text-muted">
+                            Hadir <strong>{{ $drvTrPresent }}</strong> dari <strong>{{ $drvTrTotal }}</strong> kegiatan ({{ $drvTrPct }}%)
+                            @if($drvTrPct === 100)
+                                <span class="badge bg-success ms-1">Selalu Ikut</span>
+                            @endif
+                        </div>
+                    @endif
+                </div>
+                <a href="{{ route('trainings.recap') }}" class="btn btn-sm btn-outline-primary">Rekap Bimtek</a>
+            </div>
+
+            @if($drvTrainings->isEmpty())
+                <p class="text-muted small mb-0">Belum ada riwayat keikutsertaan Bimtek &amp; Pembinaan.</p>
+            @else
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Kegiatan</th>
+                                <th>Status</th>
+                                <th class="text-end">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($drvTrainings->take(8) as $att)
+                                <tr>
+                                    <td class="small">{{ $att->session?->session_date?->format('d/m/Y') ?? '-' }}</td>
+                                    <td class="small fw-medium">{{ $att->session?->title ?? '-' }}</td>
+                                    <td><span class="badge {{ $att->statusBadgeClass() }}">{{ $att->statusLabel() }}</span></td>
+                                    <td class="text-end">
+                                        @if($att->session)
+                                            <a href="{{ route('trainings.show', $att->session) }}" class="btn btn-sm btn-outline-secondary">Detail</a>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
+        @endcan
+
         {{-- Penugasan Lokasi + Riwayat --}}
         <div class="kb-card p-4 mb-3">
             <div class="d-flex justify-content-between align-items-center mb-3">

@@ -38,6 +38,10 @@ class RolePermissionSeeder extends Seeder
             'bpjs.view',
             'bpjs.manage',
 
+            // Core — Bimtek & Pembinaan Pegawai
+            'training.view',
+            'training.manage',
+
             // Core — Roles, Settings, Audit
             'roles.manage',
             'settings.manage',
@@ -95,6 +99,8 @@ class RolePermissionSeeder extends Seeder
             'warnings.manage',
             'bpjs.view',
             'bpjs.manage',
+            'training.view',
+            'training.manage',
             'settings.manage',
             'audit.view',
             'attendance.locations.manage',
@@ -125,6 +131,7 @@ class RolePermissionSeeder extends Seeder
             'certificates.view',
             'warnings.view',
             'bpjs.view',
+            'training.view',
         ]);
 
         $pengguna = Role::findOrCreate('Pengguna', 'web');

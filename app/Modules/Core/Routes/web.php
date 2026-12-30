@@ -9,6 +9,7 @@ use App\Modules\Core\Controllers\ProfileController;
 use App\Modules\Core\Controllers\RegistrationController;
 use App\Modules\Core\Controllers\RoleController;
 use App\Modules\Core\Controllers\SettingController;
+use App\Modules\Core\Controllers\TrainingController;
 use App\Modules\Core\Controllers\UserController;
 use App\Modules\Core\Controllers\WarningController;
 use Illuminate\Support\Facades\Route;
@@ -93,6 +94,25 @@ Route::middleware(['web', 'auth', 'active.user'])->group(function () {
             Route::get('/{user}/atur', [BpjsController::class, 'edit'])->middleware('permission:bpjs.manage')->name('edit');
             Route::put('/{user}', [BpjsController::class, 'update'])->middleware('permission:bpjs.manage')->name('update');
             Route::get('/{user}/kartu/{type}', [BpjsController::class, 'streamCard'])->whereIn('type', ['health', 'employment'])->name('card');
+        });
+
+        // Bimtek & Pembinaan Pegawai
+        Route::get('/bimtek-saya', [TrainingController::class, 'mine'])->name('trainings.mine');
+        Route::post('/bimtek-saya/absen', [TrainingController::class, 'selfCheckIn'])->name('trainings.self-checkin');
+
+        Route::prefix('bimtek')->name('trainings.')->group(function () {
+            Route::get('/', [TrainingController::class, 'index'])->middleware('permission:training.view')->name('index');
+            Route::get('/rekap', [TrainingController::class, 'recap'])->middleware('permission:training.view')->name('recap');
+            Route::get('/rekap/export-csv', [TrainingController::class, 'exportRecapCsv'])->middleware('permission:training.view')->name('recap.export');
+            Route::get('/buat', [TrainingController::class, 'create'])->middleware('permission:training.manage')->name('create');
+            Route::post('/', [TrainingController::class, 'store'])->middleware('permission:training.manage')->name('store');
+            Route::get('/{training}', [TrainingController::class, 'show'])->middleware('permission:training.view')->name('show');
+            Route::get('/{training}/kode-dinamis', [TrainingController::class, 'dynamicCode'])->middleware('permission:training.view')->name('dynamic-code');
+            Route::get('/{training}/cetak', [TrainingController::class, 'printAttendance'])->middleware('permission:training.view')->name('print');
+            Route::patch('/{training}/status', [TrainingController::class, 'updateStatus'])->middleware('permission:training.manage')->name('update-status');
+            Route::post('/{training}/absensi', [TrainingController::class, 'saveAttendance'])->middleware('permission:training.manage')->name('save-attendance');
+            Route::post('/{training}/hadir-semua', [TrainingController::class, 'markAllPresent'])->middleware('permission:training.manage')->name('mark-all-present');
+            Route::post('/{training}/peserta', [TrainingController::class, 'addParticipants'])->middleware('permission:training.manage')->name('add-participants');
         });
 
         // Manajemen Role

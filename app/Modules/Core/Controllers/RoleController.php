@@ -227,6 +227,27 @@ class RoleController extends Controller
                     ],
                 ],
             ],
+            'training' => [
+                'name' => 'Bimtek & Pembinaan',
+                'icon' => 'bi-mortarboard',
+                'group' => 'Pengguna & Driver',
+                'desc' => 'Jadwal pembinaan/bimtek, absensi peserta (checklist & kode/QR), cetak daftar hadir, dan rekap keaktifan.',
+                'type' => 'level',
+                'levels' => [
+                    'none' => [
+                        'label' => 'Nonaktif',
+                        'permissions' => [],
+                    ],
+                    'view' => [
+                        'label' => 'Lihat Saja',
+                        'permissions' => ['training.view'],
+                    ],
+                    'manage' => [
+                        'label' => 'Kelola',
+                        'permissions' => ['training.view', 'training.manage'],
+                    ],
+                ],
+            ],
             'recruitment' => [
                 'name' => 'Recruitment Driver',
                 'icon' => 'bi-person-plus',
