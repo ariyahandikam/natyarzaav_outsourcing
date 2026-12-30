@@ -323,8 +323,17 @@
                                 <input type="date" name="advance_disbursed_at" class="form-control form-control-sm" value="{{ old('advance_disbursed_at', $accident->advance_disbursed_at?->toDateString()) }}">
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label small mb-1">Rencana Cicilan / Potong Gaji</label>
-                                <input type="text" name="installment_plan_note" class="form-control form-control-sm" maxlength="255" value="{{ old('installment_plan_note', $accident->installment_plan_note) }}" placeholder="Misal: Rp 250rb x 4 bln">
+                                <label class="form-label small mb-1">Tenor Cicilan (Otomatis)</label>
+                                <select id="kbInstallmentTenor" class="form-select form-select-sm">
+                                    <option value="">— Pilih Tenor / Manual —</option>
+                                    @foreach([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 18, 24] as $m)
+                                        <option value="{{ $m }}">{{ $m }} Bulan</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small mb-1">Rencana Cicilan / Potong Gaji <span class="text-muted fw-normal">(otomatis terisi saat pilih tenor, tetap bisa diedit manual)</span></label>
+                                <input type="text" name="installment_plan_note" id="kbInstallmentPlanNote" class="form-control form-control-sm" maxlength="255" value="{{ old('installment_plan_note', $accident->installment_plan_note) }}" placeholder="Pilih tenor di atas agar nominal per bulan terhitung otomatis...">
                             </div>
                         </div>
                     </div>
@@ -427,9 +436,34 @@
             @endif
 
             @if($canManage && $accident->advance_amount > 0 && $accident->advance_status !== 'waived')
+                @php
+                    $suggestedMonthly = null;
+                    if ($accident->installment_plan_note && preg_match('/Rp\s*([\d\.]+)/i', $accident->installment_plan_note, $mPlan)) {
+                        $parsed = (int) str_replace('.', '', $mPlan[1]);
+                        if ($parsed > 0 && $parsed <= $accident->advance_amount) {
+                            $suggestedMonthly = min($parsed, $remaining > 0 ? $remaining : $parsed);
+                        }
+                    }
+                    $defaultRepayAmount = $suggestedMonthly ?: ($remaining > 0 ? $remaining : '');
+                    $nextInstallmentNo = $accident->repayments->count() + 1;
+                @endphp
                 <form method="POST" action="{{ route('kasuistis.repayments.store', $accident) }}" enctype="multipart/form-data" class="border rounded p-3 bg-light">
                     @csrf
-                    <div class="small fw-semibold mb-2"><i class="bi bi-plus-circle me-1 text-success"></i>Catat Pembayaran / Potong Gaji Talangan</div>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                        <div class="small fw-semibold"><i class="bi bi-plus-circle me-1 text-success"></i>Catat Pembayaran / Potong Gaji Talangan</div>
+                        @if($remaining > 0)
+                            <div class="d-flex flex-wrap gap-1">
+                                @if($suggestedMonthly && $suggestedMonthly < $remaining)
+                                    <button type="button" class="btn btn-outline-primary py-0 px-2" style="font-size: 0.72rem;" onclick="document.getElementById('kbRepayAmount').value='{{ $suggestedMonthly }}'">
+                                        1x Cicilan ({{ \App\Modules\Core\Models\AccidentCase::formatRupiah($suggestedMonthly) }})
+                                    </button>
+                                @endif
+                                <button type="button" class="btn btn-outline-success py-0 px-2" style="font-size: 0.72rem;" onclick="document.getElementById('kbRepayAmount').value='{{ $remaining }}'">
+                                    Pelunasan ({{ \App\Modules\Core\Models\AccidentCase::formatRupiah($remaining) }})
+                                </button>
+                            </div>
+                        @endif
+                    </div>
                     <div class="row g-2">
                         <div class="col-md-3">
                             <label class="form-label small mb-1">Tanggal Bayar <span class="text-danger">*</span></label>
@@ -437,7 +471,7 @@
                         </div>
                         <div class="col-md-3">
                             <label class="form-label small mb-1">Nominal (Rp) <span class="text-danger">*</span></label>
-                            <input type="number" name="amount" class="form-control form-control-sm" min="1" value="{{ $remaining > 0 ? $remaining : '' }}" required placeholder="250000">
+                            <input type="number" name="amount" id="kbRepayAmount" class="form-control form-control-sm" min="1" value="{{ $defaultRepayAmount }}" required placeholder="250000">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label small mb-1">Metode <span class="text-danger">*</span></label>
@@ -453,7 +487,7 @@
                         </div>
                         <div class="col-md-9">
                             <label class="form-label small mb-1">Keterangan / Periode Potong Gaji</label>
-                            <input type="text" name="reference_note" class="form-control form-control-sm" maxlength="255" placeholder="Contoh: Potong gaji periode Desember 2026 (Cicilan ke-1)">
+                            <input type="text" name="reference_note" class="form-control form-control-sm" maxlength="255" placeholder="Contoh: Potong gaji periode {{ now()->translatedFormat('F Y') }} (Cicilan ke-{{ $nextInstallmentNo }})">
                         </div>
                         <div class="col-md-3 d-flex align-items-end">
                             <button type="submit" class="btn btn-sm btn-success w-100">
@@ -610,9 +644,66 @@
     const thirdParty = document.getElementById('kbThirdPartyShare');
     const driver = document.getElementById('kbDriverShare');
     const advance = document.getElementById('kbAdvanceAmount');
+    const tenorSelect = document.getElementById('kbInstallmentTenor');
+    const planNote = document.getElementById('kbInstallmentPlanNote');
     const checkInfo = document.getElementById('kbShareCheckInfo');
 
     const formatRp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+
+    const buildInstallmentText = (amount, months) => {
+        if (!amount || amount <= 0 || !months || months <= 0) return '';
+        if (months === 1) {
+            return 'Potong gaji ' + formatRp(amount) + ' × 1 bulan (lunas 1x)';
+        }
+        const base = Math.floor(amount / months);
+        const last = amount - base * (months - 1);
+        if (base === last) {
+            return 'Potong gaji ' + formatRp(base) + ' / bulan × ' + months + ' bulan';
+        }
+        return 'Potong gaji ' + formatRp(base) + ' / bulan × ' + months + ' bulan (bulan terakhir ' + formatRp(last) + ')';
+    };
+
+    const refreshTenorOptions = () => {
+        if (!tenorSelect) return;
+        const amt = Math.max(0, parseInt(advance?.value || '0', 10) || 0);
+        Array.from(tenorSelect.options).forEach((opt) => {
+            const m = parseInt(opt.value, 10);
+            if (!m) return;
+            if (amt > 0) {
+                const perMonth = Math.floor(amt / m);
+                opt.textContent = m + ' Bulan — ' + formatRp(perMonth) + '/bln';
+            } else {
+                opt.textContent = m + ' Bulan';
+            }
+        });
+    };
+
+    const applyTenorToNote = () => {
+        const amt = Math.max(0, parseInt(advance?.value || '0', 10) || 0);
+        const m = parseInt(tenorSelect?.value || '0', 10);
+        if (planNote && m > 0) {
+            planNote.value = amt > 0 ? buildInstallmentText(amt, m) : '';
+        }
+    };
+
+    // Deteksi tenor tersimpan sebelumnya (misal "× 4 bulan" atau "x 4 bln")
+    if (tenorSelect && planNote && planNote.value) {
+        const match = planNote.value.match(/[×x]\s*(\d+)\s*(?:bulan|bln)/i);
+        if (match && tenorSelect.querySelector('option[value="' + match[1] + '"]')) {
+            tenorSelect.value = match[1];
+        }
+    }
+
+    tenorSelect?.addEventListener('change', applyTenorToNote);
+    advance?.addEventListener('input', () => {
+        refreshTenorOptions();
+        if (parseInt(tenorSelect?.value || '0', 10) > 0) {
+            applyTenorToNote();
+        }
+    });
+    planNote?.addEventListener('input', () => {
+        if (tenorSelect) tenorSelect.value = '';
+    });
 
     const updateCheck = () => {
         if (!checkInfo || totalCost <= 0) return;
@@ -652,11 +743,16 @@
                 thirdParty.value = totalCost;
                 advStatus.value = 'none';
             }
+            refreshTenorOptions();
+            if (parseInt(tenorSelect?.value || '0', 10) > 0) {
+                applyTenorToNote();
+            }
             updateCheck();
         });
     });
 
     document.querySelectorAll('.kb-share-input').forEach((el) => el.addEventListener('input', updateCheck));
+    refreshTenorOptions();
     updateCheck();
 })();
 </script>
