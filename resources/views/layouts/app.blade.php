@@ -11,7 +11,7 @@
 </head>
 @php
     $authUser = auth()->user();
-    $canUsersDriver = $authUser->can('drivers.manage') || $authUser->can('users.view') || $authUser->can('warnings.view');
+    $canUsersDriver = $authUser->can('drivers.manage') || $authUser->can('users.view') || $authUser->can('warnings.view') || $authUser->can('bpjs.view');
     $canRecruitment = $authUser->can('recruitment.view') || $authUser->can('contracts.view') || $authUser->can('certificates.view');
     $canLocations = $authUser->can('attendance.locations.manage');
     $canPresensiAdmin = $authUser->can('attendance.schedules.manage')
@@ -56,6 +56,11 @@
                 @can('warnings.view')
                 <a href="{{ route('warnings.index') }}" class="kb-nav-link {{ request()->routeIs('warnings.*') ? 'active' : '' }}">
                     <i class="bi bi-exclamation-triangle"></i> Surat Peringatan
+                </a>
+                @endcan
+                @can('bpjs.view')
+                <a href="{{ route('bpjs.index') }}" class="kb-nav-link {{ request()->routeIs('bpjs.*') ? 'active' : '' }}">
+                    <i class="bi bi-heart-pulse"></i> BPJS Driver
                 </a>
                 @endcan
             @endif

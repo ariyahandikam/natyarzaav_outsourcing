@@ -45,6 +45,58 @@
                 <dd class="col-sm-8">{{ $user->last_login_at?->translatedFormat('d M Y, H:i') ?? '—' }}</dd>
             </dl>
         </div>
+
+        @if(! $user->isManagementAccount())
+        @php
+            $myBpjs = $user->bpjs;
+            $myHStat = $user->bpjsHealthStatus();
+            $myEStat = $user->bpjsEmploymentStatus();
+            $myProgs = is_array($myBpjs?->employment_programs) ? $myBpjs->employment_programs : [];
+        @endphp
+        <div class="kb-card p-4 mt-3">
+            <h3 class="h6 fw-semibold mb-3">Kepesertaan BPJS Saya</h3>
+            <div class="row g-3 small">
+                <div class="col-md-6">
+                    <div class="border rounded p-3 h-100 bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold">BPJS Kesehatan</span>
+                            <span class="badge {{ \App\Modules\Core\Models\EmployeeBpjs::statusBadgeClass($myHStat) }}">
+                                {{ \App\Modules\Core\Models\EmployeeBpjs::statusLabel($myHStat) }}
+                            </span>
+                        </div>
+                        <div class="text-muted">No. Kartu: <span class="font-monospace text-dark">{{ $myBpjs?->health_number ?? '—' }}</span></div>
+                        <div class="text-muted">Kelas: <span class="text-dark">{{ $myBpjs?->health_class ?? '—' }}</span></div>
+                        @if($myBpjs?->health_card_path)
+                            <div class="mt-2">
+                                <a href="{{ route('bpjs.card', [$user, 'health']) }}" target="_blank" class="btn btn-sm btn-outline-success py-0 px-2">
+                                    <i class="bi bi-card-image me-1"></i>Lihat Kartu Digital
+                                </a>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="border rounded p-3 h-100 bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold">BPJS Ketenagakerjaan (JKK)</span>
+                            <span class="badge {{ \App\Modules\Core\Models\EmployeeBpjs::statusBadgeClass($myEStat) }}">
+                                {{ \App\Modules\Core\Models\EmployeeBpjs::statusLabel($myEStat) }}
+                            </span>
+                        </div>
+                        <div class="text-muted">No. KPJ: <span class="font-monospace text-dark">{{ $myBpjs?->employment_number ?? '—' }}</span></div>
+                        <div class="text-muted">Program: <span class="text-dark">{{ !empty($myProgs) ? implode(', ', $myProgs) : '—' }}</span></div>
+                        @if($myBpjs?->employment_card_path)
+                            <div class="mt-2">
+                                <a href="{{ route('bpjs.card', [$user, 'employment']) }}" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2">
+                                    <i class="bi bi-card-image me-1"></i>Lihat Kartu Digital
+                                </a>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+        @endif
     </div>
 </div>
 @endsection

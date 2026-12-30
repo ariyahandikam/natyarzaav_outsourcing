@@ -17,7 +17,7 @@ class ProfileController extends Controller
 {
     public function show(Request $request): View
     {
-        $user = $request->user()->load(['category', 'profile', 'roles']);
+        $user = $request->user()->load(['category', 'profile', 'roles', 'bpjs']);
 
         return view('core.profile.show', compact('user'));
     }

@@ -9,12 +9,14 @@ use App\Modules\Attendance\Models\AttendanceLocationUser;
 use App\Modules\Attendance\Models\AttendanceSession;
 use App\Modules\Attendance\Models\AttendanceUserSchedule;
 use App\Modules\Attendance\Models\BiometricConsent;
+use App\Modules\Core\Models\EmployeeBpjs;
 use App\Modules\Core\Models\EmployeeWarning;
 use App\Modules\Core\Models\UserCategory;
 use App\Modules\Core\Models\UserProfile;
 use App\Modules\Recruitment\Models\DriverApplication;
 use App\Modules\Recruitment\Models\DriverCertificate;
 use App\Modules\Recruitment\Models\DriverContract;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -28,6 +30,8 @@ class User extends Authenticatable
     use HasFactory;
     use HasRoles;
     use Notifiable;
+
+    public const MANAGEMENT_ROLES = ['Super Admin', 'Admin', 'Pimpinan'];
 
     protected $fillable = [
         'username',
@@ -181,6 +185,31 @@ class User extends Authenticatable
         }
 
         return min(3, $highest->level + 1);
+    }
+
+    public function bpjs(): HasOne
+    {
+        return $this->hasOne(EmployeeBpjs::class);
+    }
+
+    public function bpjsHealthStatus(): string
+    {
+        return $this->bpjs?->health_status ?? 'not_registered';
+    }
+
+    public function bpjsEmploymentStatus(): string
+    {
+        return $this->bpjs?->employment_status ?? 'not_registered';
+    }
+
+    public function scopeOperationalEmployees(Builder $query): Builder
+    {
+        return $query->whereDoesntHave('roles', fn (Builder $q) => $q->whereIn('name', self::MANAGEMENT_ROLES));
+    }
+
+    public function isManagementAccount(): bool
+    {
+        return $this->hasAnyRole(self::MANAGEMENT_ROLES);
     }
 
     public function isActive(): bool

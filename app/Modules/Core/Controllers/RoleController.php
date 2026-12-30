@@ -206,6 +206,27 @@ class RoleController extends Controller
                     ],
                 ],
             ],
+            'bpjs' => [
+                'name' => 'BPJS Kesehatan & Ketenagakerjaan',
+                'icon' => 'bi-heart-pulse',
+                'group' => 'Pengguna & Driver',
+                'desc' => 'Pendataan status kepesertaan BPJS Kesehatan & BPJS Ketenagakerjaan (JKK/JKM), arsip kartu, dan export rekap.',
+                'type' => 'level',
+                'levels' => [
+                    'none' => [
+                        'label' => 'Nonaktif',
+                        'permissions' => [],
+                    ],
+                    'view' => [
+                        'label' => 'Lihat Saja',
+                        'permissions' => ['bpjs.view'],
+                    ],
+                    'manage' => [
+                        'label' => 'Kelola',
+                        'permissions' => ['bpjs.view', 'bpjs.manage'],
+                    ],
+                ],
+            ],
             'recruitment' => [
                 'name' => 'Recruitment Driver',
                 'icon' => 'bi-person-plus',

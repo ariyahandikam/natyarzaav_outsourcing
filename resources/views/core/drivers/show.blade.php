@@ -29,6 +29,11 @@
             </div>
             <div class="d-grid gap-2">
                 <a href="{{ route('drivers.edit', $driver) }}" class="btn btn-primary btn-sm">Edit Profil Driver</a>
+                @can('bpjs.manage')
+                    <a href="{{ route('bpjs.edit', $driver) }}" class="btn btn-outline-success btn-sm">
+                        <i class="bi bi-heart-pulse me-1"></i> Atur BPJS (Kesehatan &amp; JKK)
+                    </a>
+                @endcan
                 @can('warnings.manage')
                     <a href="{{ route('warnings.create', ['user_id' => $driver->id]) }}" class="btn btn-outline-danger btn-sm">
                         <i class="bi bi-exclamation-triangle me-1"></i> Beri Surat Peringatan (SP)
@@ -122,6 +127,67 @@
                 </div>
             @endif
         </div>
+
+        {{-- Kepesertaan BPJS Kesehatan & Ketenagakerjaan (JKK) --}}
+        @can('bpjs.view')
+        @php
+            $drvBpjs = $driver->bpjs;
+            $drvHStat = $driver->bpjsHealthStatus();
+            $drvEStat = $driver->bpjsEmploymentStatus();
+            $drvProgs = is_array($drvBpjs?->employment_programs) ? $drvBpjs->employment_programs : [];
+        @endphp
+        <div class="kb-card p-4 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h3 class="h6 fw-semibold mb-0">BPJS Kesehatan &amp; Ketenagakerjaan (JKK)</h3>
+                @can('bpjs.manage')
+                    <a href="{{ route('bpjs.edit', $driver) }}" class="btn btn-sm btn-outline-success">
+                        <i class="bi bi-pencil-square me-1"></i> Perbarui BPJS
+                    </a>
+                @endcan
+            </div>
+
+            <div class="row g-3 small">
+                <div class="col-md-6">
+                    <div class="border rounded p-3 h-100 bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold">BPJS Kesehatan</span>
+                            <span class="badge {{ \App\Modules\Core\Models\EmployeeBpjs::statusBadgeClass($drvHStat) }}">
+                                {{ \App\Modules\Core\Models\EmployeeBpjs::statusLabel($drvHStat) }}
+                            </span>
+                        </div>
+                        <div class="text-muted">No. Kartu: <span class="font-monospace text-dark">{{ $drvBpjs?->health_number ?? '—' }}</span></div>
+                        <div class="text-muted">Kelas: <span class="text-dark">{{ $drvBpjs?->health_class ?? '—' }}</span> · Aktif: <span class="text-dark">{{ $drvBpjs?->health_active_since?->format('d/m/Y') ?? '—' }}</span></div>
+                        @if($drvBpjs?->health_card_path)
+                            <div class="mt-2">
+                                <a href="{{ route('bpjs.card', [$driver, 'health']) }}" target="_blank" class="btn btn-sm btn-outline-success py-0 px-2">
+                                    <i class="bi bi-card-image me-1"></i>Lihat Kartu
+                                </a>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="border rounded p-3 h-100 bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold">BPJS Ketenagakerjaan (JKK)</span>
+                            <span class="badge {{ \App\Modules\Core\Models\EmployeeBpjs::statusBadgeClass($drvEStat) }}">
+                                {{ \App\Modules\Core\Models\EmployeeBpjs::statusLabel($drvEStat) }}
+                            </span>
+                        </div>
+                        <div class="text-muted">No. KPJ: <span class="font-monospace text-dark">{{ $drvBpjs?->employment_number ?? '—' }}</span></div>
+                        <div class="text-muted">Program: <span class="text-dark">{{ !empty($drvProgs) ? implode(', ', $drvProgs) : '—' }}</span></div>
+                        @if($drvBpjs?->employment_card_path)
+                            <div class="mt-2">
+                                <a href="{{ route('bpjs.card', [$driver, 'employment']) }}" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2">
+                                    <i class="bi bi-card-image me-1"></i>Lihat Kartu
+                                </a>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+        @endcan
 
         {{-- Surat Peringatan (SP 1, SP 2, SP 3) --}}
         @can('warnings.view')

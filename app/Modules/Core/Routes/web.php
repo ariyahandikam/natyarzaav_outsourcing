@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Core\Controllers\AuditLogController;
+use App\Modules\Core\Controllers\BpjsController;
 use App\Modules\Core\Controllers\CategoryController;
 use App\Modules\Core\Controllers\DashboardController;
 use App\Modules\Core\Controllers\DriverController;
@@ -83,6 +84,15 @@ Route::middleware(['web', 'auth', 'active.user'])->group(function () {
             Route::post('/{warning}/unggah-ttd', [WarningController::class, 'uploadSigned'])->middleware('permission:warnings.manage')->name('upload-signed');
             Route::post('/{warning}/cabut', [WarningController::class, 'revoke'])->middleware('permission:warnings.manage')->name('revoke');
             Route::get('/{warning}/berkas/{type}', [WarningController::class, 'streamDocument'])->whereIn('type', ['evidence', 'signed'])->name('document');
+        });
+
+        // BPJS Kesehatan & Ketenagakerjaan (JKK)
+        Route::prefix('bpjs-pegawai')->name('bpjs.')->group(function () {
+            Route::get('/', [BpjsController::class, 'index'])->middleware('permission:bpjs.view')->name('index');
+            Route::get('/export-csv', [BpjsController::class, 'exportCsv'])->middleware('permission:bpjs.view')->name('export');
+            Route::get('/{user}/atur', [BpjsController::class, 'edit'])->middleware('permission:bpjs.manage')->name('edit');
+            Route::put('/{user}', [BpjsController::class, 'update'])->middleware('permission:bpjs.manage')->name('update');
+            Route::get('/{user}/kartu/{type}', [BpjsController::class, 'streamCard'])->whereIn('type', ['health', 'employment'])->name('card');
         });
 
         // Manajemen Role

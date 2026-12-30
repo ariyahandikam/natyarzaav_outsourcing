@@ -34,6 +34,10 @@ class RolePermissionSeeder extends Seeder
             'warnings.view',
             'warnings.manage',
 
+            // Core — BPJS Kesehatan & Ketenagakerjaan (JKK)
+            'bpjs.view',
+            'bpjs.manage',
+
             // Core — Roles, Settings, Audit
             'roles.manage',
             'settings.manage',
@@ -89,6 +93,8 @@ class RolePermissionSeeder extends Seeder
             'registrations.approve',
             'warnings.view',
             'warnings.manage',
+            'bpjs.view',
+            'bpjs.manage',
             'settings.manage',
             'audit.view',
             'attendance.locations.manage',
@@ -118,6 +124,7 @@ class RolePermissionSeeder extends Seeder
             'contracts.view',
             'certificates.view',
             'warnings.view',
+            'bpjs.view',
         ]);
 
         $pengguna = Role::findOrCreate('Pengguna', 'web');

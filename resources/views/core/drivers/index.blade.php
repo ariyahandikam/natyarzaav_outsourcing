@@ -20,6 +20,13 @@
             <option value="2" @selected(request('warning_level') === '2')>SP 2 Aktif</option>
             <option value="3" @selected(request('warning_level') === '3')>SP 3 Aktif</option>
         </select>
+        <select name="bpjs_filter" class="form-select form-select-sm" style="width: 175px;">
+            <option value="">Semua Status BPJS</option>
+            <option value="complete" @selected(request('bpjs_filter') === 'complete')>BPJS Lengkap</option>
+            <option value="incomplete" @selected(request('bpjs_filter') === 'incomplete')>BPJS Belum Lengkap</option>
+            <option value="health_unregistered" @selected(request('bpjs_filter') === 'health_unregistered')>Belum BPJS Kesehatan</option>
+            <option value="employment_unregistered" @selected(request('bpjs_filter') === 'employment_unregistered')>Belum BPJS TK / JKK</option>
+        </select>
         <button type="submit" class="btn btn-sm btn-outline-primary">Cari</button>
         <a href="{{ route('drivers.index') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
     </form>
@@ -46,6 +53,7 @@
                         <th>Lokasi Tugas Aktif</th>
                         <th>Jadwal Kerja Aktif</th>
                         <th>Kontrak &amp; Sertifikat</th>
+                        <th>BPJS (Kes &amp; TK)</th>
                         <th>Peringatan (SP)</th>
                         <th>Wajah</th>
                         <th>Status</th>
@@ -91,6 +99,22 @@
                                 @endif
                             </td>
                             <td class="small">
+                                @php
+                                    $hStat = $drv->bpjsHealthStatus();
+                                    $eStat = $drv->bpjsEmploymentStatus();
+                                @endphp
+                                <div class="mb-1">
+                                    <span class="badge {{ \App\Modules\Core\Models\EmployeeBpjs::statusBadgeClass($hStat) }}" title="BPJS Kesehatan: {{ \App\Modules\Core\Models\EmployeeBpjs::statusLabel($hStat) }}">
+                                        Kes: {{ \App\Modules\Core\Models\EmployeeBpjs::statusShortLabel($hStat) }}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span class="badge {{ \App\Modules\Core\Models\EmployeeBpjs::statusBadgeClass($eStat) }}" title="BPJS Ketenagakerjaan (JKK): {{ \App\Modules\Core\Models\EmployeeBpjs::statusLabel($eStat) }}">
+                                        TK/JKK: {{ \App\Modules\Core\Models\EmployeeBpjs::statusShortLabel($eStat) }}
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="small">
                                 @if($activeSp)
                                     <a href="{{ route('warnings.show', $activeSp) }}" class="badge {{ $activeSp->levelBadgeClass() }} text-decoration-none" title="{{ $activeSp->subject }}">
                                         {{ $activeSp->levelLabel() }}
@@ -116,6 +140,9 @@
                                 <div class="btn-group btn-group-sm">
                                     <a href="{{ route('drivers.show', $drv) }}" class="btn btn-outline-primary">Detail</a>
                                     <a href="{{ route('drivers.edit', $drv) }}" class="btn btn-outline-secondary">Edit</a>
+                                    @can('bpjs.manage')
+                                        <a href="{{ route('bpjs.edit', $drv) }}" class="btn btn-outline-success" title="Atur BPJS Kesehatan &amp; Ketenagakerjaan">BPJS</a>
+                                    @endcan
                                     @can('warnings.manage')
                                         <a href="{{ route('warnings.create', ['user_id' => $drv->id]) }}" class="btn btn-outline-danger" title="Terbitkan Surat Peringatan (SP 1–3)">SP</a>
                                     @endcan

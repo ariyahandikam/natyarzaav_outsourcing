@@ -72,6 +72,7 @@ class WarningController extends Controller
         $selectedUserId = $request->integer('user_id') ?: null;
 
         $employees = User::query()
+            ->operationalEmployees()
             ->with(['category', 'activeWarnings'])
             ->orderBy('name')
             ->get();

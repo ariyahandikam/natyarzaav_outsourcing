@@ -38,6 +38,7 @@ class DriverController extends Controller
                 'approvedFaceProfile',
                 'latestDriverContract.certificate',
                 'activeWarnings',
+                'bpjs',
                 'locationAssignments' => fn ($q) => $q->activeOn($today)->with('location'),
                 'scheduleAssignments' => fn ($q) => $q->activeOn($today)->with('schedule'),
             ]);
@@ -64,6 +65,8 @@ class DriverController extends Controller
                     ->whereDoesntHave('activeWarnings', fn ($wq) => $wq->where('level', '>', $lvl));
             }
         }
+
+        BpjsController::applyBpjsFilter($query, $request->input('bpjs_filter'));
 
         $drivers = $query->orderBy('name')->paginate(15)->withQueryString();
 
@@ -160,6 +163,7 @@ class DriverController extends Controller
             'profile',
             'activeWarnings',
             'warnings.issuer',
+            'bpjs.updatedBy',
             'faceProfiles' => fn ($q) => $q->latest(),
             'driverContracts' => fn ($q) => $q->with('certificate')->latest('effective_from')->latest('id'),
             'driverCertificates' => fn ($q) => $q->latest('issued_at')->latest('id'),

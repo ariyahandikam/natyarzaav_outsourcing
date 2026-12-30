@@ -44,6 +44,67 @@
             </dl>
         </div>
 
+        @if(! $user->isManagementAccount())
+        @can('bpjs.view')
+        @php
+            $uBpjs = $user->bpjs;
+            $uHStat = $user->bpjsHealthStatus();
+            $uEStat = $user->bpjsEmploymentStatus();
+            $uProgs = is_array($uBpjs?->employment_programs) ? $uBpjs->employment_programs : [];
+        @endphp
+        <div class="kb-card p-4 mt-3">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h3 class="h6 fw-semibold mb-0">BPJS Kesehatan &amp; Ketenagakerjaan (JKK)</h3>
+                @can('bpjs.manage')
+                    <a href="{{ route('bpjs.edit', $user) }}" class="btn btn-sm btn-outline-success">
+                        <i class="bi bi-pencil-square me-1"></i> Perbarui BPJS
+                    </a>
+                @endcan
+            </div>
+
+            <div class="row g-3 small">
+                <div class="col-md-6">
+                    <div class="border rounded p-3 h-100 bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold">BPJS Kesehatan</span>
+                            <span class="badge {{ \App\Modules\Core\Models\EmployeeBpjs::statusBadgeClass($uHStat) }}">
+                                {{ \App\Modules\Core\Models\EmployeeBpjs::statusLabel($uHStat) }}
+                            </span>
+                        </div>
+                        <div class="text-muted">No. Kartu: <span class="font-monospace text-dark">{{ $uBpjs?->health_number ?? '—' }}</span></div>
+                        <div class="text-muted">Kelas: <span class="text-dark">{{ $uBpjs?->health_class ?? '—' }}</span> · Aktif: <span class="text-dark">{{ $uBpjs?->health_active_since?->format('d/m/Y') ?? '—' }}</span></div>
+                        @if($uBpjs?->health_card_path)
+                            <div class="mt-2">
+                                <a href="{{ route('bpjs.card', [$user, 'health']) }}" target="_blank" class="btn btn-sm btn-outline-success py-0 px-2">
+                                    <i class="bi bi-card-image me-1"></i>Lihat Kartu
+                                </a>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="border rounded p-3 h-100 bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold">BPJS Ketenagakerjaan (JKK)</span>
+                            <span class="badge {{ \App\Modules\Core\Models\EmployeeBpjs::statusBadgeClass($uEStat) }}">
+                                {{ \App\Modules\Core\Models\EmployeeBpjs::statusLabel($uEStat) }}
+                            </span>
+                        </div>
+                        <div class="text-muted">No. KPJ: <span class="font-monospace text-dark">{{ $uBpjs?->employment_number ?? '—' }}</span></div>
+                        <div class="text-muted">Program: <span class="text-dark">{{ !empty($uProgs) ? implode(', ', $uProgs) : '—' }}</span></div>
+                        @if($uBpjs?->employment_card_path)
+                            <div class="mt-2">
+                                <a href="{{ route('bpjs.card', [$user, 'employment']) }}" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2">
+                                    <i class="bi bi-card-image me-1"></i>Lihat Kartu
+                                </a>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+        @endcan
+
         @can('warnings.view')
         <div class="kb-card p-4 mt-3">
             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -93,6 +154,7 @@
             @endif
         </div>
         @endcan
+        @endif
     </div>
 
     <div class="col-lg-4">
@@ -103,11 +165,19 @@
                 </a>
             @endcan
 
+            @if(! $user->isManagementAccount())
+            @can('bpjs.manage')
+                <a href="{{ route('bpjs.edit', $user) }}" class="btn btn-outline-success btn-sm">
+                    <i class="bi bi-heart-pulse me-1"></i> Atur BPJS (Kesehatan &amp; JKK)
+                </a>
+            @endcan
+
             @can('warnings.manage')
                 <a href="{{ route('warnings.create', ['user_id' => $user->id]) }}" class="btn btn-outline-danger btn-sm">
                     <i class="bi bi-exclamation-triangle me-1"></i> Beri Surat Peringatan (SP)
                 </a>
             @endcan
+            @endif
 
             @if($user->isDriver() && auth()->user()->can('drivers.manage'))
                 <a href="{{ route('drivers.show', $user) }}" class="btn btn-outline-primary btn-sm">
