@@ -15,12 +15,21 @@
                 <span class="h3 fw-bold text-primary mb-0">{{ $remaining }}</span>
                 <span class="small text-muted">sisa dari <strong>{{ $quota }} kali</strong> pengajuan/bulan (terpakai {{ $usedThisMonth }})</span>
             </div>
+            @if(($usedNextMonth ?? 0) > 0)
+                <div class="mt-2">
+                    <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fw-medium px-2 py-1">
+                        <i class="bi bi-calendar-event me-1"></i>
+                        Bulan {{ $nextMonth->copy()->locale('id')->translatedFormat('F Y') }}:
+                        sisa <strong>{{ $remainingNextMonth }} / {{ $quota }}</strong> kali (terpakai {{ $usedNextMonth }})
+                    </span>
+                </div>
+            @endif
             <div class="text-muted mt-1" style="font-size: 0.76rem;">
-                Pengajuan yang ditolak atau dibatalkan otomatis mengembalikan kuota Anda.
+                Kuota dihitung sesuai <strong>bulan tanggal izin</strong>. Pengajuan yang ditolak atau dibatalkan otomatis mengembalikan kuota.
             </div>
         </div>
         <div>
-            <a href="{{ route('leaves.mine.create') }}" class="btn btn-primary fw-semibold px-4 {{ $remaining <= 0 ? 'disabled' : '' }}" @if($remaining <= 0) aria-disabled="true" @endif>
+            <a href="{{ route('leaves.mine.create') }}" class="btn btn-primary fw-semibold px-4">
                 <i class="bi bi-plus-circle me-1"></i> Ajukan Izin / Cuti
             </a>
         </div>

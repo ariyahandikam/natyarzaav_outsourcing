@@ -24,9 +24,12 @@ class LeaveRequestController extends Controller
     {
         $user = $request->user();
         $now = now();
+        $nextMonth = $now->copy()->addMonthNoOverflow();
         $quota = LeaveRequest::monthlyQuota();
         $usedThisMonth = LeaveRequest::usedQuotaForMonth($user->id, (int) $now->year, (int) $now->month);
         $remaining = max(0, $quota - $usedThisMonth);
+        $usedNextMonth = LeaveRequest::usedQuotaForMonth($user->id, (int) $nextMonth->year, (int) $nextMonth->month);
+        $remainingNextMonth = max(0, $quota - $usedNextMonth);
 
         $leaves = LeaveRequest::query()
             ->with('decider')
@@ -34,7 +37,15 @@ class LeaveRequestController extends Controller
             ->latest('created_at')
             ->paginate(15);
 
-        return view('core.leaves.mine', compact('leaves', 'quota', 'usedThisMonth', 'remaining'));
+        return view('core.leaves.mine', compact(
+            'leaves',
+            'quota',
+            'usedThisMonth',
+            'remaining',
+            'nextMonth',
+            'usedNextMonth',
+            'remainingNextMonth'
+        ));
     }
 
     public function createSelf(Request $request): View

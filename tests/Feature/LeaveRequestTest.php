@@ -246,5 +246,12 @@ class LeaveRequestTest extends TestCase
             ->get(route('leaves.admin.show', $crossMonth))
             ->assertOk()
             ->assertSee('Tgl Pengajuan Dibuat');
+
+        // 13. Di halaman driver /izin-cuti tampil badge info kuota bulan depan saat ada pengajuan untuk bulan depan
+        $this->actingAs($this->otherDriver)
+            ->get(route('leaves.mine'))
+            ->assertOk()
+            ->assertSee(now()->addMonthNoOverflow()->copy()->locale('id')->translatedFormat('F Y'))
+            ->assertSee('terpakai 1');
     }
 }
