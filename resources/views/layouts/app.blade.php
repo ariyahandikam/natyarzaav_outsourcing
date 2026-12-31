@@ -286,6 +286,14 @@
             </div>
 
             <div class="d-flex align-items-center gap-2 gap-sm-3">
+                <a href="{{ route('notifications.index') }}" class="btn btn-sm btn-light border position-relative d-inline-flex align-items-center justify-content-center" style="width: 34px; height: 34px;" aria-label="Notifikasi" title="Notifikasi">
+                    <i class="bi {{ ($unreadNotificationsCount ?? 0) > 0 ? 'bi-bell-fill text-primary' : 'bi-bell text-secondary' }}"></i>
+                    @if(($unreadNotificationsCount ?? 0) > 0)
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.62rem; padding: 0.2em 0.45em;" data-kb-notif-badge>
+                            {{ $unreadNotificationsCount > 99 ? '99+' : $unreadNotificationsCount }}
+                        </span>
+                    @endif
+                </a>
                 @if(($pendingLeavesCount ?? 0) > 0)
                     <a href="{{ route('leaves.admin.index', ['status' => 'pending', 'month' => '']) }}" class="btn btn-sm btn-warning text-dark d-inline-flex align-items-center gap-1 fw-semibold" title="{{ $pendingLeavesCount }} pengajuan izin/cuti menunggu persetujuan">
                         <i class="bi bi-calendar2-minus"></i>
@@ -572,5 +580,50 @@
 @endif
 
 @stack('scripts')
+<script>
+    // Registrasi token Push Notification (FCM) otomatis saat dibuka di APK Android
+    (function () {
+        window.__kbOpenNotificationUrl = function (targetUrl) {
+            if (typeof targetUrl === 'string' && targetUrl.startsWith('/')) {
+                window.location.href = targetUrl;
+            } else if (typeof targetUrl === 'string' && targetUrl.startsWith(window.location.origin)) {
+                window.location.href = targetUrl;
+            }
+        };
+
+        const registerToken = async () => {
+            if (!window.flutter_inappwebview || typeof window.flutter_inappwebview.callHandler !== 'function') {
+                return;
+            }
+            if (sessionStorage.getItem('kb_fcm_registered') === '1') {
+                return;
+            }
+            try {
+                const res = await window.flutter_inappwebview.callHandler('getFcmToken');
+                if (!res || !res.token) return;
+                const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+                const resp = await fetch('{{ route('notifications.device-token.store') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrf,
+                    },
+                    body: JSON.stringify({
+                        token: String(res.token),
+                        platform: String(res.platform || 'android'),
+                        app_version: String(res.app_version || ''),
+                    }),
+                });
+                if (resp.ok) {
+                    sessionStorage.setItem('kb_fcm_registered', '1');
+                }
+            } catch (e) {}
+        };
+
+        window.addEventListener('flutterInAppWebViewPlatformReady', registerToken);
+        setTimeout(registerToken, 1200);
+    })();
+</script>
 </body>
 </html>

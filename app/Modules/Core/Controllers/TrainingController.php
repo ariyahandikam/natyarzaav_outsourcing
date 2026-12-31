@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Core\Models\TrainingAttendance;
 use App\Modules\Core\Models\TrainingSession;
+use App\Modules\Core\Services\NotificationService;
 use App\Modules\Recruitment\Services\QrCodeService;
 use App\Support\AuditLogger;
 use App\Support\ExcelExporter;
@@ -265,6 +266,17 @@ class TrainingController extends Controller
             'code' => $training->code,
             'status' => $newStatus,
         ]);
+
+        if ($oldStatus !== 'ongoing' && $newStatus === 'ongoing') {
+            NotificationService::sendToAllActiveDrivers(
+                'training',
+                'Absensi Bimtek Dibuka',
+                "Kegiatan \"{$training->title}\" sedang berlangsung. Ketuk untuk scan QR / isi kode kehadiran.",
+                route('trainings.mine'),
+                'bi-mortarboard-fill',
+                'success'
+            );
+        }
 
         return back()->with('success', "Status kegiatan diperbarui menjadi: {$training->statusLabel()}.");
     }

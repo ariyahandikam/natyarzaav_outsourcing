@@ -5,6 +5,7 @@ namespace App\Modules\Core\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Core\Models\LeaveRequest;
+use App\Modules\Core\Services\NotificationService;
 use App\Modules\Core\Services\PrivateFileService;
 use App\Support\AuditLogger;
 use App\Support\ExcelExporter;
@@ -353,6 +354,16 @@ class LeaveRequestController extends Controller
             'decision_note' => $leave->decision_note,
         ]);
 
+        NotificationService::sendToUser(
+            $leave->user_id,
+            'leave',
+            "Pengajuan {$leave->typeLabel()} Disetujui",
+            "Pengajuan {$leave->request_number} ({$leave->formattedDateRange()}) telah disetujui Admin.",
+            route('leaves.mine.show', $leave),
+            'bi-calendar2-check-fill',
+            'success'
+        );
+
         return back()->with('success', "Pengajuan {$leave->request_number} berhasil DISETUJUI. Absensi driver otomatis dikunci pada tanggal tersebut.");
     }
 
@@ -380,6 +391,16 @@ class LeaveRequestController extends Controller
             'decision_note' => $leave->decision_note,
         ]);
 
+        NotificationService::sendToUser(
+            $leave->user_id,
+            'leave',
+            "Pengajuan {$leave->typeLabel()} Ditolak",
+            "Pengajuan {$leave->request_number} ditolak: {$leave->decision_note}",
+            route('leaves.mine.show', $leave),
+            'bi-calendar2-x-fill',
+            'danger'
+        );
+
         return back()->with('success', "Pengajuan {$leave->request_number} telah ditolak. Kuota bulanan driver kembali tersedia.");
     }
 
@@ -406,6 +427,16 @@ class LeaveRequestController extends Controller
             'status' => 'cancelled',
             'decision_note' => $leave->decision_note,
         ]);
+
+        NotificationService::sendToUser(
+            $leave->user_id,
+            'leave',
+            "Izin/Cuti {$leave->request_number} Dibatalkan",
+            "Admin membatalkan izin/cuti ({$leave->formattedDateRange()}). Absensi aktif kembali & kuota dipulihkan.",
+            route('leaves.mine.show', $leave),
+            'bi-arrow-counterclockwise',
+            'warning'
+        );
 
         return back()->with('success', "Izin/Cuti {$leave->request_number} berhasil dibatalkan. Tombol absensi driver aktif kembali dan kuota bulanan dipulihkan.");
     }

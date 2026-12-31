@@ -5,6 +5,7 @@ namespace App\Modules\Core\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Core\Models\EmployeeWarning;
+use App\Modules\Core\Services\NotificationService;
 use App\Modules\Core\Services\PrivateFileService;
 use App\Modules\Core\Services\WarningLetterService;
 use App\Support\SettingsRepository;
@@ -124,6 +125,16 @@ class WarningController extends Controller
 
         $targetUser = User::findOrFail($validated['user_id']);
         $warning = $service->issue($targetUser, $validated, $request->user(), $request->file('evidence'));
+
+        NotificationService::sendToUser(
+            $targetUser,
+            'warning',
+            $warning->levelFullLabel() . ' Diterbitkan',
+            "{$warning->subject} (berlaku s/d {$warning->valid_until->format('d/m/Y')}).",
+            route('warnings.mine'),
+            'bi-exclamation-triangle-fill',
+            'danger'
+        );
 
         return redirect()
             ->route('warnings.show', $warning)

@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Modules\Core\Models\AccidentCase;
 use App\Modules\Core\Models\AccidentCostItem;
 use App\Modules\Core\Models\AccidentRepayment;
+use App\Modules\Core\Services\NotificationService;
 use App\Modules\Core\Services\PrivateFileService;
 use App\Support\AuditLogger;
 use App\Support\ExcelExporter;
@@ -405,6 +406,16 @@ class AccidentCaseController extends Controller
             'advance_amount' => $accident->advance_amount,
             'advance_status' => $accident->advance_status,
         ]);
+
+        NotificationService::sendToUser(
+            $accident->user_id,
+            'kasuistis',
+            'Update Pembiayaan Kasuistis',
+            "Skema pembiayaan kasus {$accident->case_number} telah diperbarui oleh Admin.",
+            route('kasuistis.mine.show', $accident),
+            'bi-car-front-fill',
+            'warning'
+        );
 
         return redirect()
             ->to(route('kasuistis.show', $accident).'#bagian-pembiayaan')

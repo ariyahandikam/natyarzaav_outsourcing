@@ -10,6 +10,7 @@ use App\Modules\Core\Controllers\DriverController;
 use App\Modules\Core\Controllers\EquipmentController;
 use App\Modules\Core\Controllers\HelpdeskController;
 use App\Modules\Core\Controllers\LeaveRequestController;
+use App\Modules\Core\Controllers\NotificationController;
 use App\Modules\Core\Controllers\ProfileController;
 use App\Modules\Core\Controllers\RegistrationController;
 use App\Modules\Core\Controllers\RoleController;
@@ -223,6 +224,14 @@ Route::middleware(['web', 'auth', 'active.user'])->group(function () {
             Route::post('/{leave}/tolak', [LeaveRequestController::class, 'reject'])->whereNumber('leave')->middleware('permission:leaves.manage')->name('reject');
             Route::post('/{leave}/batalkan', [LeaveRequestController::class, 'revoke'])->whereNumber('leave')->middleware('permission:leaves.manage')->name('revoke');
             Route::get('/{leave}/lampiran', [LeaveRequestController::class, 'streamAttachment'])->whereNumber('leave')->name('attachment');
+        });
+
+        // Notifikasi Driver & Registrasi Token Push FCM
+        Route::prefix('notifikasi')->name('notifications.')->group(function () {
+            Route::get('/', [NotificationController::class, 'index'])->name('index');
+            Route::get('/{notification}/buka', [NotificationController::class, 'open'])->whereNumber('notification')->name('open');
+            Route::post('/baca-semua', [NotificationController::class, 'markAllRead'])->name('read-all');
+            Route::post('/device-token', [NotificationController::class, 'registerDeviceToken'])->name('device-token.store');
         });
 
         // Manajemen Role

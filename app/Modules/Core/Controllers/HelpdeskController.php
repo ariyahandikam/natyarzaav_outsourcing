@@ -5,6 +5,7 @@ namespace App\Modules\Core\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Core\Models\DriverTicket;
+use App\Modules\Core\Services\NotificationService;
 use App\Modules\Core\Services\PrivateFileService;
 use App\Support\AuditLogger;
 use App\Support\ExcelExporter;
@@ -212,6 +213,18 @@ class HelpdeskController extends Controller
             'priority' => $ticket->priority,
         ]);
 
+        if ($oldStatus !== $ticket->status) {
+            NotificationService::sendToUser(
+                $ticket->user_id,
+                'helpdesk',
+                "Status Helpdesk: {$ticket->statusLabel()}",
+                "Laporan \"{$ticket->subject}\" ({$ticket->ticket_number}) diperbarui ke status {$ticket->statusLabel()}.",
+                route('helpdesk.mine.show', $ticket),
+                'bi-headset',
+                $ticket->status === 'resolved' ? 'success' : 'info'
+            );
+        }
+
         return redirect()
             ->route('helpdesk.show', $ticket)
             ->with('success', 'Status dan tindak lanjut laporan berhasil diperbarui.');
@@ -257,6 +270,16 @@ class HelpdeskController extends Controller
         AuditLogger::log('core', 'helpdesk.replied', $ticket, null, [
             'status' => $ticket->status,
         ]);
+
+        NotificationService::sendToUser(
+            $ticket->user_id,
+            'helpdesk',
+            'Balasan Baru dari Admin Helpdesk',
+            mb_substr("{$ticket->subject}: {$validated['message']}", 0, 180),
+            route('helpdesk.mine.show', $ticket),
+            'bi-chat-left-text-fill',
+            'info'
+        );
 
         return redirect()
             ->to(route('helpdesk.show', $ticket).'#bagian-tanggapan')

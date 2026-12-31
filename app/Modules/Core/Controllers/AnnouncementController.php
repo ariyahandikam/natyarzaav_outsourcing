@@ -4,6 +4,7 @@ namespace App\Modules\Core\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Core\Models\Announcement;
+use App\Modules\Core\Services\NotificationService;
 use App\Modules\Core\Services\PrivateFileService;
 use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
@@ -102,6 +103,17 @@ class AnnouncementController extends Controller
             'is_pinned' => $announcement->is_pinned,
         ]);
 
+        if ($announcement->status === 'published') {
+            NotificationService::sendToAllActiveDrivers(
+                'announcement',
+                $announcement->categoryLabel() . ': ' . $announcement->title,
+                $announcement->excerpt(140),
+                route('announcements.show', $announcement),
+                $announcement->categoryIcon(),
+                $announcement->category === 'penting' ? 'danger' : 'primary'
+            );
+        }
+
         return redirect()
             ->route('announcements.admin.index')
             ->with('success', "Berita & Acara \"{$announcement->title}\" berhasil disimpan.");
@@ -166,7 +178,19 @@ class AnnouncementController extends Controller
             $data['attachment_name'] = $stored['original_name'];
         }
 
+        $wasDraft = $announcement->status !== 'published';
         $announcement->update($data);
+
+        if ($wasDraft && $announcement->status === 'published') {
+            NotificationService::sendToAllActiveDrivers(
+                'announcement',
+                $announcement->categoryLabel() . ': ' . $announcement->title,
+                $announcement->excerpt(140),
+                route('announcements.show', $announcement),
+                $announcement->categoryIcon(),
+                $announcement->category === 'penting' ? 'danger' : 'primary'
+            );
+        }
 
         AuditLogger::log('core', 'announcement.updated', $announcement, $old, $announcement->only(['title', 'category', 'status', 'is_pinned']));
 

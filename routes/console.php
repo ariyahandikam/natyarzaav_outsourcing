@@ -19,3 +19,4 @@ Artisan::command('attendance:cleanup-expired', function () {
 
 Schedule::command('attendance:mark-incomplete')->dailyAt('00:15');
 Schedule::command('attendance:cleanup-expired')->hourly();
+Schedule::command('attendance:send-reminders --minutes=15')->everyFiveMinutes()->withoutOverlapping();

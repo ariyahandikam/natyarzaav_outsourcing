@@ -43,4 +43,10 @@ return [
         'timeout' => (int) env('RECAPTCHA_TIMEOUT', 5),
     ],
 
+    'firebase' => [
+        'enabled' => filter_var(env('FCM_ENABLED', false), FILTER_VALIDATE_BOOL),
+        'project_id' => (string) env('FCM_PROJECT_ID', ''),
+        'credentials_path' => (string) env('FCM_CREDENTIALS_PATH', storage_path('app/firebase-credentials.json')),
+    ],
+
 ];
