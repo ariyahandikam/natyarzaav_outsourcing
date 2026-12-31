@@ -2,7 +2,81 @@
 
 @section('title', 'Absensi Driver')
 @section('page_title', 'Absensi')
-@section('page_subtitle', 'Cek lokasi lalu foto wajah')
+@section('page_subtitle', 'Verifikasi lokasi & wajah')
+
+@push('styles')
+<style>
+    .kb-att-wrap {
+        max-width: 520px;
+        margin: 0 auto;
+    }
+    .kb-att-hero {
+        background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+        color: #ffffff;
+        border-radius: 18px;
+        padding: 1.1rem 1.2rem;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+        margin-bottom: 1rem;
+    }
+    .kb-att-hero .kb-att-meta {
+        font-size: 0.84rem;
+        color: #cbd5e1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 0.65rem;
+    }
+    .kb-att-hero [data-kb-countdown] {
+        color: #0f172a;
+    }
+    .kb-att-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 1.15rem;
+        box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+        margin-bottom: 1rem;
+    }
+    .kb-att-steps {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding-bottom: 0.85rem;
+        margin-bottom: 0.9rem;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 0.85rem;
+    }
+    .kb-att-status-icon {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin-bottom: 0.85rem;
+    }
+    .kb-att-card .kb-camera-stage {
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.12);
+    }
+    .kb-att-btn-main {
+        min-height: 54px;
+        border-radius: 14px;
+        font-size: 1.02rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    .kb-att-alert {
+        border-radius: 12px;
+        font-size: 0.88rem;
+    }
+</style>
+@endpush
 
 @section('content')
 @php
@@ -30,207 +104,212 @@
     }
 @endphp
 
-<div class="row g-3 justify-content-center">
-    <div class="col-lg-6">
-        {{-- Kartu Ringkas Status Driver --}}
-        <div class="kb-card p-3 mb-3">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <div>
-                    <div class="fw-bold">{{ $user->name }}</div>
-                    <div class="small text-muted">
-                        @if($activeLocations->isNotEmpty())
-                            <i class="bi bi-geo-alt-fill text-primary"></i>
-                            {{ $activeLocations->first()->location?->name }}
-                            @if($activeLocations->count() > 1) +{{ $activeLocations->count() - 1 }} lokasi @endif
-                        @else
-                            <span class="text-danger"><i class="bi bi-geo-alt"></i> Belum ada lokasi tugas</span>
-                        @endif
-
-                        @if($todaySch && $todaySch['is_working_day'])
-                            · <i class="bi bi-clock"></i> {{ $todaySch['start_time'] }}–{{ $todaySch['end_time'] ?? '-' }}
-                        @elseif($todaySch && ! $todaySch['is_working_day'])
-                            · <span class="text-success">Hari Libur</span>
-                        @endif
-                    </div>
-                </div>
-                <div>
-                    @if($statusInfo['action'] === 'check_in')
-                        <span class="badge bg-primary">Masuk</span>
-                    @elseif($statusInfo['action'] === 'waiting_checkin')
-                        <span class="badge bg-secondary">Belum Buka</span>
-                    @elseif($statusInfo['action'] === 'check_out')
-                        <span class="badge bg-warning text-dark">Pulang</span>
-                    @elseif($statusInfo['action'] === 'waiting_checkout')
-                        <span class="badge bg-info text-dark">Tunggu Pulang</span>
-                    @elseif($statusInfo['action'] === 'blocked')
-                        <span class="badge bg-danger">Terkunci</span>
+<div class="kb-att-wrap">
+    {{-- Header Status Ringkas --}}
+    <div class="kb-att-hero">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+            <div style="min-width: 0; flex: 1 1 0%;">
+                <div class="fw-bold fs-6 text-truncate">{{ $user->name }}</div>
+                <div class="kb-att-meta mt-1">
+                    @if($activeLocations->isNotEmpty())
+                        <span>
+                            <i class="bi bi-geo-alt-fill text-info me-1"></i>{{ $activeLocations->first()->location?->name }}
+                            @if($activeLocations->count() > 1) +{{ $activeLocations->count() - 1 }} @endif
+                        </span>
                     @else
-                        <span class="badge bg-success">Selesai</span>
+                        <span class="text-warning"><i class="bi bi-geo-alt me-1"></i>Belum ada lokasi</span>
+                    @endif
+
+                    @if($todaySch && $todaySch['is_working_day'])
+                        <span><i class="bi bi-clock me-1 text-info"></i>{{ $todaySch['start_time'] }}–{{ $todaySch['end_time'] ?? '-' }} WIB</span>
+                    @elseif($todaySch && ! $todaySch['is_working_day'])
+                        <span class="text-success-emphasis badge bg-success-subtle">Hari Libur</span>
                     @endif
                 </div>
             </div>
+            <div class="flex-shrink-0">
+                @if($statusInfo['action'] === 'check_in')
+                    <span class="badge bg-light text-primary rounded-pill px-3 py-2 fw-semibold">Absen Masuk</span>
+                @elseif($statusInfo['action'] === 'waiting_checkin')
+                    <span class="badge bg-secondary rounded-pill px-3 py-2">Belum Buka</span>
+                @elseif($statusInfo['action'] === 'check_out')
+                    <span class="badge bg-warning text-dark rounded-pill px-3 py-2 fw-semibold">Absen Pulang</span>
+                @elseif($statusInfo['action'] === 'waiting_checkout')
+                    <span class="badge bg-info text-dark rounded-pill px-3 py-2">Tunggu Pulang</span>
+                @elseif($statusInfo['action'] === 'on_leave')
+                    <span class="badge bg-info text-dark rounded-pill px-3 py-2">{{ $statusInfo['active_leave']?->typeLabel() ?? 'Izin / Cuti' }}</span>
+                @elseif($statusInfo['action'] === 'blocked')
+                    <span class="badge bg-danger rounded-pill px-3 py-2">Terkunci</span>
+                @else
+                    <span class="badge bg-success rounded-pill px-3 py-2">Selesai</span>
+                @endif
+            </div>
+        </div>
 
-            @if($statusInfo['open_session'])
-                <div class="small text-primary mb-2">
-                    <i class="bi bi-check-circle-fill me-1"></i>
-                    Masuk pukul <strong>{{ $statusInfo['open_session']->check_in_at->format('H:i') }} WIB</strong>
-                </div>
-            @endif
+        @if($statusInfo['open_session'])
+            <div class="small mt-2 pt-2 border-top border-white border-opacity-15" style="color: #99f6e4;">
+                <i class="bi bi-check-circle-fill me-1"></i>
+                Masuk pukul <strong>{{ $statusInfo['open_session']->check_in_at->format('H:i') }} WIB</strong>
+            </div>
+        @endif
 
-            @if(! empty($statusInfo['schedule']))
+        @if(! empty($statusInfo['schedule']))
+            <div class="mt-2">
                 @include('attendance.partials.schedule-countdown', [
                     'countdown' => $statusInfo['schedule']->countdownPayload($statusInfo['action'], $statusInfo['open_session'] ?? null),
                 ])
-            @endif
-
-            {{-- Hanya munculkan peringatan bila ada tindakan penting --}}
-            @if($hasContractIssue)
-                <div class="alert {{ ! ($ce['eligible'] ?? true) ? 'alert-danger' : 'alert-warning' }} py-2 px-3 small mb-2">
-                    {{ $ce['message'] }}
-                    <a href="{{ route('recruitment.certificates.mine') }}" class="alert-link ms-1">Cek Kontrak</a>
-                </div>
-            @endif
-
-            @if(! empty($statusInfo['early_checkout_notice']))
-                <div class="alert alert-warning py-2 px-3 small mb-2">
-                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
-                    Pulang sebelum jam jadwal — akan ditinjau Admin.
-                </div>
-            @endif
-
-            @if(! $user->approvedFaceProfile)
-                <div class="alert alert-info py-2 px-3 small mb-0 d-flex justify-content-between align-items-center gap-2">
-                    <span>Wajah belum terdaftar / disetujui.</span>
-                    <a href="{{ route('attendance.face.enroll') }}" class="btn btn-sm btn-primary text-nowrap">Daftar Wajah</a>
-                </div>
-            @endif
-
-            @if(! ($faceHealth['online'] ?? false))
-                <div class="alert alert-danger py-2 px-3 small mb-0 mt-2">
-                    <i class="bi bi-wifi-off me-1"></i> Layanan verifikasi wajah sedang tidak aktif.
-                </div>
-            @endif
-        </div>
-
-        {{-- Kartu Aksi Utama --}}
-        <div class="kb-card p-3 p-sm-4 mb-3">
-            @if($statusInfo['action'] === 'completed')
-                <div class="text-center py-2">
-                    <i class="bi bi-check-circle-fill text-success fs-1 d-block mb-2"></i>
-                    <div class="fw-bold fs-6 mb-1">Absensi Hari Ini Selesai</div>
-                    <div class="small text-muted">Terima kasih, sesi absensi Anda hari ini sudah lengkap.</div>
-                </div>
-            @elseif($lockReason !== null)
-                <div class="text-center py-2">
-                    <i class="bi {{ $statusInfo['action'] === 'on_leave' ? 'bi-calendar2-check text-primary' : (in_array($statusInfo['action'], ['waiting_checkin', 'waiting_checkout'], true) ? 'bi-clock-history text-primary' : 'bi-lock-fill text-secondary') }} fs-1 d-block mb-2"></i>
-                    <div class="fw-bold fs-6 mb-1">
-                        @if($statusInfo['action'] === 'on_leave')
-                            Sedang {{ $statusInfo['active_leave']?->typeLabel() ?? 'Izin / Cuti' }}
-                        @elseif($statusInfo['action'] === 'waiting_checkin')
-                            Masuk Dibuka {{ $statusInfo['opens_at']?->format('H:i') ?? '' }} WIB
-                        @elseif($statusInfo['action'] === 'waiting_checkout')
-                            Pulang Dibuka {{ $statusInfo['opens_at']?->format('H:i') ?? '' }} WIB
-                        @elseif($statusInfo['action'] === 'blocked')
-                            Absensi Terkunci
-                        @else
-                            Belum Dapat Absen
-                        @endif
-                    </div>
-                    <div class="small text-muted px-2">{{ $lockReason }}</div>
-                    @if($statusInfo['action'] === 'on_leave' && ! empty($statusInfo['active_leave']))
-                        <a href="{{ route('leaves.mine.show', $statusInfo['active_leave']) }}" class="btn btn-sm btn-outline-primary mt-3">
-                            <i class="bi bi-file-text me-1"></i> Lihat Detail {{ $statusInfo['active_leave']->typeLabel() }}
-                        </a>
-                    @endif
-                </div>
-            @else
-                <div class="d-flex justify-content-between align-items-center small mb-3 pb-2 border-bottom">
-                    <span class="fw-semibold text-primary" id="stepPill1">
-                        <span class="badge rounded-pill bg-primary me-1">1</span> Cek Lokasi
-                    </span>
-                    <i class="bi bi-chevron-right text-muted"></i>
-                    <span class="text-muted" id="stepPill2">
-                        <span class="badge rounded-pill bg-secondary me-1" id="faceBadge">2</span> Foto Wajah
-                    </span>
-                    <span class="ms-auto text-muted" id="challengeTimer"></span>
-                </div>
-
-                {{-- Status Aplikasi Android (Anti-Fake-GPS) --}}
-                <div id="nativeAppBadge" class="d-none mb-2">
-                    <span class="badge bg-success-subtle text-success border border-success-subtle">
-                        <i class="bi bi-shield-check me-1"></i>Aplikasi Android · Anti-Fake-GPS Aktif
-                    </span>
-                </div>
-
-                {{-- Status GPS (otomatis jalan begitu halaman dibuka) --}}
-                <div id="gpsStatusBox" class="alert alert-info py-2 px-3 small mb-3">
-                    <span class="spinner-border spinner-border-sm me-2"></span>Mengecek lokasi GPS...
-                </div>
-
-                <div class="d-grid gap-2">
-                    <button type="button" id="btnRetryGps" class="btn btn-warning d-none">
-                        <i class="bi bi-arrow-clockwise me-1"></i> Cek Ulang Lokasi
-                    </button>
-                </div>
-
-                {{-- Tahap 2: Kamera & Verifikasi Wajah (otomatis terbuka setelah GPS lolos) --}}
-                <div id="faceStepCard" class="d-none mt-3 pt-3 border-top">
-                    <div id="challengeInstructions" class="small fw-medium text-center text-primary mb-2"></div>
-
-                    <div class="kb-camera-stage mb-3 position-relative">
-                        <video id="attVideo" autoplay playsinline muted></video>
-                        <div class="kb-face-oval" id="faceOvalGuide"></div>
-                        <div id="faceGuideBanner" class="position-absolute bottom-0 start-50 translate-middle-x mb-2 px-3 py-1 rounded-pill bg-dark bg-opacity-75 text-white small fw-semibold text-center d-none" style="z-index: 5; max-width: 92%; white-space: nowrap;"></div>
-                    </div>
-                    <canvas id="attCanvas" class="d-none" width="640" height="480"></canvas>
-
-                    <div class="d-grid gap-2">
-                        <button type="button" id="btnEnableCamera" class="btn btn-primary btn-lg d-none">
-                            <i class="bi bi-camera-video-fill me-1"></i> Aktifkan Kamera
-                        </button>
-                        <button type="button" id="btnCaptureSubmit" class="btn btn-success btn-lg" disabled>
-                            <i class="bi bi-camera-fill me-1"></i>
-                            {{ $statusInfo['action'] === 'check_out' ? 'Foto Wajah & Pulang' : 'Foto Wajah & Masuk' }}
-                        </button>
-                        <button type="button" id="btnRetryFace" class="btn btn-outline-primary d-none">
-                            <i class="bi bi-arrow-clockwise me-1"></i> Coba Ulang Foto Wajah
-                        </button>
-                    </div>
-
-                    <div id="submitResultBox" class="mt-3"></div>
-                </div>
-            @endif
-        </div>
-
-        {{-- Riwayat Hari Ini (hanya tampil jika sudah ada sesi hari ini) --}}
-        @if($todaySessions->isNotEmpty())
-            <div class="kb-card p-3 mb-2">
-                <div class="small fw-semibold text-muted mb-2">Catatan Hari Ini</div>
-                <ul class="list-group list-group-flush small">
-                    @foreach($todaySessions as $s)
-                        <li class="list-group-item px-0 py-1 d-flex justify-content-between align-items-center">
-                            <div>
-                                <strong>{{ $s->check_in_at->format('H:i') }}</strong>
-                                @if($s->check_out_at)
-                                    – <strong>{{ $s->check_out_at->format('H:i') }}</strong> WIB
-                                @else
-                                    WIB · <em>Sedang bertugas</em>
-                                @endif
-                            </div>
-                            <div>@include('attendance.partials.session-badges', ['session' => $s])</div>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-        @if(! config('kobanter.face_service.poc_approved'))
-            <div class="text-center text-muted mb-2" style="font-size: 0.72rem;">
-                <i class="bi bi-info-circle me-1"></i>Face Recognition tahap Proof of Concept (PoC)
-                · {{ ($faceHealth['online'] ?? false) ? 'Terhubung' : 'Offline' }}
             </div>
         @endif
     </div>
+
+    {{-- Peringatan Penting (hanya muncul bila perlu tindakan) --}}
+    @if($hasContractIssue)
+        <div class="alert {{ ! ($ce['eligible'] ?? true) ? 'alert-danger' : 'alert-warning' }} kb-att-alert py-2 px-3 mb-3">
+            {{ $ce['message'] }}
+            <a href="{{ route('recruitment.certificates.mine') }}" class="alert-link ms-1">Cek Kontrak</a>
+        </div>
+    @endif
+
+    @if(! empty($statusInfo['early_checkout_notice']))
+        <div class="alert alert-warning kb-att-alert py-2 px-3 mb-3">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            Pulang sebelum jam jadwal — akan ditinjau Admin.
+        </div>
+    @endif
+
+    @if(! $user->approvedFaceProfile)
+        <div class="alert alert-info kb-att-alert py-2 px-3 mb-3 d-flex justify-content-between align-items-center gap-2">
+            <span>Wajah belum terdaftar / disetujui.</span>
+            <a href="{{ route('attendance.face.enroll') }}" class="btn btn-sm btn-primary text-nowrap rounded-pill px-3">Daftar Wajah</a>
+        </div>
+    @endif
+
+    @if(! ($faceHealth['online'] ?? false))
+        <div class="alert alert-danger kb-att-alert py-2 px-3 mb-3">
+            <i class="bi bi-wifi-off me-1"></i> Layanan verifikasi wajah sedang tidak aktif.
+        </div>
+    @endif
+
+    {{-- Kartu Utama Aksi Absensi --}}
+    <div class="kb-att-card">
+        @if($statusInfo['action'] === 'completed')
+            <div class="text-center py-3">
+                <span class="kb-att-status-icon bg-success bg-opacity-10 text-success">
+                    <i class="bi bi-check-circle-fill"></i>
+                </span>
+                <div class="fw-bold fs-5 mb-1 text-dark">Absensi Hari Ini Selesai</div>
+                <div class="small text-muted mb-3">Terima kasih, sesi absensi Anda hari ini sudah lengkap.</div>
+                <a href="{{ route('attendance.history.index') }}" class="btn btn-outline-primary btn-sm rounded-pill px-4">
+                    <i class="bi bi-clock-history me-1"></i> Lihat Riwayat
+                </a>
+            </div>
+        @elseif($lockReason !== null)
+            <div class="text-center py-3">
+                <span class="kb-att-status-icon {{ $statusInfo['action'] === 'on_leave' ? 'bg-primary bg-opacity-10 text-primary' : (in_array($statusInfo['action'], ['waiting_checkin', 'waiting_checkout'], true) ? 'bg-info bg-opacity-10 text-info' : 'bg-secondary bg-opacity-10 text-secondary') }}">
+                    <i class="bi {{ $statusInfo['action'] === 'on_leave' ? 'bi-calendar2-check-fill' : (in_array($statusInfo['action'], ['waiting_checkin', 'waiting_checkout'], true) ? 'bi-clock-history' : 'bi-lock-fill') }}"></i>
+                </span>
+                <div class="fw-bold fs-5 mb-1 text-dark">
+                    @if($statusInfo['action'] === 'on_leave')
+                        Sedang {{ $statusInfo['active_leave']?->typeLabel() ?? 'Izin / Cuti' }}
+                    @elseif($statusInfo['action'] === 'waiting_checkin')
+                        Masuk Dibuka {{ $statusInfo['opens_at']?->format('H:i') ?? '' }} WIB
+                    @elseif($statusInfo['action'] === 'waiting_checkout')
+                        Pulang Dibuka {{ $statusInfo['opens_at']?->format('H:i') ?? '' }} WIB
+                    @elseif($statusInfo['action'] === 'blocked')
+                        Absensi Terkunci
+                    @else
+                        Belum Dapat Absen
+                    @endif
+                </div>
+                <div class="small text-muted px-2">{{ $lockReason }}</div>
+                @if($statusInfo['action'] === 'on_leave' && ! empty($statusInfo['active_leave']))
+                    <a href="{{ route('leaves.mine.show', $statusInfo['active_leave']) }}" class="btn btn-outline-primary btn-sm rounded-pill px-4 mt-3">
+                        <i class="bi bi-file-text me-1"></i> Lihat Detail {{ $statusInfo['active_leave']->typeLabel() }}
+                    </a>
+                @endif
+            </div>
+        @else
+            {{-- Stepper 2 Langkah Ringkas --}}
+            <div class="kb-att-steps">
+                <span class="fw-semibold text-primary" id="stepPill1">
+                    <span class="badge rounded-pill bg-primary me-1">1</span> Lokasi
+                </span>
+                <i class="bi bi-chevron-right text-muted"></i>
+                <span class="text-muted" id="stepPill2">
+                    <span class="badge rounded-pill bg-secondary me-1" id="faceBadge">2</span> Wajah
+                </span>
+                <span class="ms-auto badge bg-light text-muted border fw-medium" id="challengeTimer"></span>
+            </div>
+
+            {{-- Badge APK Anti-Fake-GPS --}}
+            <div id="nativeAppBadge" class="d-none mb-2">
+                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">
+                    <i class="bi bi-shield-check me-1"></i>Anti-Fake-GPS Aktif
+                </span>
+            </div>
+
+            {{-- Status GPS --}}
+            <div id="gpsStatusBox" class="alert alert-info kb-att-alert py-2 px-3 mb-2">
+                <span class="spinner-border spinner-border-sm me-2"></span>Mengecek lokasi GPS...
+            </div>
+
+            <div class="d-grid">
+                <button type="button" id="btnRetryGps" class="btn btn-warning kb-att-btn-main d-none mt-2">
+                    <i class="bi bi-arrow-clockwise"></i> Cek Ulang Lokasi
+                </button>
+            </div>
+
+            {{-- Tahap 2: Kamera & Verifikasi Wajah --}}
+            <div id="faceStepCard" class="d-none mt-3 pt-3 border-top">
+                <div id="challengeInstructions" class="small fw-semibold text-center text-primary mb-2"></div>
+
+                <div class="kb-camera-stage mb-3 position-relative">
+                    <video id="attVideo" autoplay playsinline muted></video>
+                    <div class="kb-face-oval" id="faceOvalGuide"></div>
+                    <div id="faceGuideBanner" class="position-absolute bottom-0 start-50 translate-middle-x mb-2 px-3 py-1 rounded-pill bg-dark bg-opacity-75 text-white small fw-semibold text-center d-none" style="z-index: 5; max-width: 92%; white-space: nowrap;"></div>
+                </div>
+                <canvas id="attCanvas" class="d-none" width="640" height="480"></canvas>
+
+                <div class="d-grid gap-2">
+                    <button type="button" id="btnEnableCamera" class="btn btn-primary kb-att-btn-main d-none">
+                        <i class="bi bi-camera-video-fill"></i> Aktifkan Kamera
+                    </button>
+                    <button type="button" id="btnCaptureSubmit" class="btn {{ $statusInfo['action'] === 'check_out' ? 'btn-warning text-dark' : 'btn-success' }} kb-att-btn-main" disabled>
+                        <i class="bi bi-camera-fill"></i>
+                        {{ $statusInfo['action'] === 'check_out' ? 'Foto Wajah & Pulang' : 'Foto Wajah & Masuk' }}
+                    </button>
+                    <button type="button" id="btnRetryFace" class="btn btn-outline-primary rounded-pill py-2 fw-semibold d-none">
+                        <i class="bi bi-arrow-clockwise me-1"></i> Coba Ulang Foto Wajah
+                    </button>
+                </div>
+
+                <div id="submitResultBox" class="mt-3"></div>
+            </div>
+        @endif
+    </div>
+
+    {{-- Catatan Hari Ini --}}
+    @if($todaySessions->isNotEmpty())
+        <div class="kb-att-card py-3">
+            <div class="small fw-bold text-muted mb-2">Catatan Hari Ini</div>
+            <div class="d-flex flex-column gap-2">
+                @foreach($todaySessions as $s)
+                    <div class="d-flex justify-content-between align-items-center bg-light border rounded-3 px-3 py-2 small">
+                        <div>
+                            <i class="bi bi-clock text-primary me-1"></i>
+                            <strong>{{ $s->check_in_at->format('H:i') }}</strong>
+                            @if($s->check_out_at)
+                                – <strong>{{ $s->check_out_at->format('H:i') }}</strong> WIB
+                            @else
+                                WIB · <span class="text-primary fw-medium">Sedang bertugas</span>
+                            @endif
+                        </div>
+                        <div>@include('attendance.partials.session-badges', ['session' => $s])</div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
 </div>
 @endsection
 
