@@ -446,9 +446,18 @@
                         <i class="bi bi-lock-fill me-1"></i> Absensi Diblokir (Cek Kontrak)
                     </a>
                 @else
-                    <a href="{{ route('attendance.clock.index') }}" class="btn {{ $openSession ? 'btn-warning text-dark' : 'btn-light text-dark' }} w-100 kb-drv-hero-cta">
-                        <i class="bi bi-fingerprint me-1"></i>
-                        {{ $openSession ? 'Lakukan Absen Pulang' : 'Buka Halaman Absensi' }}
+                    <a href="{{ route('attendance.clock.index') }}" class="btn {{ $openSession ? 'btn-warning text-dark' : 'btn-light text-dark' }} w-100 kb-drv-hero-cta d-inline-flex align-items-center justify-content-center gap-2">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M7 3H5a2 2 0 0 0-2 2v2" />
+                            <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                            <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                            <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                            <path d="M9 10v.5" />
+                            <path d="M15 10v.5" />
+                            <path d="M12 10v2.5h-1" />
+                            <path d="M9 15.5c.85.85 1.85 1.25 3 1.25s2.15-.4 3-1.25" />
+                        </svg>
+                        <span>{{ $openSession ? 'Lakukan Absen Pulang' : 'Buka Halaman Absensi' }}</span>
                     </a>
                 @endif
             </div>
@@ -565,7 +574,7 @@
             </a>
 
             {{-- 6. BPJS --}}
-            <a href="{{ route('profile.show') }}#collapseBpjsSaya" class="kb-drv-tile">
+            <a href="{{ route('bpjs.mine') }}" class="kb-drv-tile">
                 <span class="kb-drv-tile-icon kb-ico-green">
                     <span class="kb-drv-tile-badge {{ $bpjsCount === 2 ? 'bg-success text-white' : ($bpjsCount === 1 ? 'bg-warning text-dark' : 'bg-secondary text-white') }}">{{ $bpjsCount }}/2</span>
                     <i class="bi bi-heart-pulse-fill"></i>
@@ -577,7 +586,7 @@
             </a>
 
             {{-- 7. Kelengkapan Kerja --}}
-            <a href="{{ route('profile.show') }}#collapseKelengkapanSaya" class="kb-drv-tile">
+            <a href="{{ route('equipment.mine') }}" class="kb-drv-tile">
                 <span class="kb-drv-tile-icon kb-ico-orange">
                     @if($eqTotal > 0)
                         <span class="kb-drv-tile-badge {{ $eqReceived === $eqTotal ? 'bg-success text-white' : ($eqReceived > 0 ? 'bg-warning text-dark' : 'bg-secondary text-white') }}">{{ $eqReceived }}/{{ $eqTotal }}</span>

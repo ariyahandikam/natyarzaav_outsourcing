@@ -108,6 +108,18 @@ class BpjsController extends Controller
         );
     }
 
+    public function mine(Request $request): View
+    {
+        $user = $request->user()->load(['bpjs.updatedBy', 'category']);
+        $bpjs = $user->bpjs;
+        $healthStatus = $user->bpjsHealthStatus();
+        $employmentStatus = $user->bpjsEmploymentStatus();
+        $programs = is_array($bpjs?->employment_programs) ? $bpjs->employment_programs : [];
+        $activeCount = ($healthStatus === 'active' ? 1 : 0) + ($employmentStatus === 'active' ? 1 : 0);
+
+        return view('core.bpjs.mine', compact('user', 'bpjs', 'healthStatus', 'employmentStatus', 'programs', 'activeCount'));
+    }
+
     public function edit(User $user): View
     {
         $user->load(['category', 'profile', 'bpjs.updatedBy']);

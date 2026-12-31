@@ -22,6 +22,17 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EquipmentController extends Controller
 {
+    public function mine(Request $request): View
+    {
+        $user = $request->user()->load(['equipments', 'category']);
+        $equipmentItems = EquipmentItem::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
+        $eqMap = $user->equipments->keyBy('equipment_item_id');
+        $totalCount = $equipmentItems->count();
+        $receivedCount = $equipmentItems->filter(fn ($i) => ($eqMap->get($i->id)?->status ?? 'not_issued') === 'issued')->count();
+
+        return view('core.equipment.mine', compact('user', 'equipmentItems', 'eqMap', 'totalCount', 'receivedCount'));
+    }
+
     public function index(Request $request): View
     {
         $items = EquipmentItem::where('is_active', true)

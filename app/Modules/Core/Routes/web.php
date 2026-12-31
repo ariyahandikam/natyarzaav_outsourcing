@@ -94,6 +94,7 @@ Route::middleware(['web', 'auth', 'active.user'])->group(function () {
         });
 
         // BPJS Kesehatan & Ketenagakerjaan (JKK)
+        Route::get('/bpjs-saya', [BpjsController::class, 'mine'])->name('bpjs.mine');
         Route::prefix('bpjs-pegawai')->name('bpjs.')->group(function () {
             Route::get('/', [BpjsController::class, 'index'])->middleware('permission:bpjs.view')->name('index');
             Route::get('/export-excel', [BpjsController::class, 'exportCsv'])->middleware('permission:bpjs.view')->name('export');
@@ -122,6 +123,7 @@ Route::middleware(['web', 'auth', 'active.user'])->group(function () {
         });
 
         // Kelengkapan Driver (ID Card, Seragam, KIP, dll.)
+        Route::get('/kelengkapan-saya', [EquipmentController::class, 'mine'])->name('equipment.mine');
         Route::prefix('kelengkapan-driver')->name('equipment.')->group(function () {
             Route::get('/', [EquipmentController::class, 'index'])->middleware('permission:equipment.view')->name('index');
             Route::get('/export-excel', [EquipmentController::class, 'exportCsv'])->middleware('permission:equipment.view')->name('export');

@@ -139,11 +139,24 @@ class EmployeeBpjsTest extends TestCase
             ->assertSee('0001234567890')
             ->assertSee('26098765432');
 
-        // 4. Profil HP driver menampilkan info BPJS & kartu bisa dibuka pemilik, tapi 403 untuk driver lain
+        // 4. Profil & Beranda HP driver menampilkan badge 2/2, halaman khusus /bpjs-saya berfungsi, & kartu 403 untuk driver lain
+        $this->actingAs($this->driverA)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('2/2');
+
+        $this->actingAs($this->driverA)
+            ->get(route('bpjs.mine'))
+            ->assertOk()
+            ->assertSee('2/2 Terdaftar Aktif')
+            ->assertSee('0001234567890')
+            ->assertSee('26098765432');
+
         $this->actingAs($this->driverA)
             ->get(route('profile.show'))
             ->assertOk()
             ->assertSee('Kepesertaan BPJS Saya')
+            ->assertSee('2/2 Terdaftar')
             ->assertSee('0001234567890')
             ->assertSee('26098765432')
             ->assertSee('JKK, JKM');

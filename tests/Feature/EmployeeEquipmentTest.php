@@ -155,6 +155,13 @@ class EmployeeEquipmentTest extends TestCase
             ->assertSee('Cecep Kurang')
             ->assertDontSee('Dadang Lengkap');
 
+        $this->actingAs($this->driverLengkap)
+            ->get(route('equipment.mine'))
+            ->assertOk()
+            ->assertSee('3/4 Diterima')
+            ->assertSee('KIP-BDG-889')
+            ->assertSee('Rompi Safety');
+
         $this->actingAs($this->admin)
             ->get(route('drivers.index', ['equipment_filter' => 'complete']))
             ->assertOk()

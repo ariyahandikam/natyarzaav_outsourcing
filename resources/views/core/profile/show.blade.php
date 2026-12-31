@@ -259,7 +259,7 @@
                 $myHStat = $user->bpjsHealthStatus();
                 $myEStat = $user->bpjsEmploymentStatus();
                 $myProgs = is_array($myBpjs?->employment_programs) ? $myBpjs->employment_programs : [];
-                $bpjsRegisteredCount = ($myHStat === 'registered' ? 1 : 0) + ($myEStat === 'registered' ? 1 : 0);
+                $bpjsRegisteredCount = ($myHStat === 'active' ? 1 : 0) + ($myEStat === 'active' ? 1 : 0);
                 $bpjsBadgeClass = $bpjsRegisteredCount === 2
                     ? 'bg-success-subtle text-success'
                     : ($bpjsRegisteredCount === 1 ? 'bg-warning-subtle text-warning-emphasis' : 'bg-secondary-subtle text-secondary');

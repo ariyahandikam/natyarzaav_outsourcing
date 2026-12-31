@@ -188,8 +188,8 @@ class DashboardController extends Controller
             ->count();
 
         $user->loadMissing(['bpjs', 'equipments']);
-        $bpjsRegisteredCount = ($user->bpjsHealthStatus() === 'registered' ? 1 : 0)
-            + ($user->bpjsEmploymentStatus() === 'registered' ? 1 : 0);
+        $bpjsRegisteredCount = ($user->bpjsHealthStatus() === 'active' ? 1 : 0)
+            + ($user->bpjsEmploymentStatus() === 'active' ? 1 : 0);
 
         $activeEquipmentIds = EquipmentItem::where('is_active', true)->pluck('id');
         $equipmentTotalCount = $activeEquipmentIds->count();

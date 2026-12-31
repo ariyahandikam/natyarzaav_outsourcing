@@ -195,7 +195,7 @@
                 <div class="kb-nav-section">Absensi Driver</div>
                 @can('attendance.clock')
                 <a href="{{ route('attendance.clock.index') }}" class="kb-nav-link {{ request()->routeIs('attendance.clock.*') ? 'active' : '' }}">
-                    <i class="bi bi-fingerprint"></i> Absensi
+                    <i class="bi bi-person-bounding-box"></i> Absensi
                 </a>
                 <a href="{{ route('attendance.my-schedule') }}" class="kb-nav-link {{ request()->routeIs('attendance.my-schedule') ? 'active' : '' }}">
                     <i class="bi bi-calendar-week"></i> Jadwal Kerja
@@ -224,10 +224,10 @@
                 <a href="{{ route('helpdesk.mine') }}" class="kb-nav-link {{ request()->routeIs('helpdesk.mine*') ? 'active' : '' }}">
                     <i class="bi bi-headset"></i> Helpdesk Driver
                 </a>
-                <a href="{{ route('profile.show') }}#collapseBpjsSaya" class="kb-nav-link">
+                <a href="{{ route('bpjs.mine') }}" class="kb-nav-link {{ request()->routeIs('bpjs.mine') ? 'active' : '' }}">
                     <i class="bi bi-heart-pulse"></i> BPJS
                 </a>
-                <a href="{{ route('profile.show') }}#collapseKelengkapanSaya" class="kb-nav-link">
+                <a href="{{ route('equipment.mine') }}" class="kb-nav-link {{ request()->routeIs('equipment.mine') ? 'active' : '' }}">
                     <i class="bi bi-bag-check"></i> Kelengkapan Kerja
                 </a>
                 <a href="{{ route('announcements.feed') }}" class="kb-nav-link {{ request()->routeIs('announcements.*') ? 'active' : '' }}">
@@ -354,8 +354,8 @@
                             <li><a class="dropdown-item small" href="{{ route('trainings.mine') }}"><i class="bi bi-mortarboard me-2"></i>Bimtek &amp; Pembinaan</a></li>
                             <li><a class="dropdown-item small" href="{{ route('kasuistis.mine') }}"><i class="bi bi-car-front me-2"></i>Kasuistis (Kecelakaan)</a></li>
                             <li><a class="dropdown-item small" href="{{ route('helpdesk.mine') }}"><i class="bi bi-headset me-2"></i>Helpdesk Driver</a></li>
-                            <li><a class="dropdown-item small" href="{{ route('profile.show') }}#collapseBpjsSaya"><i class="bi bi-heart-pulse me-2"></i>BPJS</a></li>
-                            <li><a class="dropdown-item small" href="{{ route('profile.show') }}#collapseKelengkapanSaya"><i class="bi bi-bag-check me-2"></i>Kelengkapan Kerja</a></li>
+                            <li><a class="dropdown-item small" href="{{ route('bpjs.mine') }}"><i class="bi bi-heart-pulse me-2"></i>BPJS</a></li>
+                            <li><a class="dropdown-item small" href="{{ route('equipment.mine') }}"><i class="bi bi-bag-check me-2"></i>Kelengkapan Kerja</a></li>
                             <li><a class="dropdown-item small" href="{{ route('announcements.feed') }}"><i class="bi bi-megaphone me-2"></i>Berita &amp; Acara</a></li>
                             <li><a class="dropdown-item small" href="{{ route('leaves.mine') }}"><i class="bi bi-calendar2-minus me-2"></i>Izin &amp; Cuti</a></li>
                             <li><a class="dropdown-item small" href="{{ route('attendance.face.enroll') }}"><i class="bi bi-person-bounding-box me-2"></i>Registrasi Wajah</a></li>
@@ -525,6 +525,24 @@
 </div>
 
 @if($isPengguna)
+    <style>
+        .kb-bottom-nav-cta-badge {
+            width: 52px;
+            height: 52px;
+            margin-top: -22px;
+            border: 3px solid #ffffff;
+            background: linear-gradient(145deg, #0d9488 0%, #134e4a 100%);
+            box-shadow: 0 6px 18px rgba(13, 148, 136, 0.38);
+            transition: transform 0.14s ease, box-shadow 0.16s ease;
+        }
+        .kb-bottom-nav-item.kb-bottom-nav-cta:active .kb-bottom-nav-cta-badge {
+            transform: scale(0.93);
+        }
+        .kb-bottom-nav-item.kb-bottom-nav-cta.active .kb-bottom-nav-cta-badge {
+            background: linear-gradient(145deg, #14b8a6 0%, #0f766e 100%);
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.28), 0 8px 20px rgba(15, 118, 110, 0.42);
+        }
+    </style>
     <nav class="kb-bottom-nav d-lg-none no-print" aria-label="Navigasi Driver">
         <a href="{{ route('dashboard') }}" class="kb-bottom-nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
             <i class="bi {{ request()->routeIs('dashboard') ? 'bi-house-door-fill' : 'bi-house-door' }}"></i>
@@ -535,8 +553,17 @@
             <span>Riwayat</span>
         </a>
         <a href="{{ route('attendance.clock.index') }}" class="kb-bottom-nav-item kb-bottom-nav-cta {{ request()->routeIs('attendance.clock.*') ? 'active' : '' }}">
-            <span class="kb-bottom-nav-cta-badge">
-                <i class="bi bi-geo-alt-fill"></i>
+            <span class="kb-bottom-nav-cta-badge" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 3H5a2 2 0 0 0-2 2v2" />
+                    <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                    <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                    <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                    <path d="M9 10v.5" />
+                    <path d="M15 10v.5" />
+                    <path d="M12 10v2.5h-1" />
+                    <path d="M9 15.5c.85.85 1.85 1.25 3 1.25s2.15-.4 3-1.25" />
+                </svg>
             </span>
             <span>Absensi</span>
         </a>
