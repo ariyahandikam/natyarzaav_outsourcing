@@ -83,95 +83,94 @@
         color: #ffffff;
     }
 
-    /* ===== Layanan Driver Icon Grid (8 menu: 2x4 di HP, 4x2 di Tablet/Desktop) ===== */
+    /* ===== Layanan Driver Icon Grid (Selalu 2 baris × 4 kolom) ===== */
+    .kb-drv-menu-panel {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 0.9rem 0.45rem 0.75rem;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
     .kb-drv-menu-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.65rem;
-    }
-    @media (min-width: 768px) {
-        .kb-drv-menu-grid {
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 0.85rem;
-        }
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.85rem 0.25rem;
     }
     .kb-drv-tile {
         position: relative;
         display: flex;
-        flex-direction: row;
+        flex-direction: column;
         align-items: center;
-        text-align: left;
-        gap: 0.65rem;
-        padding: 0.8rem 0.7rem;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 15px;
+        justify-content: flex-start;
+        text-align: center;
+        gap: 0.45rem;
+        padding: 0.35rem 0.2rem;
+        background: transparent;
+        border: 0;
+        border-radius: 14px;
         text-decoration: none;
         color: #0f172a;
-        transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        transition: transform 0.14s ease, background-color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
         width: 100%;
         height: 100%;
         font-family: inherit;
         cursor: pointer;
     }
     .kb-drv-tile:hover {
-        transform: translateY(-2px);
-        border-color: #99f6e4;
-        box-shadow: 0 8px 20px rgba(19, 78, 74, 0.1);
+        background: #f8fafc;
         color: #0f172a;
     }
     .kb-drv-tile:active {
-        transform: scale(0.97);
+        transform: scale(0.95);
     }
     .kb-drv-tile-icon {
-        width: 44px;
-        height: 44px;
-        border-radius: 13px;
+        position: relative;
+        width: 48px;
+        height: 48px;
+        border-radius: 15px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.25rem;
+        font-size: 1.35rem;
         flex-shrink: 0;
         transition: transform 0.16s ease;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
     }
     .kb-drv-tile:hover .kb-drv-tile-icon {
-        transform: scale(1.06);
+        transform: translateY(-2px) scale(1.04);
     }
     .kb-drv-tile-body {
         min-width: 0;
-        flex: 1 1 0%;
+        width: 100%;
     }
     .kb-drv-tile-title {
-        font-size: 0.84rem;
+        font-size: 0.72rem;
         font-weight: 700;
-        line-height: 1.25;
+        line-height: 1.22;
         color: #1e293b;
         margin: 0;
+        overflow-wrap: break-word;
     }
     .kb-drv-tile-desc {
         display: none;
-        font-size: 0.75rem;
+        font-size: 0.76rem;
         color: #64748b;
-        margin-top: 0.15rem;
+        margin-top: 0.18rem;
         line-height: 1.25;
-    }
-    .kb-drv-tile-arrow {
-        display: none;
-        color: #94a3b8;
-        font-size: 0.95rem;
-        flex-shrink: 0;
     }
     .kb-drv-tile-badge {
         position: absolute;
-        top: 6px;
-        right: 6px;
-        font-size: 0.62rem;
+        top: -6px;
+        right: -9px;
+        font-size: 0.58rem;
         font-weight: 700;
-        padding: 0.16rem 0.44rem;
+        padding: 0.14rem 0.38rem;
         border-radius: 999px;
         line-height: 1.15;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+        white-space: nowrap;
+        border: 1.5px solid #ffffff;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.14);
+        z-index: 2;
     }
     .kb-drv-tile-badge.is-pulse {
         animation: kbPulseBadge 1.8s infinite;
@@ -181,24 +180,37 @@
         50% { box-shadow: 0 0 0 6px rgba(79, 70, 229, 0); }
     }
 
-    /* Tablet & Desktop: kartu vertikal lega 4x2 */
+    /* Tablet & Desktop: kartu terpisah lega 4x2 */
     @media (min-width: 768px) {
+        .kb-drv-menu-panel {
+            background: transparent;
+            border: 0;
+            padding: 0;
+            box-shadow: none;
+        }
+        .kb-drv-menu-grid {
+            gap: 0.85rem;
+        }
         .kb-drv-tile {
-            flex-direction: column;
-            text-align: center;
-            align-items: center;
-            justify-content: flex-start;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
             padding: 1.15rem 0.85rem 1rem;
             gap: 0.6rem;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .kb-drv-tile:hover {
+            background: #ffffff;
+            transform: translateY(-2px);
+            border-color: #99f6e4;
+            box-shadow: 0 8px 20px rgba(19, 78, 74, 0.1);
         }
         .kb-drv-tile-icon {
             width: 54px;
             height: 54px;
             border-radius: 16px;
             font-size: 1.5rem;
-        }
-        .kb-drv-tile-body {
-            width: 100%;
+            box-shadow: none;
         }
         .kb-drv-tile-title {
             font-size: 0.92rem;
@@ -207,27 +219,28 @@
             display: block;
         }
         .kb-drv-tile-badge {
-            top: 10px;
-            right: 10px;
-            font-size: 0.66rem;
+            top: -7px;
+            right: -12px;
+            font-size: 0.64rem;
+            padding: 0.16rem 0.45rem;
         }
     }
 
     @media (max-width: 359.98px) {
-        .kb-drv-menu-grid {
-            gap: 0.5rem;
+        .kb-drv-menu-panel {
+            padding: 0.75rem 0.3rem 0.6rem;
         }
-        .kb-drv-tile {
-            padding: 0.68rem 0.55rem;
-            gap: 0.5rem;
+        .kb-drv-menu-grid {
+            gap: 0.7rem 0.15rem;
         }
         .kb-drv-tile-icon {
-            width: 38px;
-            height: 38px;
-            font-size: 1.1rem;
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            font-size: 1.2rem;
         }
         .kb-drv-tile-title {
-            font-size: 0.77rem;
+            font-size: 0.68rem;
         }
     }
 
@@ -385,115 +398,117 @@
         </div>
     </div>
 
-    <div class="kb-drv-menu-grid">
-        {{-- 1. Sertifikat & Kontrak --}}
-        <a href="{{ route('recruitment.certificates.mine') }}" class="kb-drv-tile">
-            @if($latestCertificate && $latestCertificate->status === 'active')
-                <span class="kb-drv-tile-badge bg-success text-white">Aktif</span>
-            @endif
-            <span class="kb-drv-tile-icon kb-ico-teal">
-                <i class="bi bi-award-fill"></i>
-            </span>
-            <span class="kb-drv-tile-body">
-                <span class="kb-drv-tile-title d-block">Sertifikat &amp; Kontrak</span>
-                <span class="kb-drv-tile-desc">Kontrak kerja &amp; sertifikat QR</span>
-            </span>
-        </a>
+    <div class="kb-drv-menu-panel">
+        <div class="kb-drv-menu-grid">
+            {{-- 1. Sertifikat & Kontrak --}}
+            <a href="{{ route('recruitment.certificates.mine') }}" class="kb-drv-tile">
+                <span class="kb-drv-tile-icon kb-ico-teal">
+                    @if($latestCertificate && $latestCertificate->status === 'active')
+                        <span class="kb-drv-tile-badge bg-success text-white">Aktif</span>
+                    @endif
+                    <i class="bi bi-award-fill"></i>
+                </span>
+                <span class="kb-drv-tile-body">
+                    <span class="kb-drv-tile-title d-block">Sertifikat &amp; Kontrak</span>
+                    <span class="kb-drv-tile-desc">Kontrak kerja &amp; sertifikat QR</span>
+                </span>
+            </a>
 
-        {{-- 2. Surat Peringatan --}}
-        <a href="{{ route('warnings.mine') }}" class="kb-drv-tile">
-            @if($spCount > 0)
-                <span class="kb-drv-tile-badge bg-danger text-white">{{ $spCount }}</span>
-            @endif
-            <span class="kb-drv-tile-icon {{ $spCount > 0 ? 'kb-ico-danger' : 'kb-ico-amber' }}">
-                <i class="bi bi-exclamation-triangle-fill"></i>
-            </span>
-            <span class="kb-drv-tile-body">
-                <span class="kb-drv-tile-title d-block">Surat Peringatan</span>
-                <span class="kb-drv-tile-desc">Riwayat &amp; status SP</span>
-            </span>
-        </a>
+            {{-- 2. Surat Peringatan --}}
+            <a href="{{ route('warnings.mine') }}" class="kb-drv-tile">
+                <span class="kb-drv-tile-icon {{ $spCount > 0 ? 'kb-ico-danger' : 'kb-ico-amber' }}">
+                    @if($spCount > 0)
+                        <span class="kb-drv-tile-badge bg-danger text-white">{{ $spCount }}</span>
+                    @endif
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                </span>
+                <span class="kb-drv-tile-body">
+                    <span class="kb-drv-tile-title d-block">Surat Peringatan</span>
+                    <span class="kb-drv-tile-desc">Riwayat &amp; status SP</span>
+                </span>
+            </a>
 
-        {{-- 3. Bimtek & Pembinaan --}}
-        <a href="{{ route('trainings.mine') }}" class="kb-drv-tile">
-            @if($ongoingTraining > 0)
-                <span class="kb-drv-tile-badge bg-primary text-white is-pulse">Buka</span>
-            @elseif($upcomingTraining > 0)
-                <span class="kb-drv-tile-badge bg-info text-dark">{{ $upcomingTraining }}</span>
-            @endif
-            <span class="kb-drv-tile-icon kb-ico-indigo">
-                <i class="bi bi-mortarboard-fill"></i>
-            </span>
-            <span class="kb-drv-tile-body">
-                <span class="kb-drv-tile-title d-block">Bimtek &amp; Pembinaan</span>
-                <span class="kb-drv-tile-desc">Jadwal &amp; scan absen QR</span>
-            </span>
-        </a>
+            {{-- 3. Bimtek & Pembinaan --}}
+            <a href="{{ route('trainings.mine') }}" class="kb-drv-tile">
+                <span class="kb-drv-tile-icon kb-ico-indigo">
+                    @if($ongoingTraining > 0)
+                        <span class="kb-drv-tile-badge bg-primary text-white is-pulse">Buka</span>
+                    @elseif($upcomingTraining > 0)
+                        <span class="kb-drv-tile-badge bg-info text-dark">{{ $upcomingTraining }}</span>
+                    @endif
+                    <i class="bi bi-mortarboard-fill"></i>
+                </span>
+                <span class="kb-drv-tile-body">
+                    <span class="kb-drv-tile-title d-block">Bimtek &amp; Pembinaan</span>
+                    <span class="kb-drv-tile-desc">Jadwal &amp; scan absen QR</span>
+                </span>
+            </a>
 
-        {{-- 4. Kasuistis --}}
-        <a href="{{ route('kasuistis.mine') }}" class="kb-drv-tile">
-            @if($accidentCount > 0)
-                <span class="kb-drv-tile-badge bg-danger text-white">{{ $accidentCount }}</span>
-            @endif
-            <span class="kb-drv-tile-icon kb-ico-rose">
-                <i class="bi bi-car-front-fill"></i>
-            </span>
-            <span class="kb-drv-tile-body">
-                <span class="kb-drv-tile-title d-block">Kasuistis</span>
-                <span class="kb-drv-tile-desc">Kecelakaan &amp; talangan</span>
-            </span>
-        </a>
+            {{-- 4. Kasuistis --}}
+            <a href="{{ route('kasuistis.mine') }}" class="kb-drv-tile">
+                <span class="kb-drv-tile-icon kb-ico-rose">
+                    @if($accidentCount > 0)
+                        <span class="kb-drv-tile-badge bg-danger text-white">{{ $accidentCount }}</span>
+                    @endif
+                    <i class="bi bi-car-front-fill"></i>
+                </span>
+                <span class="kb-drv-tile-body">
+                    <span class="kb-drv-tile-title d-block">Kasuistis</span>
+                    <span class="kb-drv-tile-desc">Kecelakaan &amp; talangan</span>
+                </span>
+            </a>
 
-        {{-- 5. Helpdesk Driver --}}
-        <a href="{{ route('helpdesk.mine') }}" class="kb-drv-tile">
-            @if($ticketCount > 0)
-                <span class="kb-drv-tile-badge bg-info text-dark">{{ $ticketCount }}</span>
-            @endif
-            <span class="kb-drv-tile-icon kb-ico-sky">
-                <i class="bi bi-headset"></i>
-            </span>
-            <span class="kb-drv-tile-body">
-                <span class="kb-drv-tile-title d-block">Helpdesk Driver</span>
-                <span class="kb-drv-tile-desc">Lapor kendala ke Admin</span>
-            </span>
-        </a>
+            {{-- 5. Helpdesk Driver --}}
+            <a href="{{ route('helpdesk.mine') }}" class="kb-drv-tile">
+                <span class="kb-drv-tile-icon kb-ico-sky">
+                    @if($ticketCount > 0)
+                        <span class="kb-drv-tile-badge bg-info text-dark">{{ $ticketCount }}</span>
+                    @endif
+                    <i class="bi bi-headset"></i>
+                </span>
+                <span class="kb-drv-tile-body">
+                    <span class="kb-drv-tile-title d-block">Helpdesk Driver</span>
+                    <span class="kb-drv-tile-desc">Lapor kendala ke Admin</span>
+                </span>
+            </a>
 
-        {{-- 6. BPJS --}}
-        <a href="{{ route('profile.show') }}#collapseBpjsSaya" class="kb-drv-tile">
-            <span class="kb-drv-tile-badge {{ $bpjsCount === 2 ? 'bg-success text-white' : ($bpjsCount === 1 ? 'bg-warning text-dark' : 'bg-secondary text-white') }}">{{ $bpjsCount }}/2</span>
-            <span class="kb-drv-tile-icon kb-ico-green">
-                <i class="bi bi-heart-pulse-fill"></i>
-            </span>
-            <span class="kb-drv-tile-body">
-                <span class="kb-drv-tile-title d-block">BPJS</span>
-                <span class="kb-drv-tile-desc">Kesehatan &amp; JKK</span>
-            </span>
-        </a>
+            {{-- 6. BPJS --}}
+            <a href="{{ route('profile.show') }}#collapseBpjsSaya" class="kb-drv-tile">
+                <span class="kb-drv-tile-icon kb-ico-green">
+                    <span class="kb-drv-tile-badge {{ $bpjsCount === 2 ? 'bg-success text-white' : ($bpjsCount === 1 ? 'bg-warning text-dark' : 'bg-secondary text-white') }}">{{ $bpjsCount }}/2</span>
+                    <i class="bi bi-heart-pulse-fill"></i>
+                </span>
+                <span class="kb-drv-tile-body">
+                    <span class="kb-drv-tile-title d-block">BPJS</span>
+                    <span class="kb-drv-tile-desc">Kesehatan &amp; JKK</span>
+                </span>
+            </a>
 
-        {{-- 7. Kelengkapan Kerja --}}
-        <a href="{{ route('profile.show') }}#collapseKelengkapanSaya" class="kb-drv-tile">
-            @if($eqTotal > 0)
-                <span class="kb-drv-tile-badge {{ $eqReceived === $eqTotal ? 'bg-success text-white' : ($eqReceived > 0 ? 'bg-warning text-dark' : 'bg-secondary text-white') }}">{{ $eqReceived }}/{{ $eqTotal }}</span>
-            @endif
-            <span class="kb-drv-tile-icon kb-ico-orange">
-                <i class="bi bi-bag-check-fill"></i>
-            </span>
-            <span class="kb-drv-tile-body">
-                <span class="kb-drv-tile-title d-block">Kelengkapan Kerja</span>
-                <span class="kb-drv-tile-desc">ID Card, seragam &amp; KIP</span>
-            </span>
-        </a>
+            {{-- 7. Kelengkapan Kerja --}}
+            <a href="{{ route('profile.show') }}#collapseKelengkapanSaya" class="kb-drv-tile">
+                <span class="kb-drv-tile-icon kb-ico-orange">
+                    @if($eqTotal > 0)
+                        <span class="kb-drv-tile-badge {{ $eqReceived === $eqTotal ? 'bg-success text-white' : ($eqReceived > 0 ? 'bg-warning text-dark' : 'bg-secondary text-white') }}">{{ $eqReceived }}/{{ $eqTotal }}</span>
+                    @endif
+                    <i class="bi bi-bag-check-fill"></i>
+                </span>
+                <span class="kb-drv-tile-body">
+                    <span class="kb-drv-tile-title d-block">Kelengkapan Kerja</span>
+                    <span class="kb-drv-tile-desc">ID Card, seragam &amp; KIP</span>
+                </span>
+            </a>
 
-        {{-- 8. Informasi Penugasan --}}
-        <button type="button" class="kb-drv-tile" data-bs-toggle="modal" data-bs-target="#modalInformasiPenugasan">
-            <span class="kb-drv-tile-icon kb-ico-slate">
-                <i class="bi bi-pin-map-fill"></i>
-            </span>
-            <span class="kb-drv-tile-body">
-                <span class="kb-drv-tile-title d-block">Informasi Penugasan</span>
-                <span class="kb-drv-tile-desc">Lokasi, jadwal &amp; wajah</span>
-            </span>
-        </button>
+            {{-- 8. Informasi Penugasan --}}
+            <button type="button" class="kb-drv-tile" data-bs-toggle="modal" data-bs-target="#modalInformasiPenugasan">
+                <span class="kb-drv-tile-icon kb-ico-slate">
+                    <i class="bi bi-pin-map-fill"></i>
+                </span>
+                <span class="kb-drv-tile-body">
+                    <span class="kb-drv-tile-title d-block">Informasi Penugasan</span>
+                    <span class="kb-drv-tile-desc">Lokasi, jadwal &amp; wajah</span>
+                </span>
+            </button>
+        </div>
     </div>
 </div>
 
