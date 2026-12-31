@@ -17,6 +17,8 @@ class AttendanceGeoPreflight extends Model
         'user_id',
         'session_hash',
         'action',
+        'client_source',
+        'is_mock_location',
         'status',
         'retry_count',
         'latitude',
@@ -35,6 +37,7 @@ class AttendanceGeoPreflight extends Model
     {
         return [
             'retry_count' => 'integer',
+            'is_mock_location' => 'boolean',
             'latitude' => 'float',
             'longitude' => 'float',
             'accuracy_m' => 'float',

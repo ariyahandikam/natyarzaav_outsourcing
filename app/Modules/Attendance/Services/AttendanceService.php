@@ -264,6 +264,19 @@ class AttendanceService
             ];
         }
 
+        // Mode Masa Transisi (hybrid): absensi dari browser web (bukan APK resmi) masuk Review Admin
+        $mobilePolicy = (string) SettingsRepository::get('mobile_attendance_policy', 'allow_all');
+        $isWebBrowserHybrid = $mobilePolicy === 'hybrid'
+            && ($preflight->client_source ?? 'web') !== 'android_apk'
+            && ! $user->hasAnyRole(['Super Admin', 'Admin']);
+        if ($isWebBrowserHybrid) {
+            $fraudSignals[] = [
+                'code' => 'WEB_BROWSER_ABSEN',
+                'severity' => 'medium',
+                'detail' => 'Absensi dilakukan melalui browser web (bukan Aplikasi Android resmi); disarankan cek foto lokasi.',
+            ];
+        }
+
         // 5. Simpan 1 foto bukti terkompresi di private storage terenkripsi
         $evidencePath = null;
         if (! empty($framesBase64[0])) {
@@ -284,6 +297,7 @@ class AttendanceService
             $faceOk,
             $fraudSignals,
             $isEarlyCheckout,
+            $isWebBrowserHybrid,
             $evidencePath,
             $clientMetrics,
             $request,
@@ -337,12 +351,14 @@ class AttendanceService
             // Reset counter kegagalan wajah
             Cache::forget('face_fail_count_user_'.$user->id);
 
-            $validationStatus = ($preflight->status === 'passed_boundary' || $isEarlyCheckout) ? 'pending_review' : 'valid';
+            $validationStatus = ($preflight->status === 'passed_boundary' || $isEarlyCheckout || $isWebBrowserHybrid) ? 'pending_review' : 'valid';
             $eventResult = $validationStatus === 'pending_review' ? 'pending_review' : 'accepted';
             $isFlagged = count($fraudSignals) > 0;
             $eventReasonCode = $preflight->status === 'passed_boundary'
                 ? 'GEO_BOUNDARY_PENDING_REVIEW'
-                : ($isEarlyCheckout ? 'EARLY_CHECKOUT_PENDING_REVIEW' : null);
+                : ($isEarlyCheckout
+                    ? 'EARLY_CHECKOUT_PENDING_REVIEW'
+                    : ($isWebBrowserHybrid ? 'WEB_BROWSER_PENDING_REVIEW' : null));
 
             $event = AttendanceEvent::create([
                 'user_id' => $user->id,

@@ -146,6 +146,13 @@
                     <span class="ms-auto text-muted" id="challengeTimer"></span>
                 </div>
 
+                {{-- Status Aplikasi Android (Anti-Fake-GPS) --}}
+                <div id="nativeAppBadge" class="d-none mb-2">
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                        <i class="bi bi-shield-check me-1"></i>Aplikasi Android · Anti-Fake-GPS Aktif
+                    </span>
+                </div>
+
                 {{-- Status GPS (otomatis jalan begitu halaman dibuka) --}}
                 <div id="gpsStatusBox" class="alert alert-info py-2 px-3 small mb-3">
                     <span class="spinner-border spinner-border-sm me-2"></span>Mengecek lokasi GPS...
@@ -252,45 +259,83 @@ document.addEventListener('DOMContentLoaded', () => {
         gpsBox.innerHTML = html;
     };
 
-    const acquireBestGps = () => new Promise((resolve, reject) => {
-        if (!navigator.geolocation) {
-            return reject(new Error('Browser Anda tidak mendukung GPS.'));
+    const hasNativeBridge = () => !!(window.flutter_inappwebview && typeof window.flutter_inappwebview.callHandler === 'function');
+    const nativeBadgeEl = document.getElementById('nativeAppBadge');
+    const apkDownloadUrl = @json($apkDownloadUrl ?? '');
+
+    const acquireNativeGps = async () => {
+        const res = await window.flutter_inappwebview.callHandler('getNativeGps');
+        if (!res || typeof res !== 'object') {
+            throw new Error('Gagal membaca GPS dari aplikasi Android. Pastikan izin lokasi aktif.');
+        }
+        if (res.is_mock === true || res.reason_code === 'FAKE_GPS_DETECTED') {
+            throw new Error(res.message || 'Terdeteksi aplikasi Fake GPS / Mock Location aktif di perangkat Anda. Matikan Fake GPS terlebih dahulu lalu coba lagi.');
+        }
+        if (!res.ok) {
+            throw new Error(res.message || 'Gagal mendapatkan lokasi GPS dari perangkat Android.');
+        }
+        return {
+            coords: {
+                latitude: Number(res.latitude),
+                longitude: Number(res.longitude),
+                accuracy: Number(res.accuracy),
+            },
+            timestamp: Number(res.timestamp_ms || Date.now()),
+            native_gps: {
+                is_mock: Boolean(res.is_mock),
+                platform: String(res.platform || 'android'),
+                app_version: String(res.app_version || ''),
+                signature: String(res.signature || ''),
+            },
+        };
+    };
+
+    const acquireBestGps = () => {
+        if (hasNativeBridge()) {
+            nativeBadgeEl?.classList.remove('d-none');
+            return acquireNativeGps();
         }
 
-        let best = null;
-        let watchId = null;
-        let done = false;
+        return new Promise((resolve, reject) => {
+            if (!navigator.geolocation) {
+                return reject(new Error('Browser Anda tidak mendukung GPS.'));
+            }
 
-        const finish = () => {
-            if (done) return;
-            done = true;
-            if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-            if (best) resolve(best);
-            else reject(new Error('Lokasi GPS tidak ditemukan. Pastikan GPS HP aktif dan coba lagi.'));
-        };
+            let best = null;
+            let watchId = null;
+            let done = false;
 
-        const timer = setTimeout(finish, 15000);
-
-        watchId = navigator.geolocation.watchPosition(
-            (pos) => {
-                if (!best || pos.coords.accuracy < best.coords.accuracy) {
-                    best = pos;
-                }
-                setGpsAlert('info', `<span class="spinner-border spinner-border-sm me-2"></span>Mencari lokasi... (akurasi ±${Math.round(best.coords.accuracy)} m)`);
-                if (best.coords.accuracy <= maxAccuracy) {
-                    clearTimeout(timer);
-                    finish();
-                }
-            },
-            (err) => {
-                clearTimeout(timer);
-                if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+            const finish = () => {
+                if (done) return;
                 done = true;
-                reject(new Error(`Izin lokasi ditolak atau GPS mati: ${err.message}`));
-            },
-            { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
-        );
-    });
+                if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+                if (best) resolve(best);
+                else reject(new Error('Lokasi GPS tidak ditemukan. Pastikan GPS HP aktif dan coba lagi.'));
+            };
+
+            const timer = setTimeout(finish, 15000);
+
+            watchId = navigator.geolocation.watchPosition(
+                (pos) => {
+                    if (!best || pos.coords.accuracy < best.coords.accuracy) {
+                        best = pos;
+                    }
+                    setGpsAlert('info', `<span class="spinner-border spinner-border-sm me-2"></span>Mencari lokasi... (akurasi ±${Math.round(best.coords.accuracy)} m)`);
+                    if (best.coords.accuracy <= maxAccuracy) {
+                        clearTimeout(timer);
+                        finish();
+                    }
+                },
+                (err) => {
+                    clearTimeout(timer);
+                    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+                    done = true;
+                    reject(new Error(`Izin lokasi ditolak atau GPS mati: ${err.message}`));
+                },
+                { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
+            );
+        });
+    };
 
     const startCamera = async () => {
         if (mediaStream) return;
@@ -358,6 +403,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     gps_timestamp_ms: Math.round(pos.timestamp),
                     client_timestamp_ms: Date.now(),
                     preflight_id: isRetry ? currentPreflightId : null,
+                    native_gps: pos.native_gps || null,
                 }),
             });
 
@@ -375,7 +421,12 @@ document.addEventListener('DOMContentLoaded', () => {
             isBoundaryRetry = false;
 
             if (!data.can_proceed || !data.challenge) {
-                setGpsAlert('danger', `${data.message || 'Lokasi berada di luar area tugas.'}`);
+                let errHtml = `${data.message || 'Lokasi berada di luar area tugas.'}`;
+                if (data.reason_code === 'APK_REQUIRED' && (data.apk_download_url || apkDownloadUrl)) {
+                    const dl = data.apk_download_url || apkDownloadUrl;
+                    errHtml += `<div class="mt-2"><a href="${dl}" class="btn btn-sm btn-primary fw-semibold" target="_blank" rel="noopener"><i class="bi bi-android2 me-1"></i>Unduh Aplikasi Android (APK)</a></div>`;
+                }
+                setGpsAlert('danger', errHtml);
                 btnRetryGps.classList.remove('d-none');
                 btnRetryGps.disabled = false;
                 return;

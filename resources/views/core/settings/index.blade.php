@@ -41,6 +41,12 @@
                                 <option value="passive" @selected($setting->value === 'passive')>passive — Hadap Lurus Saja (Cepat &amp; Mudah untuk Driver, tetap Anti-Spoof Pasif)</option>
                                 <option value="active" @selected($setting->value === 'active')>active — Gerakan Kepala Terpandu (Ketat: Hadap Lurus + Toleh/Angguk)</option>
                             </select>
+                        @elseif($setting->key === 'mobile_attendance_policy')
+                            <select name="settings[{{ $setting->key }}]" class="form-select form-select-sm">
+                                <option value="hybrid" @selected($setting->value === 'hybrid')>hybrid — Masa Transisi (APK langsung valid; Browser Web masuk Review Admin)</option>
+                                <option value="apk_only" @selected($setting->value === 'apk_only')>apk_only — Wajib Aplikasi Android Resmi (Blokir absen dari Browser Web)</option>
+                                <option value="allow_all" @selected($setting->value === 'allow_all')>allow_all — Bebas (Browser Web &amp; APK sama-sama diterima langsung)</option>
+                            </select>
                         @elseif($setting->type === 'boolean')
                             <select name="settings[{{ $setting->key }}]" class="form-select form-select-sm">
                                 <option value="0" @selected(! in_array(strtolower((string) $setting->value), ['1', 'true', 'yes'], true))>Tidak (0)</option>

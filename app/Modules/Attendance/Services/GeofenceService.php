@@ -41,7 +41,9 @@ class GeofenceService
         ?int $gpsTimestampMs,
         ?int $clientTimestampMs,
         string $sessionHash,
-        ?string $existingPreflightId = null
+        ?string $existingPreflightId = null,
+        string $clientSource = 'web',
+        bool $isMockLocation = false
     ): array {
         $maxAccuracy = (float) SettingsRepository::get('max_gps_accuracy_meters', 50);
         $maxAgeSec = (int) SettingsRepository::get('max_gps_age_seconds', 60);
@@ -81,6 +83,27 @@ class GeofenceService
         $preflight->longitude = $longitude;
         $preflight->accuracy_m = $accuracyMeters;
         $preflight->gps_time = $gpsTime;
+        $preflight->client_source = $clientSource;
+        $preflight->is_mock_location = $isMockLocation;
+
+        // 0. Blokir langsung jika terdeteksi Fake GPS / Mock Location dari perangkat Android
+        if ($isMockLocation) {
+            $preflight->status = 'rejected';
+            $preflight->reject_reason = 'FAKE_GPS_DETECTED';
+            $preflight->save();
+
+            $this->logRejectedGeoEvent($user, $preflight, 'FAKE_GPS_DETECTED');
+
+            return [
+                'ok' => false,
+                'can_proceed' => false,
+                'needs_retry' => false,
+                'zone' => null,
+                'reason_code' => 'FAKE_GPS_DETECTED',
+                'message' => 'Terdeteksi aplikasi Fake GPS / Mock Location aktif di perangkat Anda. Matikan Fake GPS terlebih dahulu lalu coba lagi.',
+                'preflight' => $preflight,
+            ];
+        }
 
         // 1. Validasi akurasi GPS
         if ($accuracyMeters <= 0 || $accuracyMeters > $maxAccuracy) {

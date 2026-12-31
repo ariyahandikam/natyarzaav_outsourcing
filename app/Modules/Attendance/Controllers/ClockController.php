@@ -44,6 +44,8 @@ class ClockController extends Controller
         $faceHealth = $faceClient->health();
         $maxAccuracy = (int) SettingsRepository::get('max_gps_accuracy_meters', 50);
         $maxRetries = (int) SettingsRepository::get('max_boundary_retries', 2);
+        $mobilePolicy = (string) SettingsRepository::get('mobile_attendance_policy', 'allow_all');
+        $apkDownloadUrl = trim((string) SettingsRepository::get('mobile_apk_download_url', ''));
 
         return view('attendance.clock.index', compact(
             'user',
@@ -52,7 +54,9 @@ class ClockController extends Controller
             'todaySessions',
             'faceHealth',
             'maxAccuracy',
-            'maxRetries'
+            'maxRetries',
+            'mobilePolicy',
+            'apkDownloadUrl'
         ));
     }
 
@@ -83,7 +87,46 @@ class ClockController extends Controller
             'gps_timestamp_ms' => ['nullable', 'integer'],
             'client_timestamp_ms' => ['nullable', 'integer'],
             'preflight_id' => ['nullable', 'uuid'],
+            'native_gps' => ['nullable', 'array'],
+            'native_gps.is_mock' => ['nullable', 'boolean'],
+            'native_gps.platform' => ['nullable', 'string', 'max:30'],
+            'native_gps.app_version' => ['nullable', 'string', 'max:30'],
+            'native_gps.signature' => ['nullable', 'string', 'max:128'],
         ]);
+
+        $lat = (float) $validated['latitude'];
+        $lng = (float) $validated['longitude'];
+        $acc = (float) $validated['accuracy'];
+        $gpsTs = isset($validated['gps_timestamp_ms']) ? (int) $validated['gps_timestamp_ms'] : 0;
+
+        $nativeGps = $validated['native_gps'] ?? null;
+        $isMockLocation = (bool) ($nativeGps['is_mock'] ?? false);
+        $clientSource = 'web';
+
+        if (is_array($nativeGps) && ! empty($nativeGps['signature'])) {
+            $secret = (string) config('kobanter.mobile_app.bridge_secret', '');
+            if ($secret !== '') {
+                $canonical = sprintf('%.6f|%.6f|%.2f|%d|%d', $lat, $lng, $acc, $gpsTs, $isMockLocation ? 1 : 0);
+                $expected = hash_hmac('sha256', $canonical, $secret);
+                if (hash_equals($expected, strtolower((string) $nativeGps['signature']))) {
+                    $clientSource = 'android_apk';
+                }
+            }
+        }
+
+        $mobilePolicy = (string) SettingsRepository::get('mobile_attendance_policy', 'allow_all');
+        $apkDownloadUrl = trim((string) SettingsRepository::get('mobile_apk_download_url', ''));
+
+        if ($mobilePolicy === 'apk_only' && $clientSource !== 'android_apk' && ! $user->hasAnyRole(['Super Admin', 'Admin'])) {
+            return response()->json([
+                'ok' => false,
+                'can_proceed' => false,
+                'needs_retry' => false,
+                'reason_code' => 'APK_REQUIRED',
+                'apk_download_url' => $apkDownloadUrl !== '' ? $apkDownloadUrl : null,
+                'message' => 'Absensi hanya dapat dilakukan melalui Aplikasi Android Natyarzaav Driver resmi (untuk perlindungan Anti-Fake-GPS).',
+            ], 422);
+        }
 
         $statusInfo = $attendanceService->determineStatus($user);
         if (! in_array($statusInfo['action'], ['check_in', 'check_out'], true)) {
@@ -99,13 +142,15 @@ class ClockController extends Controller
         $result = $geofence->evaluatePreflight(
             user: $user,
             action: $statusInfo['action'],
-            latitude: (float) $validated['latitude'],
-            longitude: (float) $validated['longitude'],
-            accuracyMeters: (float) $validated['accuracy'],
+            latitude: $lat,
+            longitude: $lng,
+            accuracyMeters: $acc,
             gpsTimestampMs: $validated['gps_timestamp_ms'] ?? null,
             clientTimestampMs: $validated['client_timestamp_ms'] ?? null,
             sessionHash: $sessionHash,
-            existingPreflightId: $validated['preflight_id'] ?? null
+            existingPreflightId: $validated['preflight_id'] ?? null,
+            clientSource: $clientSource,
+            isMockLocation: $isMockLocation
         );
 
         $payload = [
@@ -202,6 +247,8 @@ class ClockController extends Controller
                 'user_id' => $preflight->user_id,
                 'session_hash' => $preflight->session_hash,
                 'action' => $preflight->action,
+                'client_source' => $preflight->client_source ?? 'web',
+                'is_mock_location' => (bool) ($preflight->is_mock_location ?? false),
                 'latitude' => $preflight->latitude,
                 'longitude' => $preflight->longitude,
                 'accuracy_m' => $preflight->accuracy_m,

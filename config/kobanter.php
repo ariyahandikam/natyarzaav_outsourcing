@@ -35,5 +35,9 @@ return [
         'impossible_travel_kmh' => 150,
     ],
 
+    'mobile_app' => [
+        'bridge_secret' => (string) env('MOBILE_APP_BRIDGE_SECRET', 'ntz-driver-bridge-2026-kbt-secure-v1'),
+    ],
+
     'trusted_proxies' => env('TRUSTED_PROXIES', ''),
 ];
