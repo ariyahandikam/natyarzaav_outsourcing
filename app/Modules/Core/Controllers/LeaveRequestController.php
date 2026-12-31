@@ -57,11 +57,30 @@ class LeaveRequestController extends Controller
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after_or_equal:start_date'],
             'reason' => ['required', 'string', 'min:5', 'max:1000'],
-            'attachment' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
+            'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
+            'attachment_base64' => ['nullable', 'string', 'max:6000000'],
         ], [
-            'attachment.required' => 'Bukti lampiran wajib diunggah (untuk Sakit ≥ 2 hari wajib Surat Keterangan Dokter).',
             'end_date.after_or_equal' => 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.',
         ]);
+
+        $hasFile = $request->hasFile('attachment');
+        $rawBase64 = (string) ($validated['attachment_base64'] ?? '');
+        $decodedCameraBytes = null;
+
+        if (! $hasFile && $rawBase64 !== '') {
+            if (preg_match('/^data:image\/(jpeg|jpg|png);base64,(.+)$/i', $rawBase64, $m)) {
+                $decoded = base64_decode($m[2], true);
+                if ($decoded !== false && strlen($decoded) > 100 && strlen($decoded) <= 4 * 1024 * 1024) {
+                    $decodedCameraBytes = $decoded;
+                }
+            }
+        }
+
+        if (! $hasFile && $decodedCameraBytes === null) {
+            return back()
+                ->withErrors(['attachment' => 'Bukti lampiran wajib diunggah (untuk Sakit ≥ 2 hari wajib Surat Keterangan Dokter).'])
+                ->withInput();
+        }
 
         $start = Carbon::parse($validated['start_date'])->startOfDay();
         $end = Carbon::parse($validated['end_date'])->startOfDay();
@@ -91,7 +110,17 @@ class LeaveRequestController extends Controller
                 ->withInput();
         }
 
-        $stored = $files->storeUploadedFile($request->file('attachment'), 'leave_attachments/'.$user->id, true);
+        if ($hasFile) {
+            $stored = $files->storeUploadedFile($request->file('attachment'), 'leave_attachments/'.$user->id, true);
+        } else {
+            $stored = $files->storeRawBytes(
+                $decodedCameraBytes,
+                'leave_attachments/'.$user->id,
+                'bukti-izin-'.now()->format('Ymd-His').'.jpg',
+                'image/jpeg',
+                true
+            );
+        }
 
         $leave = LeaveRequest::create([
             'request_number' => LeaveRequest::generateNumber($start),

@@ -198,9 +198,26 @@ class LeaveRequestTest extends TestCase
         $statusAfterRevoke = app(AttendanceService::class)->determineStatus($this->driver->fresh());
         $this->assertNotSame('on_leave', $statusAfterRevoke['action']);
 
-        // 11. Admin ubah kuota di Pengaturan Sistem ke 3x/bulan -> langsung terbaca
+        // 11. Admin ubah kuota di Pengaturan Sistem ke 3x/bulan -> langsung terbaca & upload via kamera base64 berhasil
         Setting::where('key', 'leave_monthly_quota')->update(['value' => '3']);
         SettingsRepository::clearCache();
         $this->assertSame(3, LeaveRequest::monthlyQuota());
+
+        $fakeJpegBytes = str_repeat('J', 256);
+        $camDate = now()->addDays(10)->toDateString();
+        $this->actingAs($this->driver)
+            ->post(route('leaves.mine.store'), [
+                'type' => 'izin',
+                'start_date' => $camDate,
+                'end_date' => $camDate,
+                'reason' => 'Uji unggah foto langsung dari kamera WebView',
+                'attachment_base64' => 'data:image/jpeg;base64,'.base64_encode($fakeJpegBytes),
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $camLeave = LeaveRequest::where('reason', 'Uji unggah foto langsung dari kamera WebView')->firstOrFail();
+        $this->assertNotNull($camLeave->attachment_path);
+        $this->actingAs($this->driver)->get(route('leaves.admin.attachment', $camLeave))->assertOk();
     }
 }
