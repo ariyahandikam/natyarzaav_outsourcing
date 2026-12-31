@@ -8,7 +8,10 @@ use App\Modules\Attendance\Models\AttendanceFaceProfile;
 use App\Modules\Attendance\Models\AttendanceLocation;
 use App\Modules\Attendance\Models\AttendanceSession;
 use App\Modules\Attendance\Services\AttendanceService;
+use App\Modules\Core\Models\AccidentCase;
+use App\Modules\Core\Models\DriverTicket;
 use App\Modules\Core\Models\RegistrationRequest;
+use App\Modules\Core\Models\TrainingSession;
 use App\Modules\Recruitment\Models\DriverApplication;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -168,6 +171,19 @@ class DashboardController extends Controller
         $latestContract = $user->latestDriverContract()->with('certificate')->first();
         $latestCertificate = $user->latestDriverCertificate()->first();
         $activeWarnings = $user->activeWarnings()->get();
+        $ongoingTrainingsCount = TrainingSession::query()->where('status', 'ongoing')->count();
+        $upcomingTrainingsCount = TrainingSession::query()
+            ->where('status', 'scheduled')
+            ->whereDate('session_date', '>=', $today)
+            ->count();
+        $activeAccidentCasesCount = AccidentCase::query()
+            ->where('user_id', $user->id)
+            ->where('status', '!=', 'closed')
+            ->count();
+        $activeTicketsCount = DriverTicket::query()
+            ->where('user_id', $user->id)
+            ->whereIn('status', ['open', 'in_progress'])
+            ->count();
         $statusInfo = app(AttendanceService::class)->determineStatus($user);
         $countdown = $activeSchedule?->schedule?->countdownPayload($statusInfo['action'], $openSession);
 
@@ -182,6 +198,10 @@ class DashboardController extends Controller
             'latestContract',
             'latestCertificate',
             'activeWarnings',
+            'ongoingTrainingsCount',
+            'upcomingTrainingsCount',
+            'activeAccidentCasesCount',
+            'activeTicketsCount',
             'statusInfo',
             'countdown'
         ));
