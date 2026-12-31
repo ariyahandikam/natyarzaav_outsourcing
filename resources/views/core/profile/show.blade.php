@@ -179,6 +179,27 @@
                 placeholder?.classList.add('d-none');
                 submitBtn?.classList.remove('d-none');
             });
+
+            // Otomatis buka section accordion saat dibuka lewat link menu (#collapseBpjsSaya, #collapseKelengkapanSaya, dll.)
+            const openHashSection = () => {
+                const hash = window.location.hash;
+                if (!hash || !hash.startsWith('#collapse')) return;
+                const el = document.querySelector(hash);
+                if (!el) return;
+                const card = el.closest('.kb-profile-accordion-card');
+                if (window.bootstrap && window.bootstrap.Collapse) {
+                    window.bootstrap.Collapse.getOrCreateInstance(el, { toggle: false }).show();
+                } else {
+                    el.classList.add('show');
+                    const btn = card?.querySelector('[data-bs-target="' + hash + '"]');
+                    btn?.setAttribute('aria-expanded', 'true');
+                }
+                setTimeout(() => {
+                    (card || el).scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 120);
+            };
+            openHashSection();
+            window.addEventListener('hashchange', openHashSection);
         })();
     </script>
     @endpush

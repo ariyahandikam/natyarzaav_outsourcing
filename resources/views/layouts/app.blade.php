@@ -189,7 +189,7 @@
                     <i class="bi bi-award"></i> Sertifikat &amp; Kontrak
                 </a>
                 <a href="{{ route('warnings.mine') }}" class="kb-nav-link {{ request()->routeIs('warnings.mine') ? 'active' : '' }}">
-                    <i class="bi bi-exclamation-triangle"></i> Surat Peringatan Saya
+                    <i class="bi bi-exclamation-triangle"></i> Surat Peringatan
                 </a>
                 <a href="{{ route('trainings.mine') }}" class="kb-nav-link {{ request()->routeIs('trainings.mine') ? 'active' : '' }}">
                     <i class="bi bi-mortarboard"></i> Bimtek &amp; Pembinaan
@@ -199,6 +199,12 @@
                 </a>
                 <a href="{{ route('helpdesk.mine') }}" class="kb-nav-link {{ request()->routeIs('helpdesk.mine*') ? 'active' : '' }}">
                     <i class="bi bi-headset"></i> Helpdesk Driver
+                </a>
+                <a href="{{ route('profile.show') }}#collapseBpjsSaya" class="kb-nav-link">
+                    <i class="bi bi-heart-pulse"></i> BPJS
+                </a>
+                <a href="{{ route('profile.show') }}#collapseKelengkapanSaya" class="kb-nav-link">
+                    <i class="bi bi-bag-check"></i> Kelengkapan Kerja
                 </a>
             @endif
 
@@ -304,13 +310,15 @@
                             <div class="fw-semibold small">{{ $authUser->name }}</div>
                             <div class="text-muted" style="font-size: 0.75rem;">{{ $authUser->identity_number ?? 'Tanpa Nomor Identitas' }}</div>
                         </li>
-                        <li><a class="dropdown-item small" href="{{ route('profile.show') }}"><i class="bi bi-person me-2"></i>Profil Saya</a></li>
+                        <li><a class="dropdown-item small" href="{{ route('profile.show') }}"><i class="bi bi-person me-2"></i>Profil</a></li>
                         @if($isPengguna)
-                            <li><a class="dropdown-item small" href="{{ route('recruitment.certificates.mine') }}"><i class="bi bi-award me-2"></i>Sertifikat &amp; Kontrak Saya</a></li>
-                            <li><a class="dropdown-item small" href="{{ route('warnings.mine') }}"><i class="bi bi-exclamation-triangle me-2"></i>Surat Peringatan Saya</a></li>
+                            <li><a class="dropdown-item small" href="{{ route('recruitment.certificates.mine') }}"><i class="bi bi-award me-2"></i>Sertifikat &amp; Kontrak</a></li>
+                            <li><a class="dropdown-item small" href="{{ route('warnings.mine') }}"><i class="bi bi-exclamation-triangle me-2"></i>Surat Peringatan</a></li>
                             <li><a class="dropdown-item small" href="{{ route('trainings.mine') }}"><i class="bi bi-mortarboard me-2"></i>Bimtek &amp; Pembinaan</a></li>
                             <li><a class="dropdown-item small" href="{{ route('kasuistis.mine') }}"><i class="bi bi-car-front me-2"></i>Kasuistis (Kecelakaan)</a></li>
                             <li><a class="dropdown-item small" href="{{ route('helpdesk.mine') }}"><i class="bi bi-headset me-2"></i>Helpdesk Driver</a></li>
+                            <li><a class="dropdown-item small" href="{{ route('profile.show') }}#collapseBpjsSaya"><i class="bi bi-heart-pulse me-2"></i>BPJS</a></li>
+                            <li><a class="dropdown-item small" href="{{ route('profile.show') }}#collapseKelengkapanSaya"><i class="bi bi-bag-check me-2"></i>Kelengkapan Kerja</a></li>
                         @endif
                         <li><a class="dropdown-item small" href="{{ route('password.change') }}"><i class="bi bi-key me-2"></i>Ganti Password</a></li>
                         <li><hr class="dropdown-divider"></li>

@@ -83,34 +83,37 @@
         color: #ffffff;
     }
 
-    /* ===== Layanan Driver Icon Grid ===== */
+    /* ===== Layanan Driver Icon Grid (8 menu: 2x4 di HP, 4x2 di Tablet/Desktop) ===== */
     .kb-drv-menu-grid {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 0.75rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.65rem;
     }
-    @media (min-width: 992px) {
+    @media (min-width: 768px) {
         .kb-drv-menu-grid {
-            gap: 0.9rem;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.85rem;
         }
     }
     .kb-drv-tile {
         position: relative;
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
         align-items: center;
-        justify-content: flex-start;
-        text-align: center;
-        gap: 0.55rem;
-        padding: 0.95rem 0.5rem 0.85rem;
+        text-align: left;
+        gap: 0.65rem;
+        padding: 0.8rem 0.7rem;
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 16px;
+        border-radius: 15px;
         text-decoration: none;
         color: #0f172a;
         transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease;
         box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        width: 100%;
         height: 100%;
+        font-family: inherit;
+        cursor: pointer;
     }
     .kb-drv-tile:hover {
         transform: translateY(-2px);
@@ -122,13 +125,13 @@
         transform: scale(0.97);
     }
     .kb-drv-tile-icon {
-        width: 52px;
-        height: 52px;
-        border-radius: 15px;
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.45rem;
+        font-size: 1.25rem;
         flex-shrink: 0;
         transition: transform 0.16s ease;
     }
@@ -137,10 +140,10 @@
     }
     .kb-drv-tile-body {
         min-width: 0;
-        width: 100%;
+        flex: 1 1 0%;
     }
     .kb-drv-tile-title {
-        font-size: 0.82rem;
+        font-size: 0.84rem;
         font-weight: 700;
         line-height: 1.25;
         color: #1e293b;
@@ -148,26 +151,26 @@
     }
     .kb-drv-tile-desc {
         display: none;
-        font-size: 0.78rem;
+        font-size: 0.75rem;
         color: #64748b;
         margin-top: 0.15rem;
-        line-height: 1.3;
+        line-height: 1.25;
     }
     .kb-drv-tile-arrow {
         display: none;
         color: #94a3b8;
-        font-size: 1rem;
+        font-size: 0.95rem;
         flex-shrink: 0;
     }
     .kb-drv-tile-badge {
         position: absolute;
-        top: 8px;
-        right: 8px;
-        font-size: 0.65rem;
+        top: 6px;
+        right: 6px;
+        font-size: 0.62rem;
         font-weight: 700;
-        padding: 0.18rem 0.48rem;
+        padding: 0.16rem 0.44rem;
         border-radius: 999px;
-        line-height: 1.2;
+        line-height: 1.15;
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
     }
     .kb-drv-tile-badge.is-pulse {
@@ -178,35 +181,35 @@
         50% { box-shadow: 0 0 0 6px rgba(79, 70, 229, 0); }
     }
 
-    /* Desktop: horizontal spacious cards in 3x2 grid */
-    @media (min-width: 992px) {
+    /* Tablet & Desktop: kartu vertikal lega 4x2 */
+    @media (min-width: 768px) {
         .kb-drv-tile {
-            flex-direction: row;
-            text-align: left;
+            flex-direction: column;
+            text-align: center;
             align-items: center;
-            padding: 1.05rem 1.15rem;
-            gap: 0.9rem;
+            justify-content: flex-start;
+            padding: 1.15rem 0.85rem 1rem;
+            gap: 0.6rem;
         }
         .kb-drv-tile-icon {
             width: 54px;
             height: 54px;
+            border-radius: 16px;
             font-size: 1.5rem;
         }
         .kb-drv-tile-body {
-            flex: 1 1 0%;
+            width: 100%;
         }
         .kb-drv-tile-title {
-            font-size: 0.94rem;
+            font-size: 0.92rem;
         }
         .kb-drv-tile-desc {
             display: block;
         }
-        .kb-drv-tile-arrow {
-            display: inline-flex;
-        }
         .kb-drv-tile-badge {
             top: 10px;
-            right: 34px;
+            right: 10px;
+            font-size: 0.66rem;
         }
     }
 
@@ -215,38 +218,31 @@
             gap: 0.5rem;
         }
         .kb-drv-tile {
-            padding: 0.8rem 0.35rem 0.7rem;
+            padding: 0.68rem 0.55rem;
+            gap: 0.5rem;
         }
         .kb-drv-tile-icon {
-            width: 44px;
-            height: 44px;
-            font-size: 1.25rem;
+            width: 38px;
+            height: 38px;
+            font-size: 1.1rem;
         }
         .kb-drv-tile-title {
-            font-size: 0.76rem;
+            font-size: 0.77rem;
         }
     }
 
     /* Harmonious pastel icon palettes */
-    .kb-ico-teal   { background: linear-gradient(135deg, #ccfbf1 0%, #f0fdfa 100%); color: #0f766e; border: 1px solid #99f6e4; }
-    .kb-ico-amber  { background: linear-gradient(135deg, #fef3c7 0%, #fffbeb 100%); color: #b45309; border: 1px solid #fcd34d; }
-    .kb-ico-danger { background: linear-gradient(135deg, #fee2e2 0%, #fef2f2 100%); color: #b91c1c; border: 1px solid #fca5a5; }
-    .kb-ico-indigo { background: linear-gradient(135deg, #e0e7ff 0%, #eef2ff 100%); color: #4338ca; border: 1px solid #c7d2fe; }
-    .kb-ico-rose   { background: linear-gradient(135deg, #ffe4e6 0%, #fff1f2 100%); color: #be123c; border: 1px solid #fecdd3; }
-    .kb-ico-sky    { background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%); color: #0369a1; border: 1px solid #bae6fd; }
-    .kb-ico-slate  { background: linear-gradient(135deg, #d1fae5 0%, #ecfdf5 100%); color: #065f46; border: 1px solid #6ee7b7; }
+    .kb-ico-teal    { background: linear-gradient(135deg, #ccfbf1 0%, #f0fdfa 100%); color: #0f766e; border: 1px solid #99f6e4; }
+    .kb-ico-amber   { background: linear-gradient(135deg, #fef3c7 0%, #fffbeb 100%); color: #b45309; border: 1px solid #fcd34d; }
+    .kb-ico-danger  { background: linear-gradient(135deg, #fee2e2 0%, #fef2f2 100%); color: #b91c1c; border: 1px solid #fca5a5; }
+    .kb-ico-indigo  { background: linear-gradient(135deg, #e0e7ff 0%, #eef2ff 100%); color: #4338ca; border: 1px solid #c7d2fe; }
+    .kb-ico-rose    { background: linear-gradient(135deg, #ffe4e6 0%, #fff1f2 100%); color: #be123c; border: 1px solid #fecdd3; }
+    .kb-ico-sky     { background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%); color: #0369a1; border: 1px solid #bae6fd; }
+    .kb-ico-green   { background: linear-gradient(135deg, #dcfce7 0%, #f0fdf4 100%); color: #15803d; border: 1px solid #86efac; }
+    .kb-ico-orange  { background: linear-gradient(135deg, #ffedd5 0%, #fff7ed 100%); color: #c2410c; border: 1px solid #fdba74; }
+    .kb-ico-slate   { background: linear-gradient(135deg, #d1fae5 0%, #ecfdf5 100%); color: #065f46; border: 1px solid #6ee7b7; }
 
-    /* Highlight ring saat kartu Informasi Penugasan dibuka dari menu */
-    .kb-assignment-highlight {
-        animation: kbAssignFlash 1.4s ease;
-    }
-    @keyframes kbAssignFlash {
-        0%   { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.45); border-color: #0f766e; }
-        50%  { box-shadow: 0 0 0 8px rgba(15, 118, 110, 0.16); border-color: #0f766e; }
-        100% { box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
-    }
-
-    /* Info rows in Assignment card */
+    /* Info rows in Assignment modal */
     .kb-assign-item {
         display: flex;
         align-items: flex-start;
@@ -377,17 +373,20 @@
     $upcomingTraining = $upcomingTrainingsCount ?? 0;
     $accidentCount = $activeAccidentCasesCount ?? 0;
     $ticketCount = $activeTicketsCount ?? 0;
+    $bpjsCount = $bpjsRegisteredCount ?? 0;
+    $eqTotal = $equipmentTotalCount ?? 0;
+    $eqReceived = $equipmentReceivedCount ?? 0;
 @endphp
 <div class="mb-4">
     <div class="d-flex justify-content-between align-items-end mb-2 px-1">
         <div>
             <h2 class="h6 fw-bold mb-0 text-dark">Layanan Driver</h2>
-            <div class="text-muted" style="font-size: 0.78rem;">Pilih menu di bawah untuk membuka layanan Anda</div>
+            <div class="text-muted" style="font-size: 0.78rem;">Pilih menu di bawah untuk membuka layanan</div>
         </div>
     </div>
 
     <div class="kb-drv-menu-grid">
-        {{-- 1. Sertifikat & Kontrak Saya --}}
+        {{-- 1. Sertifikat & Kontrak --}}
         <a href="{{ route('recruitment.certificates.mine') }}" class="kb-drv-tile">
             @if($latestCertificate && $latestCertificate->status === 'active')
                 <span class="kb-drv-tile-badge bg-success text-white">Aktif</span>
@@ -396,13 +395,12 @@
                 <i class="bi bi-award-fill"></i>
             </span>
             <span class="kb-drv-tile-body">
-                <span class="kb-drv-tile-title d-block">Sertifikat &amp; Kontrak Saya</span>
-                <span class="kb-drv-tile-desc">Kontrak kerja &amp; sertifikat resmi QR</span>
+                <span class="kb-drv-tile-title d-block">Sertifikat &amp; Kontrak</span>
+                <span class="kb-drv-tile-desc">Kontrak kerja &amp; sertifikat QR</span>
             </span>
-            <i class="bi bi-chevron-right kb-drv-tile-arrow"></i>
         </a>
 
-        {{-- 2. Surat Peringatan Saya --}}
+        {{-- 2. Surat Peringatan --}}
         <a href="{{ route('warnings.mine') }}" class="kb-drv-tile">
             @if($spCount > 0)
                 <span class="kb-drv-tile-badge bg-danger text-white">{{ $spCount }}</span>
@@ -411,10 +409,9 @@
                 <i class="bi bi-exclamation-triangle-fill"></i>
             </span>
             <span class="kb-drv-tile-body">
-                <span class="kb-drv-tile-title d-block">Surat Peringatan Saya</span>
-                <span class="kb-drv-tile-desc">Riwayat &amp; status pembinaan SP</span>
+                <span class="kb-drv-tile-title d-block">Surat Peringatan</span>
+                <span class="kb-drv-tile-desc">Riwayat &amp; status SP</span>
             </span>
-            <i class="bi bi-chevron-right kb-drv-tile-arrow"></i>
         </a>
 
         {{-- 3. Bimtek & Pembinaan --}}
@@ -429,9 +426,8 @@
             </span>
             <span class="kb-drv-tile-body">
                 <span class="kb-drv-tile-title d-block">Bimtek &amp; Pembinaan</span>
-                <span class="kb-drv-tile-desc">Jadwal kegiatan &amp; scan absen QR</span>
+                <span class="kb-drv-tile-desc">Jadwal &amp; scan absen QR</span>
             </span>
-            <i class="bi bi-chevron-right kb-drv-tile-arrow"></i>
         </a>
 
         {{-- 4. Kasuistis --}}
@@ -444,9 +440,8 @@
             </span>
             <span class="kb-drv-tile-body">
                 <span class="kb-drv-tile-title d-block">Kasuistis</span>
-                <span class="kb-drv-tile-desc">Laporan kecelakaan &amp; status talangan</span>
+                <span class="kb-drv-tile-desc">Kecelakaan &amp; talangan</span>
             </span>
-            <i class="bi bi-chevron-right kb-drv-tile-arrow"></i>
         </a>
 
         {{-- 5. Helpdesk Driver --}}
@@ -459,202 +454,219 @@
             </span>
             <span class="kb-drv-tile-body">
                 <span class="kb-drv-tile-title d-block">Helpdesk Driver</span>
-                <span class="kb-drv-tile-desc">Laporkan kendala &amp; hubungi Admin</span>
+                <span class="kb-drv-tile-desc">Lapor kendala ke Admin</span>
             </span>
-            <i class="bi bi-chevron-right kb-drv-tile-arrow"></i>
         </a>
 
-        {{-- 6. Informasi Penugasan --}}
-        <a href="#informasiPenugasan" class="kb-drv-tile" id="kbJumpAssignment">
+        {{-- 6. BPJS --}}
+        <a href="{{ route('profile.show') }}#collapseBpjsSaya" class="kb-drv-tile">
+            <span class="kb-drv-tile-badge {{ $bpjsCount === 2 ? 'bg-success text-white' : ($bpjsCount === 1 ? 'bg-warning text-dark' : 'bg-secondary text-white') }}">{{ $bpjsCount }}/2</span>
+            <span class="kb-drv-tile-icon kb-ico-green">
+                <i class="bi bi-heart-pulse-fill"></i>
+            </span>
+            <span class="kb-drv-tile-body">
+                <span class="kb-drv-tile-title d-block">BPJS</span>
+                <span class="kb-drv-tile-desc">Kesehatan &amp; JKK</span>
+            </span>
+        </a>
+
+        {{-- 7. Kelengkapan Kerja --}}
+        <a href="{{ route('profile.show') }}#collapseKelengkapanSaya" class="kb-drv-tile">
+            @if($eqTotal > 0)
+                <span class="kb-drv-tile-badge {{ $eqReceived === $eqTotal ? 'bg-success text-white' : ($eqReceived > 0 ? 'bg-warning text-dark' : 'bg-secondary text-white') }}">{{ $eqReceived }}/{{ $eqTotal }}</span>
+            @endif
+            <span class="kb-drv-tile-icon kb-ico-orange">
+                <i class="bi bi-bag-check-fill"></i>
+            </span>
+            <span class="kb-drv-tile-body">
+                <span class="kb-drv-tile-title d-block">Kelengkapan Kerja</span>
+                <span class="kb-drv-tile-desc">ID Card, seragam &amp; KIP</span>
+            </span>
+        </a>
+
+        {{-- 8. Informasi Penugasan --}}
+        <button type="button" class="kb-drv-tile" data-bs-toggle="modal" data-bs-target="#modalInformasiPenugasan">
             <span class="kb-drv-tile-icon kb-ico-slate">
                 <i class="bi bi-pin-map-fill"></i>
             </span>
             <span class="kb-drv-tile-body">
                 <span class="kb-drv-tile-title d-block">Informasi Penugasan</span>
-                <span class="kb-drv-tile-desc">Lokasi tugas, jadwal &amp; status wajah</span>
+                <span class="kb-drv-tile-desc">Lokasi, jadwal &amp; wajah</span>
             </span>
-            <i class="bi bi-chevron-right kb-drv-tile-arrow"></i>
-        </a>
+        </button>
     </div>
 </div>
 
-{{-- ===== 3. INFORMASI PENUGASAN ANDA ===== --}}
-<div class="kb-card p-3 p-sm-4" id="informasiPenugasan">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <div class="d-flex align-items-center gap-2">
-            <span class="kb-assign-icon kb-ico-slate"><i class="bi bi-pin-map-fill"></i></span>
-            <div>
-                <h2 class="h6 fw-bold mb-0">Informasi Penugasan Anda</h2>
-                <div class="text-muted" style="font-size: 0.76rem;">Ringkasan lokasi, jadwal kerja, wajah &amp; kontrak aktif</div>
-            </div>
-        </div>
-        <a href="{{ route('attendance.my-schedule') }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
-            <i class="bi bi-calendar-week me-1"></i> Jadwal Lengkap
-        </a>
-    </div>
-
-    <div class="row g-3">
-        {{-- Lokasi Absensi Aktif --}}
-        <div class="col-md-6">
-            <div class="kb-assign-item">
-                <span class="kb-assign-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-geo-alt-fill"></i></span>
-                <div class="kb-assign-body">
-                    <div class="small text-muted fw-medium mb-1">Lokasi Absensi Aktif</div>
-                    @if($activeLocations->isEmpty())
-                        <div class="text-danger small fw-medium"><i class="bi bi-exclamation-circle me-1"></i>Belum ada lokasi yang ditugaskan. Hubungi Admin.</div>
-                    @else
-                        <ul class="list-unstyled mb-0 small">
-                            @foreach($activeLocations as $assign)
-                                <li class="mb-1">
-                                    <strong>{{ $assign->location?->name }}</strong>
-                                    <span class="text-muted">(Radius {{ $assign->location?->radius_meters }} m)</span>
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endif
+{{-- ===== MODAL: INFORMASI PENUGASAN & JADWAL HARI INI ===== --}}
+<div class="modal fade" id="modalInformasiPenugasan" tabindex="-1" aria-labelledby="modalInformasiPenugasanLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 18px; overflow: hidden;">
+            <div class="modal-header border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="kb-assign-icon kb-ico-slate"><i class="bi bi-pin-map-fill"></i></span>
+                    <div>
+                        <h2 class="modal-title h6 fw-bold mb-0" id="modalInformasiPenugasanLabel">Informasi Penugasan</h2>
+                        <div class="text-muted" style="font-size: 0.76rem;">Lokasi tugas, jadwal kerja, status wajah &amp; kontrak aktif</div>
+                    </div>
                 </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
-        </div>
 
-        {{-- Status Wajah & Sertifikat --}}
-        <div class="col-md-6">
-            <div class="kb-assign-item">
-                <span class="kb-assign-icon bg-success bg-opacity-10 text-success"><i class="bi bi-person-check-fill"></i></span>
-                <div class="kb-assign-body">
-                    <div class="small text-muted fw-medium mb-1">Status Registrasi Wajah</div>
-                    <div class="mb-2">
-                        @if($latestFaceProfile?->status === 'approved')
-                            <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Disetujui</span>
-                        @elseif($latestFaceProfile?->status === 'pending')
-                            <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>Menunggu Persetujuan Admin</span>
-                        @else
-                            <span class="badge bg-secondary">Belum Terdaftar</span>
-                            <a href="{{ route('attendance.face.enroll') }}" class="ms-2 small fw-semibold text-decoration-none">Daftar Wajah</a>
-                        @endif
+            <div class="modal-body p-3 p-sm-4">
+                <div class="row g-3">
+                    {{-- Lokasi Absensi Aktif --}}
+                    <div class="col-md-6">
+                        <div class="kb-assign-item">
+                            <span class="kb-assign-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-geo-alt-fill"></i></span>
+                            <div class="kb-assign-body">
+                                <div class="small text-muted fw-medium mb-1">Lokasi Absensi Aktif</div>
+                                @if($activeLocations->isEmpty())
+                                    <div class="text-danger small fw-medium"><i class="bi bi-exclamation-circle me-1"></i>Belum ada lokasi yang ditugaskan. Hubungi Admin.</div>
+                                @else
+                                    <ul class="list-unstyled mb-0 small">
+                                        @foreach($activeLocations as $assign)
+                                            <li class="mb-1">
+                                                <strong>{{ $assign->location?->name }}</strong>
+                                                <span class="text-muted">(Radius {{ $assign->location?->radius_meters }} m)</span>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                @endif
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="small text-muted fw-medium mb-1 pt-2 border-top">Kontrak &amp; Sertifikat</div>
-                    @if($latestCertificate)
-                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <div class="small">
-                                <span class="badge {{ $latestCertificate->statusBadgeClass() }}">{{ $latestCertificate->statusLabel() }}</span>
-                                <span class="font-monospace ms-1">{{ $latestCertificate->certificate_number }}</span>
-                                <div class="text-muted" style="font-size: 0.76rem;">Berlaku s/d {{ $latestCertificate->valid_until->format('d/m/Y') }}</div>
+                    {{-- Status Wajah & Sertifikat --}}
+                    <div class="col-md-6">
+                        <div class="kb-assign-item">
+                            <span class="kb-assign-icon bg-success bg-opacity-10 text-success"><i class="bi bi-person-check-fill"></i></span>
+                            <div class="kb-assign-body">
+                                <div class="small text-muted fw-medium mb-1">Status Registrasi Wajah</div>
+                                <div class="mb-2">
+                                    @if($latestFaceProfile?->status === 'approved')
+                                        <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Disetujui</span>
+                                    @elseif($latestFaceProfile?->status === 'pending')
+                                        <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>Menunggu Persetujuan Admin</span>
+                                    @else
+                                        <span class="badge bg-secondary">Belum Terdaftar</span>
+                                        <a href="{{ route('attendance.face.enroll') }}" class="ms-2 small fw-semibold text-decoration-none">Daftar Wajah</a>
+                                    @endif
+                                </div>
+
+                                <div class="small text-muted fw-medium mb-1 pt-2 border-top">Kontrak &amp; Sertifikat</div>
+                                @if($latestCertificate)
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                        <div class="small">
+                                            <span class="badge {{ $latestCertificate->statusBadgeClass() }}">{{ $latestCertificate->statusLabel() }}</span>
+                                            <span class="font-monospace ms-1">{{ $latestCertificate->certificate_number }}</span>
+                                            <div class="text-muted" style="font-size: 0.76rem;">Berlaku s/d {{ $latestCertificate->valid_until->format('d/m/Y') }}</div>
+                                        </div>
+                                        <a href="{{ route('recruitment.certificates.show', $latestCertificate) }}" class="btn btn-sm btn-outline-primary py-1 px-2" style="font-size: 0.76rem;">
+                                            <i class="bi bi-award me-1"></i> Lihat
+                                        </a>
+                                    </div>
+                                @elseif($latestContract)
+                                    <span class="badge {{ $latestContract->statusBadgeClass() }}">{{ $latestContract->statusLabel() }}</span>
+                                    <span class="small text-muted ms-1">{{ $latestContract->contract_number }}</span>
+                                @else
+                                    <div class="small text-muted">Belum ada kontrak &amp; sertifikat aktif. <a href="{{ route('recruitment.certificates.mine') }}" class="text-decoration-none fw-medium">Lihat detail</a></div>
+                                @endif
                             </div>
-                            <a href="{{ route('recruitment.certificates.show', $latestCertificate) }}" class="btn btn-sm btn-outline-primary py-1 px-2" style="font-size: 0.76rem;">
-                                <i class="bi bi-award me-1"></i> Lihat
-                            </a>
                         </div>
-                    @elseif($latestContract)
-                        <span class="badge {{ $latestContract->statusBadgeClass() }}">{{ $latestContract->statusLabel() }}</span>
-                        <span class="small text-muted ms-1">{{ $latestContract->contract_number }}</span>
-                    @else
-                        <div class="small text-muted">Belum ada kontrak &amp; sertifikat aktif. <a href="{{ route('recruitment.certificates.mine') }}" class="text-decoration-none fw-medium">Lihat detail</a></div>
-                    @endif
+                    </div>
+
+                    {{-- Jadwal Absensi Hari Ini --}}
+                    <div class="col-12">
+                        <div class="kb-assign-item">
+                            <span class="kb-assign-icon bg-info bg-opacity-10 text-info"><i class="bi bi-calendar2-check-fill"></i></span>
+                            <div class="kb-assign-body">
+                                <div class="small text-muted fw-medium mb-1">Jadwal Absensi Hari Ini</div>
+                                @if($activeSchedule && $activeSchedule->schedule)
+                                    @php
+                                        $sch = $activeSchedule->schedule;
+                                        $todaySch = $sch->todaySummary();
+                                    @endphp
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                        <span class="fw-semibold">{{ $sch->name }}</span>
+                                        <span class="badge {{ $sch->type === 'flexible' ? 'bg-info text-dark' : 'bg-primary' }}">
+                                            {{ $sch->type === 'flexible' ? 'Fleksibel' : 'Tetap' }}
+                                        </span>
+                                    </div>
+
+                                    @if($todaySch['is_working_day'])
+                                        <div class="row g-2 small">
+                                            <div class="col-6 col-sm-4">
+                                                <div class="text-muted" style="font-size: 0.75rem;">Jam Masuk ({{ $todaySch['day_name'] }})</div>
+                                                <div class="fw-bold text-primary">
+                                                    @if($todaySch['type'] === 'flexible' && $todaySch['latest_check_in'])
+                                                        {{ $todaySch['start_time'] }} – {{ $todaySch['latest_check_in'] }} WIB
+                                                    @else
+                                                        {{ $todaySch['start_time'] }} WIB
+                                                    @endif
+                                                </div>
+                                            </div>
+                                            <div class="col-6 col-sm-4">
+                                                <div class="text-muted" style="font-size: 0.75rem;">Jam Pulang</div>
+                                                <div class="fw-bold text-dark">{{ $todaySch['end_time'] ? $todaySch['end_time'].' WIB' : 'Fleksibel' }}</div>
+                                            </div>
+                                            <div class="col-12 col-sm-4">
+                                                <div class="text-muted" style="font-size: 0.75rem;">Batas Tepat Waktu</div>
+                                                <div class="fw-semibold text-dark">
+                                                    <i class="bi bi-alarm text-warning me-1"></i>{{ $todaySch['on_time_deadline'] }} WIB
+                                                    <span class="text-muted fw-normal">(tol. {{ $todaySch['tolerance_minutes'] }} mnt)</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    @else
+                                        <div class="small text-success fw-medium">
+                                            <i class="bi bi-calendar-check me-1"></i> Hari {{ $todaySch['day_name'] }} adalah <strong>Hari Libur</strong> pada jadwal Anda.
+                                        </div>
+                                    @endif
+
+                                    @if($sch->rules->isNotEmpty())
+                                        <details class="mt-2 pt-2 border-top">
+                                            <summary class="small text-primary fw-medium" style="cursor: pointer; font-size: 0.8rem;">Lihat jadwal lengkap Senin–Minggu</summary>
+                                            <div class="table-responsive mt-2">
+                                                <table class="table table-sm mb-0 bg-white rounded border" style="font-size: 0.78rem;">
+                                                    <tbody>
+                                                        @foreach($sch->rules->where('sequence', 1) as $rule)
+                                                            <tr>
+                                                                <td class="fw-medium">{{ \App\Modules\Attendance\Models\AttendanceScheduleRule::dayName($rule->day_of_week) }}</td>
+                                                                @if($rule->is_working_day && $rule->start_time)
+                                                                    <td>
+                                                                        @if($sch->type === 'flexible' && $rule->latest_check_in)
+                                                                            Masuk {{ substr($rule->start_time, 0, 5) }}–{{ substr($rule->latest_check_in, 0, 5) }}
+                                                                        @else
+                                                                            Masuk {{ substr($rule->start_time, 0, 5) }}
+                                                                        @endif
+                                                                        · Pulang {{ $rule->end_time ? substr($rule->end_time, 0, 5) : '-' }} WIB
+                                                                    </td>
+                                                                @else
+                                                                    <td class="text-muted">Libur</td>
+                                                                @endif
+                                                            </tr>
+                                                        @endforeach
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </details>
+                                    @endif
+                                @else
+                                    <div class="small text-muted">Belum ada jadwal khusus yang ditugaskan. Hubungi Admin.</div>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        {{-- Jadwal Absensi Hari Ini --}}
-        <div class="col-12">
-            <div class="kb-assign-item">
-                <span class="kb-assign-icon bg-info bg-opacity-10 text-info"><i class="bi bi-calendar2-check-fill"></i></span>
-                <div class="kb-assign-body">
-                    <div class="small text-muted fw-medium mb-1">Jadwal Absensi Hari Ini</div>
-                    @if($activeSchedule && $activeSchedule->schedule)
-                        @php
-                            $sch = $activeSchedule->schedule;
-                            $todaySch = $sch->todaySummary();
-                        @endphp
-                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                            <span class="fw-semibold">{{ $sch->name }}</span>
-                            <span class="badge {{ $sch->type === 'flexible' ? 'bg-info text-dark' : 'bg-primary' }}">
-                                {{ $sch->type === 'flexible' ? 'Fleksibel' : 'Tetap' }}
-                            </span>
-                        </div>
-
-                        @if($todaySch['is_working_day'])
-                            <div class="row g-2 small">
-                                <div class="col-6 col-sm-4">
-                                    <div class="text-muted" style="font-size: 0.75rem;">Jam Masuk ({{ $todaySch['day_name'] }})</div>
-                                    <div class="fw-bold text-primary">
-                                        @if($todaySch['type'] === 'flexible' && $todaySch['latest_check_in'])
-                                            {{ $todaySch['start_time'] }} – {{ $todaySch['latest_check_in'] }} WIB
-                                        @else
-                                            {{ $todaySch['start_time'] }} WIB
-                                        @endif
-                                    </div>
-                                </div>
-                                <div class="col-6 col-sm-4">
-                                    <div class="text-muted" style="font-size: 0.75rem;">Jam Pulang</div>
-                                    <div class="fw-bold text-dark">{{ $todaySch['end_time'] ? $todaySch['end_time'].' WIB' : 'Fleksibel' }}</div>
-                                </div>
-                                <div class="col-12 col-sm-4">
-                                    <div class="text-muted" style="font-size: 0.75rem;">Batas Tepat Waktu</div>
-                                    <div class="fw-semibold text-dark">
-                                        <i class="bi bi-alarm text-warning me-1"></i>{{ $todaySch['on_time_deadline'] }} WIB
-                                        <span class="text-muted fw-normal">(tol. {{ $todaySch['tolerance_minutes'] }} mnt)</span>
-                                    </div>
-                                </div>
-                            </div>
-                        @else
-                            <div class="small text-success fw-medium">
-                                <i class="bi bi-calendar-check me-1"></i> Hari {{ $todaySch['day_name'] }} adalah <strong>Hari Libur</strong> pada jadwal Anda.
-                            </div>
-                        @endif
-
-                        @if($sch->rules->isNotEmpty())
-                            <details class="mt-2 pt-2 border-top">
-                                <summary class="small text-primary fw-medium" style="cursor: pointer; font-size: 0.8rem;">Lihat jadwal lengkap Senin–Minggu</summary>
-                                <div class="table-responsive mt-2">
-                                    <table class="table table-sm mb-0 bg-white rounded border" style="font-size: 0.78rem;">
-                                        <tbody>
-                                            @foreach($sch->rules->where('sequence', 1) as $rule)
-                                                <tr>
-                                                    <td class="fw-medium">{{ \App\Modules\Attendance\Models\AttendanceScheduleRule::dayName($rule->day_of_week) }}</td>
-                                                    @if($rule->is_working_day && $rule->start_time)
-                                                        <td>
-                                                            @if($sch->type === 'flexible' && $rule->latest_check_in)
-                                                                Masuk {{ substr($rule->start_time, 0, 5) }}–{{ substr($rule->latest_check_in, 0, 5) }}
-                                                            @else
-                                                                Masuk {{ substr($rule->start_time, 0, 5) }}
-                                                            @endif
-                                                            · Pulang {{ $rule->end_time ? substr($rule->end_time, 0, 5) : '-' }} WIB
-                                                        </td>
-                                                    @else
-                                                        <td class="text-muted">Libur</td>
-                                                    @endif
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </details>
-                        @endif
-                    @else
-                        <div class="small text-muted">Belum ada jadwal khusus yang ditugaskan. Hubungi Admin.</div>
-                    @endif
-                </div>
+            <div class="modal-footer border-top py-2 px-3 px-sm-4">
+                <a href="{{ route('attendance.my-schedule') }}" class="btn btn-sm btn-outline-primary rounded-pill px-3 me-auto">
+                    <i class="bi bi-calendar-week me-1"></i> Jadwal Lengkap
+                </a>
+                <button type="button" class="btn btn-sm btn-secondary rounded-pill px-3" data-bs-dismiss="modal">Tutup</button>
             </div>
         </div>
     </div>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    const jumpBtn = document.getElementById('kbJumpAssignment');
-    const target = document.getElementById('informasiPenugasan');
-    if (jumpBtn && target) {
-        jumpBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            target.classList.remove('kb-assignment-highlight');
-            void target.offsetWidth;
-            target.classList.add('kb-assignment-highlight');
-        });
-    }
-});
-</script>
-@endpush

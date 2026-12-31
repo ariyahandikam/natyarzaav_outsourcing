@@ -10,6 +10,7 @@ use App\Modules\Attendance\Models\AttendanceSession;
 use App\Modules\Attendance\Services\AttendanceService;
 use App\Modules\Core\Models\AccidentCase;
 use App\Modules\Core\Models\DriverTicket;
+use App\Modules\Core\Models\EquipmentItem;
 use App\Modules\Core\Models\RegistrationRequest;
 use App\Modules\Core\Models\TrainingSession;
 use App\Modules\Recruitment\Models\DriverApplication;
@@ -184,6 +185,18 @@ class DashboardController extends Controller
             ->where('user_id', $user->id)
             ->whereIn('status', ['open', 'in_progress'])
             ->count();
+
+        $user->loadMissing(['bpjs', 'equipments']);
+        $bpjsRegisteredCount = ($user->bpjsHealthStatus() === 'registered' ? 1 : 0)
+            + ($user->bpjsEmploymentStatus() === 'registered' ? 1 : 0);
+
+        $activeEquipmentIds = EquipmentItem::where('is_active', true)->pluck('id');
+        $equipmentTotalCount = $activeEquipmentIds->count();
+        $equipmentReceivedCount = $user->equipments
+            ->whereIn('equipment_item_id', $activeEquipmentIds)
+            ->where('status', 'issued')
+            ->count();
+
         $statusInfo = app(AttendanceService::class)->determineStatus($user);
         $countdown = $activeSchedule?->schedule?->countdownPayload($statusInfo['action'], $openSession);
 
@@ -202,6 +215,9 @@ class DashboardController extends Controller
             'upcomingTrainingsCount',
             'activeAccidentCasesCount',
             'activeTicketsCount',
+            'bpjsRegisteredCount',
+            'equipmentTotalCount',
+            'equipmentReceivedCount',
             'statusInfo',
             'countdown'
         ));
