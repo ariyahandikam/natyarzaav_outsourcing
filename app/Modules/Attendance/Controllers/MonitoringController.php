@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Modules\Attendance\Models\AttendanceLocation;
 use App\Modules\Attendance\Models\AttendanceSession;
 use App\Modules\Attendance\Services\AttendanceService;
+use App\Modules\Core\Models\LeaveRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -44,12 +45,26 @@ class MonitoringController extends Controller
         $sessions = $sessionsQuery->orderByDesc('check_in_at')->get();
         $checkedInIds = $sessions->pluck('user_id')->unique();
 
-        $absentDrivers = $drivers->reject(fn ($d) => $checkedInIds->contains($d->id));
+        $approvedLeavesToday = LeaveRequest::query()
+            ->with('user')
+            ->where('status', 'approved')
+            ->coveringDate($date)
+            ->get()
+            ->keyBy('user_id');
+
+        $onLeaveIds = $approvedLeavesToday->keys();
+        $onLeaveDrivers = $drivers
+            ->filter(fn ($d) => $onLeaveIds->contains($d->id) && ! $checkedInIds->contains($d->id))
+            ->map(fn ($d) => ['driver' => $d, 'leave' => $approvedLeavesToday->get($d->id)])
+            ->values();
+
+        $absentDrivers = $drivers->reject(fn ($d) => $checkedInIds->contains($d->id) || $onLeaveIds->contains($d->id));
         $locations = AttendanceLocation::orderBy('name')->get();
 
         return view('attendance.monitoring.index', compact(
             'date',
             'sessions',
+            'onLeaveDrivers',
             'absentDrivers',
             'locations',
             'locationId',

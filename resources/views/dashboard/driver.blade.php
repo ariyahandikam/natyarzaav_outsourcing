@@ -386,7 +386,12 @@
     <div class="d-flex justify-content-between align-items-start gap-3 mb-3 position-relative" style="z-index: 1;">
         <div style="min-width: 0; flex: 1 1 0%;">
             <div class="kb-drv-hero-status mb-1">Status Absensi Saat Ini</div>
-            @if($openSession)
+            @if(($statusInfo['action'] ?? null) === 'on_leave')
+                <div class="h4 fw-bold mb-1">Sedang {{ $statusInfo['active_leave']?->typeLabel() ?? 'Izin / Cuti' }}</div>
+                <div class="small" style="color: #bae6fd;">
+                    <i class="bi bi-calendar2-check-fill me-1"></i>Disetujui · {{ $statusInfo['active_leave']?->formattedDateRange() }}
+                </div>
+            @elseif($openSession)
                 <div class="h4 fw-bold mb-1">Sesi Kerja Terbuka</div>
                 <div class="small" style="color: #cbd5e1;">
                     <i class="bi bi-clock me-1"></i>Masuk pukul <strong>{{ $openSession->check_in_at->format('H:i') }} WIB</strong> · {{ $openSession->checkInLocation?->name ?? '-' }}
@@ -402,7 +407,12 @@
             @endif
         </div>
         <span class="kb-drv-hero-icon">
-            @if($openSession)
+            @if(($statusInfo['action'] ?? null) === 'on_leave')
+                <div class="h4 fw-bold mb-1">Sedang {{ $statusInfo['active_leave']?->typeLabel() ?? 'Izin / Cuti' }}</div>
+                <div class="small" style="color: #bae6fd;">
+                    <i class="bi bi-calendar2-check-fill me-1"></i>Disetujui · {{ $statusInfo['active_leave']?->formattedDateRange() }}
+                </div>
+            @elseif($openSession)
                 <i class="bi bi-briefcase-fill"></i>
             @elseif($todaySessions->isNotEmpty())
                 <i class="bi bi-check-circle-fill"></i>
@@ -427,6 +437,10 @@
                         <i class="bi bi-lock-fill me-1 text-secondary"></i>
                         Pulang Dibuka {{ $statusInfo['opens_at']?->format('H:i') ?? '' }} WIB
                     </a>
+                @elseif(($statusInfo['action'] ?? null) === 'on_leave')
+                    <a href="{{ route('leaves.mine.show', $statusInfo['active_leave']) }}" class="btn btn-light w-100 kb-drv-hero-cta text-dark">
+                        <i class="bi bi-calendar2-check-fill me-1 text-primary"></i> Detail {{ $statusInfo['active_leave']?->typeLabel() ?? 'Izin' }}
+                    </a>
                 @elseif(($statusInfo['action'] ?? null) === 'blocked')
                     <a href="{{ route('recruitment.certificates.mine') }}" class="btn btn-danger w-100 kb-drv-hero-cta">
                         <i class="bi bi-lock-fill me-1"></i> Absensi Diblokir (Cek Kontrak)
@@ -445,7 +459,7 @@
             </div>
         </div>
 
-        @if(in_array($statusInfo['action'] ?? null, ['waiting_checkin', 'waiting_checkout', 'blocked'], true))
+        @if(in_array($statusInfo['action'] ?? null, ['waiting_checkin', 'waiting_checkout', 'blocked', 'on_leave'], true))
             <div class="kb-drv-hero-sub px-3 py-2 mt-2">
                 <i class="bi {{ ($statusInfo['action'] ?? null) === 'blocked' ? 'bi-exclamation-octagon-fill text-warning' : 'bi-info-circle-fill text-info' }} me-1"></i>
                 {{ $statusInfo['message'] }}
@@ -692,8 +706,10 @@
                                 <div class="mb-2">
                                     @if($latestFaceProfile?->status === 'approved')
                                         <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Disetujui</span>
+                                        <a href="{{ route('attendance.face.enroll') }}" class="ms-2 small text-decoration-none">Kelola</a>
                                     @elseif($latestFaceProfile?->status === 'pending')
                                         <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>Menunggu Persetujuan Admin</span>
+                                        <a href="{{ route('attendance.face.enroll') }}" class="ms-2 small text-decoration-none">Lihat</a>
                                     @else
                                         <span class="badge bg-secondary">Belum Terdaftar</span>
                                         <a href="{{ route('attendance.face.enroll') }}" class="ms-2 small fw-semibold text-decoration-none">Daftar Wajah</a>

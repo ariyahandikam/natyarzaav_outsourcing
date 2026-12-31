@@ -91,11 +91,31 @@
         </div>
     </div>
 
-    <div class="col-lg-4">
+    <div class="col-lg-4 d-flex flex-column gap-3">
+        @if(isset($onLeaveDrivers) && $onLeaveDrivers->isNotEmpty())
+            <div class="kb-card">
+                <div class="p-3 border-bottom fw-semibold small text-primary">
+                    <i class="bi bi-calendar2-minus me-1"></i>Izin / Sakit / Cuti Disetujui ({{ $onLeaveDrivers->count() }})
+                </div>
+                <ul class="list-group list-group-flush small">
+                    @foreach($onLeaveDrivers as $row)
+                        @php $lv = $row['leave']; $drv = $row['driver']; @endphp
+                        <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                            <div>
+                                <div class="fw-medium">{{ $drv->name }}</div>
+                                <div class="text-muted">{{ $lv->formattedDateRange() }}</div>
+                            </div>
+                            <span class="badge {{ $lv->typeBadgeClass() }}">{{ $lv->typeLabel() }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <div class="kb-card">
             <div class="p-3 border-bottom fw-semibold small">Belum Masuk ({{ $absentDrivers->count() }} driver aktif)</div>
             @if($absentDrivers->isEmpty())
-                <div class="p-3 small text-success">Semua driver aktif sudah tercatat hadir.</div>
+                <div class="p-3 small text-success">Semua driver aktif sudah tercatat hadir atau berizin.</div>
             @else
                 <ul class="list-group list-group-flush small">
                     @foreach($absentDrivers as $drv)

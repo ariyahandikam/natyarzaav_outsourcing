@@ -11,7 +11,7 @@
 </head>
 @php
     $authUser = auth()->user();
-    $canUsersDriver = $authUser->can('drivers.manage') || $authUser->can('users.view') || $authUser->can('warnings.view') || $authUser->can('bpjs.view') || $authUser->can('training.view') || $authUser->can('equipment.view') || $authUser->can('kasuistis.view') || $authUser->can('helpdesk.view') || $authUser->can('announcements.view');
+    $canUsersDriver = $authUser->can('drivers.manage') || $authUser->can('users.view') || $authUser->can('warnings.view') || $authUser->can('bpjs.view') || $authUser->can('training.view') || $authUser->can('equipment.view') || $authUser->can('kasuistis.view') || $authUser->can('helpdesk.view') || $authUser->can('announcements.view') || $authUser->can('leaves.view');
     $canRecruitment = $authUser->can('recruitment.view') || $authUser->can('contracts.view') || $authUser->can('certificates.view');
     $canLocations = $authUser->can('attendance.locations.manage');
     $canPresensiAdmin = $authUser->can('attendance.schedules.manage')
@@ -77,7 +77,14 @@
                 <a href="{{ route('kasuistis.index') }}" class="kb-nav-link {{ request()->routeIs('kasuistis.*') && !request()->routeIs('kasuistis.mine*') ? 'active' : '' }}">
                     <i class="bi bi-car-front"></i>
                     <span class="flex-grow-1">Kasuistis</span>
-                    @if(($pendingKasuistisCount ?? 0) > 0)
+                    @if(($pendingLeavesCount ?? 0) > 0)
+                    <a href="{{ route('leaves.admin.index', ['status' => 'pending']) }}" class="btn btn-sm btn-warning text-dark d-inline-flex align-items-center gap-1 fw-semibold" title="{{ $pendingLeavesCount }} pengajuan izin/cuti menunggu persetujuan">
+                        <i class="bi bi-calendar2-minus"></i>
+                        <span class="d-none d-sm-inline">Izin &amp; Cuti</span>
+                        <span class="badge rounded-pill bg-dark text-warning">{{ $pendingLeavesCount }}</span>
+                    </a>
+                @endif
+                @if(($pendingKasuistisCount ?? 0) > 0)
                         <span class="badge rounded-pill bg-danger ms-auto" data-kb-kasuistis-badge title="{{ $pendingKasuistisCount }} laporan kecelakaan baru menunggu penanganan">
                             {{ $pendingKasuistisCount }}
                         </span>
@@ -98,6 +105,17 @@
                 @can('announcements.view')
                 <a href="{{ route('announcements.admin.index') }}" class="kb-nav-link {{ request()->routeIs('announcements.*') ? 'active' : '' }}">
                     <i class="bi bi-megaphone"></i> Berita &amp; Acara
+                </a>
+                @endcan
+                @can('leaves.view')
+                <a href="{{ route('leaves.admin.index') }}" class="kb-nav-link {{ request()->routeIs('leaves.admin.*') ? 'active' : '' }}">
+                    <i class="bi bi-calendar2-minus"></i>
+                    <span class="flex-grow-1">Izin &amp; Cuti</span>
+                    @if(($pendingLeavesCount ?? 0) > 0)
+                        <span class="badge rounded-pill bg-warning text-dark ms-auto" data-kb-leaves-badge title="{{ $pendingLeavesCount }} pengajuan izin/cuti menunggu persetujuan">
+                            {{ $pendingLeavesCount }}
+                        </span>
+                    @endif
                 </a>
                 @endcan
             @endif
@@ -214,6 +232,9 @@
                 <a href="{{ route('announcements.feed') }}" class="kb-nav-link {{ request()->routeIs('announcements.*') ? 'active' : '' }}">
                     <i class="bi bi-megaphone"></i> Berita &amp; Acara
                 </a>
+                <a href="{{ route('leaves.mine') }}" class="kb-nav-link {{ request()->routeIs('leaves.mine*') ? 'active' : '' }}">
+                    <i class="bi bi-calendar2-minus"></i> Izin &amp; Cuti
+                </a>
             @endif
 
             @if($canSystem)
@@ -271,6 +292,13 @@
             </div>
 
             <div class="d-flex align-items-center gap-2 gap-sm-3">
+                @if(($pendingLeavesCount ?? 0) > 0)
+                    <a href="{{ route('leaves.admin.index', ['status' => 'pending']) }}" class="btn btn-sm btn-warning text-dark d-inline-flex align-items-center gap-1 fw-semibold" title="{{ $pendingLeavesCount }} pengajuan izin/cuti menunggu persetujuan">
+                        <i class="bi bi-calendar2-minus"></i>
+                        <span class="d-none d-sm-inline">Izin &amp; Cuti</span>
+                        <span class="badge rounded-pill bg-dark text-warning">{{ $pendingLeavesCount }}</span>
+                    </a>
+                @endif
                 @if(($pendingKasuistisCount ?? 0) > 0)
                     <a href="{{ route('kasuistis.index', ['status' => 'reported']) }}" class="btn btn-sm btn-danger d-inline-flex align-items-center gap-1 fw-semibold" title="{{ $pendingKasuistisCount }} laporan kecelakaan baru menunggu penanganan">
                         <i class="bi bi-car-front-fill"></i>
@@ -328,6 +356,8 @@
                             <li><a class="dropdown-item small" href="{{ route('profile.show') }}#collapseBpjsSaya"><i class="bi bi-heart-pulse me-2"></i>BPJS</a></li>
                             <li><a class="dropdown-item small" href="{{ route('profile.show') }}#collapseKelengkapanSaya"><i class="bi bi-bag-check me-2"></i>Kelengkapan Kerja</a></li>
                             <li><a class="dropdown-item small" href="{{ route('announcements.feed') }}"><i class="bi bi-megaphone me-2"></i>Berita &amp; Acara</a></li>
+                            <li><a class="dropdown-item small" href="{{ route('leaves.mine') }}"><i class="bi bi-calendar2-minus me-2"></i>Izin &amp; Cuti</a></li>
+                            <li><a class="dropdown-item small" href="{{ route('attendance.face.enroll') }}"><i class="bi bi-person-bounding-box me-2"></i>Registrasi Wajah</a></li>
                         @endif
                         <li><a class="dropdown-item small" href="{{ route('password.change') }}"><i class="bi bi-key me-2"></i>Ganti Password</a></li>
                         <li><hr class="dropdown-divider"></li>
@@ -509,9 +539,9 @@
             </span>
             <span>Absensi</span>
         </a>
-        <a href="{{ route('attendance.face.enroll') }}" class="kb-bottom-nav-item {{ request()->routeIs('attendance.face.*') ? 'active' : '' }}">
-            <i class="bi bi-person-bounding-box"></i>
-            <span>Wajah</span>
+        <a href="{{ route('leaves.mine') }}" class="kb-bottom-nav-item {{ request()->routeIs('leaves.mine*') ? 'active' : '' }}">
+            <i class="bi {{ request()->routeIs('leaves.mine*') ? 'bi-calendar2-minus-fill' : 'bi-calendar2-minus' }}"></i>
+            <span>Izin</span>
         </a>
         <a href="{{ route('attendance.my-schedule') }}" class="kb-bottom-nav-item {{ request()->routeIs('attendance.my-schedule') ? 'active' : '' }}">
             <i class="bi {{ request()->routeIs('attendance.my-schedule') ? 'bi-calendar-week-fill' : 'bi-calendar-week' }}"></i>

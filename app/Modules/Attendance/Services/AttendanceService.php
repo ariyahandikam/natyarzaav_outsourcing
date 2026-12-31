@@ -9,6 +9,7 @@ use App\Modules\Attendance\Models\AttendanceGeoPreflight;
 use App\Modules\Attendance\Models\AttendanceSchedule;
 use App\Modules\Attendance\Models\AttendanceSession;
 use App\Modules\Attendance\Models\AttendanceSessionRevision;
+use App\Modules\Core\Models\LeaveRequest;
 use App\Modules\Core\Services\PrivateFileService;
 use App\Modules\Recruitment\Services\DriverContractService;
 use App\Support\AuditLogger;
@@ -67,6 +68,22 @@ class AttendanceService
                 'today_sessions_count' => $todaySessionsCount,
                 'max_sessions_per_day' => $maxSessionsPerDay,
                 'message' => $contractEligibility['message'] ?? 'Akses absensi diblokir berdasarkan status kontrak kerja.',
+            ];
+        }
+
+        // Kunci absensi jika driver memiliki Izin / Sakit / Cuti yang sudah disetujui hari ini
+        $activeLeave = LeaveRequest::activeOnDateForUser($user->id, $today);
+        if ($activeLeave && ! $openSession) {
+            return [
+                'action' => 'on_leave',
+                'reason_code' => 'ON_APPROVED_LEAVE',
+                'active_leave' => $activeLeave,
+                'open_session' => null,
+                'schedule' => $schedule,
+                'contract_eligibility' => $contractEligibility,
+                'today_sessions_count' => $todaySessionsCount,
+                'max_sessions_per_day' => $maxSessionsPerDay,
+                'message' => "Anda sedang {$activeLeave->typeLabel()} yang disetujui ({$activeLeave->formattedDateRange()}). Absensi tidak diperlukan hari ini. Bila mendadak masuk kerja, hubungi Admin untuk membatalkan izin.",
             ];
         }
 

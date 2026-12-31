@@ -4,6 +4,7 @@ namespace App\Modules\Core;
 
 use App\Modules\Core\Models\AccidentCase;
 use App\Modules\Core\Models\DriverTicket;
+use App\Modules\Core\Models\LeaveRequest;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -22,6 +23,7 @@ class CoreServiceProvider extends ServiceProvider
             $user = auth()->user();
             $pendingKasuistisCount = 0;
             $pendingHelpdeskCount = 0;
+            $pendingLeavesCount = 0;
 
             if ($user && $user->can('kasuistis.manage')) {
                 try {
@@ -39,9 +41,18 @@ class CoreServiceProvider extends ServiceProvider
                 }
             }
 
+            if ($user && $user->can('leaves.manage')) {
+                try {
+                    $pendingLeavesCount = LeaveRequest::where('status', 'pending')->count();
+                } catch (\Throwable) {
+                    $pendingLeavesCount = 0;
+                }
+            }
+
             $view->with([
                 'pendingKasuistisCount' => $pendingKasuistisCount,
                 'pendingHelpdeskCount' => $pendingHelpdeskCount,
+                'pendingLeavesCount' => $pendingLeavesCount,
             ]);
         });
     }

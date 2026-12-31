@@ -332,6 +332,27 @@ class RoleController extends Controller
                     ],
                 ],
             ],
+            'leaves' => [
+                'name' => 'Perizinan & Cuti',
+                'icon' => 'bi-calendar2-minus',
+                'group' => 'Pengguna & Driver',
+                'desc' => 'Pengajuan izin, sakit, dan cuti driver, persetujuan admin, kuota bulanan, serta export Excel.',
+                'type' => 'level',
+                'levels' => [
+                    'none' => [
+                        'label' => 'Nonaktif',
+                        'permissions' => [],
+                    ],
+                    'view' => [
+                        'label' => 'Lihat Saja',
+                        'permissions' => ['leaves.view'],
+                    ],
+                    'manage' => [
+                        'label' => 'Kelola',
+                        'permissions' => ['leaves.view', 'leaves.manage'],
+                    ],
+                ],
+            ],
             'recruitment' => [
                 'name' => 'Recruitment Driver',
                 'icon' => 'bi-person-plus',

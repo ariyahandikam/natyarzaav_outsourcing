@@ -58,6 +58,10 @@ class RolePermissionSeeder extends Seeder
             'announcements.view',
             'announcements.manage',
 
+            // Core — Perizinan & Cuti (Izin, Sakit, Cuti)
+            'leaves.view',
+            'leaves.manage',
+
             // Core — Roles, Settings, Audit
             'roles.manage',
             'settings.manage',
@@ -125,6 +129,8 @@ class RolePermissionSeeder extends Seeder
             'helpdesk.manage',
             'announcements.view',
             'announcements.manage',
+            'leaves.view',
+            'leaves.manage',
             'settings.manage',
             'audit.view',
             'attendance.locations.manage',
@@ -160,6 +166,7 @@ class RolePermissionSeeder extends Seeder
             'kasuistis.view',
             'helpdesk.view',
             'announcements.view',
+            'leaves.view',
         ]);
 
         $pengguna = Role::findOrCreate('Pengguna', 'web');

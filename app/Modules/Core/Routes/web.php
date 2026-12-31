@@ -9,6 +9,7 @@ use App\Modules\Core\Controllers\DashboardController;
 use App\Modules\Core\Controllers\DriverController;
 use App\Modules\Core\Controllers\EquipmentController;
 use App\Modules\Core\Controllers\HelpdeskController;
+use App\Modules\Core\Controllers\LeaveRequestController;
 use App\Modules\Core\Controllers\ProfileController;
 use App\Modules\Core\Controllers\RegistrationController;
 use App\Modules\Core\Controllers\RoleController;
@@ -198,6 +199,28 @@ Route::middleware(['web', 'auth', 'active.user'])->group(function () {
             Route::put('/{announcement}', [AnnouncementController::class, 'update'])->middleware('permission:announcements.manage')->name('update');
             Route::patch('/{announcement}/pin', [AnnouncementController::class, 'togglePin'])->middleware('permission:announcements.manage')->name('pin');
             Route::delete('/{announcement}', [AnnouncementController::class, 'destroy'])->middleware('permission:announcements.manage')->name('destroy');
+        });
+
+        // Perizinan & Cuti (Izin, Sakit, Cuti — Driver)
+        Route::prefix('izin-cuti')->name('leaves.mine')->group(function () {
+            Route::get('/', [LeaveRequestController::class, 'mine']);
+            Route::get('/ajukan', [LeaveRequestController::class, 'createSelf'])->name('.create');
+            Route::post('/', [LeaveRequestController::class, 'storeSelf'])->name('.store');
+            Route::get('/{leave}', [LeaveRequestController::class, 'showMine'])->whereNumber('leave')->name('.show');
+            Route::post('/{leave}/batal', [LeaveRequestController::class, 'cancelSelf'])->whereNumber('leave')->name('.cancel');
+        });
+
+        // Perizinan & Cuti (Kelola Admin, Super Admin & Pimpinan)
+        Route::prefix('perizinan-cuti')->name('leaves.admin.')->group(function () {
+            Route::get('/', [LeaveRequestController::class, 'index'])->middleware('permission:leaves.view')->name('index');
+            Route::get('/export-excel', [LeaveRequestController::class, 'exportExcel'])->middleware('permission:leaves.view')->name('export');
+            Route::get('/buat', [LeaveRequestController::class, 'create'])->middleware('permission:leaves.manage')->name('create');
+            Route::post('/', [LeaveRequestController::class, 'store'])->middleware('permission:leaves.manage')->name('store');
+            Route::get('/{leave}', [LeaveRequestController::class, 'show'])->whereNumber('leave')->middleware('permission:leaves.view')->name('show');
+            Route::post('/{leave}/setujui', [LeaveRequestController::class, 'approve'])->whereNumber('leave')->middleware('permission:leaves.manage')->name('approve');
+            Route::post('/{leave}/tolak', [LeaveRequestController::class, 'reject'])->whereNumber('leave')->middleware('permission:leaves.manage')->name('reject');
+            Route::post('/{leave}/batalkan', [LeaveRequestController::class, 'revoke'])->whereNumber('leave')->middleware('permission:leaves.manage')->name('revoke');
+            Route::get('/{leave}/lampiran', [LeaveRequestController::class, 'streamAttachment'])->whereNumber('leave')->name('attachment');
         });
 
         // Manajemen Role

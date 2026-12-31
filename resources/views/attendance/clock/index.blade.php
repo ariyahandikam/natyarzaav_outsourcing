@@ -13,6 +13,8 @@
     $lockReason = null;
     if ($statusInfo['action'] === 'blocked') {
         $lockReason = $statusInfo['message'] ?? 'Absensi diblokir sesuai status kontrak kerja Anda.';
+    } elseif ($statusInfo['action'] === 'on_leave') {
+        $lockReason = $statusInfo['message'] ?? 'Anda sedang Izin/Sakit/Cuti yang disetujui hari ini.';
     } elseif (! ($faceHealth['online'] ?? false)) {
         $lockReason = 'Layanan verifikasi wajah sedang tidak aktif. Hubungi Admin PT Natyarzaav.';
     } elseif (! $user->approvedFaceProfile) {
@@ -120,9 +122,11 @@
                 </div>
             @elseif($lockReason !== null)
                 <div class="text-center py-2">
-                    <i class="bi {{ in_array($statusInfo['action'], ['waiting_checkin', 'waiting_checkout'], true) ? 'bi-clock-history text-primary' : 'bi-lock-fill text-secondary' }} fs-1 d-block mb-2"></i>
+                    <i class="bi {{ $statusInfo['action'] === 'on_leave' ? 'bi-calendar2-check text-primary' : (in_array($statusInfo['action'], ['waiting_checkin', 'waiting_checkout'], true) ? 'bi-clock-history text-primary' : 'bi-lock-fill text-secondary') }} fs-1 d-block mb-2"></i>
                     <div class="fw-bold fs-6 mb-1">
-                        @if($statusInfo['action'] === 'waiting_checkin')
+                        @if($statusInfo['action'] === 'on_leave')
+                            Sedang {{ $statusInfo['active_leave']?->typeLabel() ?? 'Izin / Cuti' }}
+                        @elseif($statusInfo['action'] === 'waiting_checkin')
                             Masuk Dibuka {{ $statusInfo['opens_at']?->format('H:i') ?? '' }} WIB
                         @elseif($statusInfo['action'] === 'waiting_checkout')
                             Pulang Dibuka {{ $statusInfo['opens_at']?->format('H:i') ?? '' }} WIB
@@ -133,6 +137,11 @@
                         @endif
                     </div>
                     <div class="small text-muted px-2">{{ $lockReason }}</div>
+                    @if($statusInfo['action'] === 'on_leave' && ! empty($statusInfo['active_leave']))
+                        <a href="{{ route('leaves.mine.show', $statusInfo['active_leave']) }}" class="btn btn-sm btn-outline-primary mt-3">
+                            <i class="bi bi-file-text me-1"></i> Lihat Detail {{ $statusInfo['active_leave']->typeLabel() }}
+                        </a>
+                    @endif
                 </div>
             @else
                 <div class="d-flex justify-content-between align-items-center small mb-3 pb-2 border-bottom">
