@@ -78,14 +78,7 @@
                 <a href="{{ route('kasuistis.index') }}" class="kb-nav-link {{ request()->routeIs('kasuistis.*') && !request()->routeIs('kasuistis.mine*') ? 'active' : '' }}">
                     <i class="bi bi-car-front"></i>
                     <span class="flex-grow-1">Kasuistis</span>
-                    @if(($pendingLeavesCount ?? 0) > 0)
-                    <a href="{{ route('leaves.admin.index', ['status' => 'pending']) }}" class="btn btn-sm btn-warning text-dark d-inline-flex align-items-center gap-1 fw-semibold" title="{{ $pendingLeavesCount }} pengajuan izin/cuti menunggu persetujuan">
-                        <i class="bi bi-calendar2-minus"></i>
-                        <span class="d-none d-sm-inline">Izin &amp; Cuti</span>
-                        <span class="badge rounded-pill bg-dark text-warning">{{ $pendingLeavesCount }}</span>
-                    </a>
-                @endif
-                @if(($pendingKasuistisCount ?? 0) > 0)
+                    @if(($pendingKasuistisCount ?? 0) > 0)
                         <span class="badge rounded-pill bg-danger ms-auto" data-kb-kasuistis-badge title="{{ $pendingKasuistisCount }} laporan kecelakaan baru menunggu penanganan">
                             {{ $pendingKasuistisCount }}
                         </span>
@@ -294,7 +287,7 @@
 
             <div class="d-flex align-items-center gap-2 gap-sm-3">
                 @if(($pendingLeavesCount ?? 0) > 0)
-                    <a href="{{ route('leaves.admin.index', ['status' => 'pending']) }}" class="btn btn-sm btn-warning text-dark d-inline-flex align-items-center gap-1 fw-semibold" title="{{ $pendingLeavesCount }} pengajuan izin/cuti menunggu persetujuan">
+                    <a href="{{ route('leaves.admin.index', ['status' => 'pending', 'month' => '']) }}" class="btn btn-sm btn-warning text-dark d-inline-flex align-items-center gap-1 fw-semibold" title="{{ $pendingLeavesCount }} pengajuan izin/cuti menunggu persetujuan">
                         <i class="bi bi-calendar2-minus"></i>
                         <span class="d-none d-sm-inline">Izin &amp; Cuti</span>
                         <span class="badge rounded-pill bg-dark text-warning">{{ $pendingLeavesCount }}</span>

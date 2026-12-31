@@ -41,7 +41,7 @@
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <form method="GET" class="d-flex flex-wrap gap-2 align-items-center">
             <input type="text" name="q" class="form-control form-control-sm" style="width: 210px;" value="{{ $search }}" placeholder="Cari nama, kode, alasan...">
-            <input type="month" name="month" class="form-control form-control-sm" style="width: auto;" value="{{ $month }}">
+            <input type="month" name="month" class="form-control form-control-sm" style="width: auto;" value="{{ $month }}" title="Filter berdasarkan bulan pengajuan dibuat">
             <select name="type" class="form-select form-select-sm" style="width: auto;">
                 <option value="all">Semua Jenis</option>
                 @foreach(\App\Modules\Core\Models\LeaveRequest::TYPE_LABELS as $k => $label)
@@ -81,8 +81,9 @@
                 <thead>
                     <tr>
                         <th>Kode &amp; Driver</th>
+                        <th>Tgl Pengajuan</th>
                         <th>Jenis</th>
-                        <th>Tanggal &amp; Durasi</th>
+                        <th>Tgl Izin &amp; Durasi</th>
                         <th>Alasan</th>
                         <th>Bukti</th>
                         <th>Status</th>
@@ -95,6 +96,10 @@
                             <td>
                                 <a href="{{ route('leaves.admin.show', $lv) }}" class="fw-semibold text-decoration-none">{{ $lv->user?->name ?? '-' }}</a>
                                 <div class="text-muted font-monospace" style="font-size: 0.74rem;">{{ $lv->request_number }}</div>
+                            </td>
+                            <td class="text-nowrap">
+                                <div class="fw-medium">{{ $lv->created_at?->copy()->locale('id')->translatedFormat('d M Y') ?? '—' }}</div>
+                                <div class="text-muted" style="font-size: 0.74rem;">{{ $lv->created_at?->format('H:i') ?? '' }} WIB</div>
                             </td>
                             <td><span class="badge {{ $lv->typeBadgeClass() }}">{{ $lv->typeLabel() }}</span></td>
                             <td>

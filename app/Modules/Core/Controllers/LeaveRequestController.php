@@ -189,7 +189,9 @@ class LeaveRequestController extends Controller
     {
         $status = (string) $request->input('status', 'all');
         $type = (string) $request->input('type', 'all');
-        $month = (string) $request->input('month', now()->format('Y-m'));
+        $month = $request->has('month')
+            ? (string) $request->input('month')
+            : ($status === 'pending' ? '' : now()->format('Y-m'));
         $search = trim((string) $request->input('q'));
 
         $query = LeaveRequest::query()
@@ -198,7 +200,7 @@ class LeaveRequestController extends Controller
             ->when(array_key_exists($type, LeaveRequest::TYPE_LABELS), fn ($q) => $q->where('type', $type))
             ->when($month !== '' && preg_match('/^\d{4}-\d{2}$/', $month), function ($q) use ($month) {
                 [$y, $m] = explode('-', $month);
-                $q->whereYear('start_date', (int) $y)->whereMonth('start_date', (int) $m);
+                $q->whereYear('created_at', (int) $y)->whereMonth('created_at', (int) $m);
             })
             ->when($search !== '', fn ($q) => $q->where(function ($sub) use ($search) {
                 $sub->where('request_number', 'like', "%{$search}%")
@@ -419,7 +421,7 @@ class LeaveRequestController extends Controller
     {
         $status = (string) $request->input('status', 'all');
         $type = (string) $request->input('type', 'all');
-        $month = (string) $request->input('month', now()->format('Y-m'));
+        $month = $request->has('month') ? (string) $request->input('month') : now()->format('Y-m');
 
         $rows = LeaveRequest::query()
             ->with(['user', 'decider'])
@@ -427,20 +429,21 @@ class LeaveRequestController extends Controller
             ->when(array_key_exists($type, LeaveRequest::TYPE_LABELS), fn ($q) => $q->where('type', $type))
             ->when($month !== '' && preg_match('/^\d{4}-\d{2}$/', $month), function ($q) use ($month) {
                 [$y, $m] = explode('-', $month);
-                $q->whereYear('start_date', (int) $y)->whereMonth('start_date', (int) $m);
+                $q->whereYear('created_at', (int) $y)->whereMonth('created_at', (int) $m);
             })
-            ->latest('start_date')
+            ->latest('created_at')
             ->get();
 
-        AuditLogger::log('core', 'leave.exported_excel', null, null, ['rows_count' => $rows->count(), 'month' => $month]);
+        AuditLogger::log('core', 'leave.exported_excel', null, null, ['rows_count' => $rows->count(), 'month' => $month ?: 'semua']);
 
         $headers = [
             'No. Pengajuan',
+            'Tanggal Pengajuan',
             'Nama Driver',
             'No. Identitas',
             'Jenis',
-            'Tanggal Mulai',
-            'Tanggal Selesai',
+            'Tanggal Mulai Izin',
+            'Tanggal Selesai Izin',
             'Durasi (Hari)',
             'Alasan',
             'Status',
@@ -452,6 +455,7 @@ class LeaveRequestController extends Controller
         foreach ($rows as $row) {
             $data[] = [
                 $row->request_number,
+                $row->created_at?->format('Y-m-d H:i') ?? '-',
                 $row->user?->name ?? '-',
                 $row->user?->identity_number ?? $row->user?->username ?? '-',
                 $row->typeLabel(),
@@ -465,10 +469,12 @@ class LeaveRequestController extends Controller
             ];
         }
 
+        $labelPeriode = $month !== '' ? $month : 'semua-bulan';
+
         return ExcelExporter::download(
-            filename: "rekap-izin-cuti-{$month}.xlsx",
+            filename: "rekap-izin-cuti-{$labelPeriode}.xlsx",
             sheetName: 'Izin & Cuti',
-            title: "Rekap Perizinan & Cuti Driver ({$month})",
+            title: "Rekap Perizinan & Cuti Driver (Bulan Pengajuan: {$labelPeriode})",
             headers: $headers,
             rows: $data,
         );

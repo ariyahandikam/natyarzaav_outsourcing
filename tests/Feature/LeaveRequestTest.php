@@ -219,5 +219,32 @@ class LeaveRequestTest extends TestCase
         $camLeave = LeaveRequest::where('reason', 'Uji unggah foto langsung dari kamera WebView')->firstOrFail();
         $this->assertNotNull($camLeave->attachment_path);
         $this->actingAs($this->driver)->get(route('leaves.admin.attachment', $camLeave))->assertOk();
+
+        // 12. Pengajuan yang dibuat bulan ini untuk tanggal izin bulan depan tetap muncul di filter bulan pengajuan
+        $nextMonthStart = now()->addMonth()->startOfMonth()->toDateString();
+        $crossMonth = LeaveRequest::create([
+            'request_number' => LeaveRequest::generateNumber(now()->addMonth()),
+            'user_id' => $this->otherDriver->id,
+            'submitted_by' => $this->otherDriver->id,
+            'submitted_via' => 'driver',
+            'type' => 'cuti',
+            'start_date' => $nextMonthStart,
+            'end_date' => $nextMonthStart,
+            'total_days' => 1,
+            'reason' => 'Pengajuan awal untuk bulan depan',
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('leaves.admin.index', ['month' => now()->format('Y-m')]))
+            ->assertOk()
+            ->assertSee('Tgl Pengajuan')
+            ->assertSee('Tgl Izin &amp; Durasi', false)
+            ->assertSee('Pengajuan awal untuk bulan depan');
+
+        $this->actingAs($this->admin)
+            ->get(route('leaves.admin.show', $crossMonth))
+            ->assertOk()
+            ->assertSee('Tgl Pengajuan Dibuat');
     }
 }

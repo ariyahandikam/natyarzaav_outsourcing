@@ -19,11 +19,13 @@
             <dl class="row small mb-0">
                 <dt class="col-sm-4 text-muted">No. Pengajuan</dt>
                 <dd class="col-sm-8 font-monospace">{{ $leave->request_number }}</dd>
+                <dt class="col-sm-4 text-muted">Tgl Pengajuan Dibuat</dt>
+                <dd class="col-sm-8 fw-medium">{{ $leave->created_at?->copy()->locale('id')->translatedFormat('d F Y, H:i') ?? '—' }} WIB</dd>
                 <dt class="col-sm-4 text-muted">Nama Driver</dt>
                 <dd class="col-sm-8 fw-semibold">{{ $leave->user?->name ?? '-' }} <span class="text-muted fw-normal">({{ $leave->user?->phone ?? '-' }})</span></dd>
                 <dt class="col-sm-4 text-muted">Jenis</dt>
                 <dd class="col-sm-8"><span class="badge {{ $leave->typeBadgeClass() }}">{{ $leave->typeLabel() }}</span></dd>
-                <dt class="col-sm-4 text-muted">Tanggal</dt>
+                <dt class="col-sm-4 text-muted">Tanggal Izin / Cuti</dt>
                 <dd class="col-sm-8 fw-semibold">{{ $leave->formattedDateRange() }} ({{ $leave->total_days }} hari)</dd>
                 <dt class="col-sm-4 text-muted">Pemakaian Kuota Bulan Itu</dt>
                 <dd class="col-sm-8">
