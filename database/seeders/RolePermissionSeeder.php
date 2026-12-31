@@ -54,6 +54,10 @@ class RolePermissionSeeder extends Seeder
             'helpdesk.view',
             'helpdesk.manage',
 
+            // Core — Berita & Acara (Pengumuman & Agenda Driver)
+            'announcements.view',
+            'announcements.manage',
+
             // Core — Roles, Settings, Audit
             'roles.manage',
             'settings.manage',
@@ -119,6 +123,8 @@ class RolePermissionSeeder extends Seeder
             'kasuistis.manage',
             'helpdesk.view',
             'helpdesk.manage',
+            'announcements.view',
+            'announcements.manage',
             'settings.manage',
             'audit.view',
             'attendance.locations.manage',
@@ -153,6 +159,7 @@ class RolePermissionSeeder extends Seeder
             'equipment.view',
             'kasuistis.view',
             'helpdesk.view',
+            'announcements.view',
         ]);
 
         $pengguna = Role::findOrCreate('Pengguna', 'web');

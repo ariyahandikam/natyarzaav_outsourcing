@@ -280,6 +280,84 @@
         min-width: 0;
         flex: 1 1 0%;
     }
+
+    /* ===== Berita & Acara Feed ===== */
+    .bg-indigo { background-color: #4338ca !important; }
+    .kb-news-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.7rem;
+    }
+    @media (min-width: 768px) {
+        .kb-news-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.85rem;
+        }
+    }
+    .kb-news-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.8rem;
+        padding: 0.85rem;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        text-decoration: none;
+        color: #0f172a;
+        transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        height: 100%;
+    }
+    .kb-news-card:hover {
+        transform: translateY(-2px);
+        border-color: #99f6e4;
+        box-shadow: 0 8px 20px rgba(19, 78, 74, 0.09);
+        color: #0f172a;
+    }
+    .kb-news-thumb {
+        width: 66px;
+        height: 66px;
+        border-radius: 13px;
+        flex-shrink: 0;
+        object-fit: cover;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.45rem;
+    }
+    .kb-news-body {
+        min-width: 0;
+        flex: 1 1 0%;
+    }
+    .kb-news-title {
+        font-size: 0.92rem;
+        font-weight: 700;
+        line-height: 1.28;
+        color: #0f172a;
+        margin-bottom: 0.2rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .kb-news-excerpt {
+        font-size: 0.8rem;
+        color: #64748b;
+        line-height: 1.35;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin-bottom: 0.35rem;
+    }
+    .kb-news-meta {
+        font-size: 0.73rem;
+        color: #64748b;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 0.65rem;
+        align-items: center;
+    }
 </style>
 @endpush
 
@@ -510,6 +588,60 @@
             </button>
         </div>
     </div>
+</div>
+
+{{-- ===== 3. BERITA & ACARA ===== --}}
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-end mb-2 px-1 gap-2">
+        <div>
+            <h2 class="h6 fw-bold mb-0 text-dark">Berita &amp; Acara</h2>
+            <div class="text-muted" style="font-size: 0.78rem;">Pengumuman terbaru, info operasional &amp; jadwal Bimtek</div>
+        </div>
+        <a href="{{ route('announcements.feed') }}" class="small fw-semibold text-decoration-none text-primary flex-shrink-0">
+            Lihat Semua <i class="bi bi-chevron-right"></i>
+        </a>
+    </div>
+
+    @if(isset($beritaFeed) && $beritaFeed->isNotEmpty())
+        <div class="kb-news-grid">
+            @foreach($beritaFeed as $item)
+                <a href="{{ $item['url'] }}" class="kb-news-card">
+                    @if($item['image_url'])
+                        <img src="{{ $item['image_url'] }}" alt="{{ $item['title'] }}" class="kb-news-thumb border">
+                    @else
+                        <span class="kb-news-thumb {{ $item['icon_bg'] }}">
+                            <i class="bi {{ $item['icon'] }}"></i>
+                        </span>
+                    @endif
+                    <div class="kb-news-body">
+                        <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
+                            @if($item['is_pinned'])
+                                <span class="badge bg-dark text-white" style="font-size: 0.62rem;">
+                                    <i class="bi bi-pin-angle-fill"></i>
+                                </span>
+                            @endif
+                            <span class="badge {{ $item['badge_class'] }}" style="font-size: 0.64rem;">{{ $item['category_label'] }}</span>
+                        </div>
+                        <div class="kb-news-title">{{ $item['title'] }}</div>
+                        <div class="kb-news-excerpt">{{ $item['excerpt'] }}</div>
+                        <div class="kb-news-meta">
+                            @if($item['date_label'])
+                                <span><i class="bi bi-clock me-1"></i>{{ $item['date_label'] }}</span>
+                            @endif
+                            @if($item['meta_label'])
+                                <span class="text-truncate" style="max-width: 170px;"><i class="bi bi-geo-alt me-1"></i>{{ $item['meta_label'] }}</span>
+                            @endif
+                        </div>
+                    </div>
+                </a>
+            @endforeach
+        </div>
+    @else
+        <div class="kb-card p-4 text-center text-muted small">
+            <i class="bi bi-megaphone fs-3 d-block mb-1 opacity-50"></i>
+            Belum ada berita atau pengumuman terbaru. Informasi resmi &amp; jadwal acara PT Natyarzaav akan muncul di sini.
+        </div>
+    @endif
 </div>
 
 {{-- ===== MODAL: INFORMASI PENUGASAN & JADWAL HARI INI ===== --}}

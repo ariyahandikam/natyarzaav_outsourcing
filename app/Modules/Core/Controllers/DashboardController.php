@@ -9,6 +9,7 @@ use App\Modules\Attendance\Models\AttendanceLocation;
 use App\Modules\Attendance\Models\AttendanceSession;
 use App\Modules\Attendance\Services\AttendanceService;
 use App\Modules\Core\Models\AccidentCase;
+use App\Modules\Core\Models\Announcement;
 use App\Modules\Core\Models\DriverTicket;
 use App\Modules\Core\Models\EquipmentItem;
 use App\Modules\Core\Models\RegistrationRequest;
@@ -199,6 +200,7 @@ class DashboardController extends Controller
 
         $statusInfo = app(AttendanceService::class)->determineStatus($user);
         $countdown = $activeSchedule?->schedule?->countdownPayload($statusInfo['action'], $openSession);
+        $beritaFeed = Announcement::combinedFeed(4);
 
         return view('dashboard.driver', compact(
             'user',
@@ -218,6 +220,7 @@ class DashboardController extends Controller
             'bpjsRegisteredCount',
             'equipmentTotalCount',
             'equipmentReceivedCount',
+            'beritaFeed',
             'statusInfo',
             'countdown'
         ));

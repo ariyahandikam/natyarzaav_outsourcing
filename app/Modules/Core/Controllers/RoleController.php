@@ -311,6 +311,27 @@ class RoleController extends Controller
                     ],
                 ],
             ],
+            'announcements' => [
+                'name' => 'Berita & Acara',
+                'icon' => 'bi-megaphone',
+                'group' => 'Pengguna & Driver',
+                'desc' => 'Pengumuman resmi, informasi operasional, serta agenda acara yang tampil di Beranda Driver.',
+                'type' => 'level',
+                'levels' => [
+                    'none' => [
+                        'label' => 'Nonaktif',
+                        'permissions' => [],
+                    ],
+                    'view' => [
+                        'label' => 'Lihat Saja',
+                        'permissions' => ['announcements.view'],
+                    ],
+                    'manage' => [
+                        'label' => 'Kelola',
+                        'permissions' => ['announcements.view', 'announcements.manage'],
+                    ],
+                ],
+            ],
             'recruitment' => [
                 'name' => 'Recruitment Driver',
                 'icon' => 'bi-person-plus',

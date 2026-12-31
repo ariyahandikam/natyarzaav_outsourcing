@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Core\Controllers\AccidentCaseController;
+use App\Modules\Core\Controllers\AnnouncementController;
 use App\Modules\Core\Controllers\AuditLogController;
 use App\Modules\Core\Controllers\BpjsController;
 use App\Modules\Core\Controllers\CategoryController;
@@ -178,6 +179,25 @@ Route::middleware(['web', 'auth', 'active.user'])->group(function () {
             Route::get('/{ticket}/lampiran/{type}/{replyId?}', [HelpdeskController::class, 'streamAttachment'])
                 ->whereIn('type', ['ticket', 'reply'])
                 ->name('attachment');
+        });
+
+        // Berita & Acara (Pengumuman & Kegiatan — Driver Feed)
+        Route::prefix('berita')->name('announcements.')->group(function () {
+            Route::get('/', [AnnouncementController::class, 'feed'])->name('feed');
+            Route::get('/{announcement}', [AnnouncementController::class, 'show'])->whereNumber('announcement')->name('show');
+            Route::get('/{announcement}/gambar', [AnnouncementController::class, 'streamImage'])->whereNumber('announcement')->name('image');
+            Route::get('/{announcement}/lampiran', [AnnouncementController::class, 'streamAttachment'])->whereNumber('announcement')->name('attachment');
+        });
+
+        // Berita & Acara (Kelola Admin & Super Admin)
+        Route::prefix('berita-acara')->name('announcements.admin.')->group(function () {
+            Route::get('/', [AnnouncementController::class, 'index'])->middleware('permission:announcements.view')->name('index');
+            Route::get('/buat', [AnnouncementController::class, 'create'])->middleware('permission:announcements.manage')->name('create');
+            Route::post('/', [AnnouncementController::class, 'store'])->middleware('permission:announcements.manage')->name('store');
+            Route::get('/{announcement}/edit', [AnnouncementController::class, 'edit'])->middleware('permission:announcements.manage')->name('edit');
+            Route::put('/{announcement}', [AnnouncementController::class, 'update'])->middleware('permission:announcements.manage')->name('update');
+            Route::patch('/{announcement}/pin', [AnnouncementController::class, 'togglePin'])->middleware('permission:announcements.manage')->name('pin');
+            Route::delete('/{announcement}', [AnnouncementController::class, 'destroy'])->middleware('permission:announcements.manage')->name('destroy');
         });
 
         // Manajemen Role

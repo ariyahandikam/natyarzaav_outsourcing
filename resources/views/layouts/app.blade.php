@@ -11,7 +11,7 @@
 </head>
 @php
     $authUser = auth()->user();
-    $canUsersDriver = $authUser->can('drivers.manage') || $authUser->can('users.view') || $authUser->can('warnings.view') || $authUser->can('bpjs.view') || $authUser->can('training.view') || $authUser->can('equipment.view') || $authUser->can('kasuistis.view') || $authUser->can('helpdesk.view');
+    $canUsersDriver = $authUser->can('drivers.manage') || $authUser->can('users.view') || $authUser->can('warnings.view') || $authUser->can('bpjs.view') || $authUser->can('training.view') || $authUser->can('equipment.view') || $authUser->can('kasuistis.view') || $authUser->can('helpdesk.view') || $authUser->can('announcements.view');
     $canRecruitment = $authUser->can('recruitment.view') || $authUser->can('contracts.view') || $authUser->can('certificates.view');
     $canLocations = $authUser->can('attendance.locations.manage');
     $canPresensiAdmin = $authUser->can('attendance.schedules.manage')
@@ -93,6 +93,11 @@
                             {{ $pendingHelpdeskCount }}
                         </span>
                     @endif
+                </a>
+                @endcan
+                @can('announcements.view')
+                <a href="{{ route('announcements.admin.index') }}" class="kb-nav-link {{ request()->routeIs('announcements.*') ? 'active' : '' }}">
+                    <i class="bi bi-megaphone"></i> Berita &amp; Acara
                 </a>
                 @endcan
             @endif
@@ -205,6 +210,9 @@
                 </a>
                 <a href="{{ route('profile.show') }}#collapseKelengkapanSaya" class="kb-nav-link">
                     <i class="bi bi-bag-check"></i> Kelengkapan Kerja
+                </a>
+                <a href="{{ route('announcements.feed') }}" class="kb-nav-link {{ request()->routeIs('announcements.*') ? 'active' : '' }}">
+                    <i class="bi bi-megaphone"></i> Berita &amp; Acara
                 </a>
             @endif
 
@@ -319,6 +327,7 @@
                             <li><a class="dropdown-item small" href="{{ route('helpdesk.mine') }}"><i class="bi bi-headset me-2"></i>Helpdesk Driver</a></li>
                             <li><a class="dropdown-item small" href="{{ route('profile.show') }}#collapseBpjsSaya"><i class="bi bi-heart-pulse me-2"></i>BPJS</a></li>
                             <li><a class="dropdown-item small" href="{{ route('profile.show') }}#collapseKelengkapanSaya"><i class="bi bi-bag-check me-2"></i>Kelengkapan Kerja</a></li>
+                            <li><a class="dropdown-item small" href="{{ route('announcements.feed') }}"><i class="bi bi-megaphone me-2"></i>Berita &amp; Acara</a></li>
                         @endif
                         <li><a class="dropdown-item small" href="{{ route('password.change') }}"><i class="bi bi-key me-2"></i>Ganti Password</a></li>
                         <li><hr class="dropdown-divider"></li>
