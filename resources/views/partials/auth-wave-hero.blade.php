@@ -377,13 +377,21 @@
             const scriptSrc = (loginForm.dataset.recaptchaScriptSrc || '').trim();
             if (siteKey !== '') {
                 loginForm.dataset.kbBoundRecaptcha = '1';
-                if (scriptSrc !== '' && typeof window.grecaptcha === 'undefined' && !document.querySelector('script[data-kb-recaptcha]')) {
-                    const sc = document.createElement('script');
-                    sc.src = scriptSrc;
-                    sc.async = true;
-                    sc.defer = true;
-                    sc.dataset.kbRecaptcha = '1';
-                    document.head.appendChild(sc);
+                // Defer dynamic injection until DOM is parsed so direct /login load never double-loads api.js
+                const ensureRecaptchaScript = () => {
+                    if (scriptSrc !== '' && typeof window.grecaptcha === 'undefined' && !document.querySelector('script[data-kb-recaptcha]')) {
+                        const sc = document.createElement('script');
+                        sc.src = scriptSrc;
+                        sc.async = true;
+                        sc.defer = true;
+                        sc.dataset.kbRecaptcha = '1';
+                        document.head.appendChild(sc);
+                    }
+                };
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', ensureRecaptchaScript, { once: true });
+                } else {
+                    ensureRecaptchaScript();
                 }
                 const tokenInput = loginForm.querySelector('#kbRecaptchaToken');
                 const submitBtn = loginForm.querySelector('#kbLoginSubmitBtn');

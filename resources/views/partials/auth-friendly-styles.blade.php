@@ -21,6 +21,7 @@
 
     .kb-auth-card.kb-wave-card {
         position: relative;
+        isolation: isolate;
         padding: 0 !important;
         border-radius: 28px;
         overflow: hidden;
@@ -32,6 +33,11 @@
             max-width 0.68s cubic-bezier(0.22, 1, 0.36, 1),
             transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
             opacity 0.32s ease;
+    }
+
+    /* Pastikan badge resmi Google reCAPTCHA v3 selalu tampil di atas kartu form */
+    .grecaptcha-badge {
+        z-index: 999 !important;
     }
 
     .kb-wave-body {

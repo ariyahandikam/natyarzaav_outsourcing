@@ -101,6 +101,6 @@
 
 @push('scripts')
 @if($recaptchaEnabled)
-<script src="https://www.google.com/recaptcha/api.js?render={{ urlencode($recaptchaSiteKey) }}" async defer></script>
+<script src="https://www.google.com/recaptcha/api.js?render={{ urlencode($recaptchaSiteKey) }}" data-kb-recaptcha="1" async defer></script>
 @endif
 @endpush
