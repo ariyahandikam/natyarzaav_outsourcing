@@ -1,29 +1,37 @@
 @extends('layouts.guest')
 
 @section('title', 'Rekrutmen Mitra Driver PT Natyarzaav')
+@section('wave_mode', 'register')
 @section('card_class', 'kb-auth-friendly')
 @section('wrapper_class', 'kb-auth-friendly-wrap')
 @section('card_style', 'max-width: 760px;')
+
+@section('wave_hero')
+    @include('partials.auth-wave-hero', [
+        'mode' => 'register',
+        'splash' => false,
+        'heroTitle' => 'Pendaftaran Mitra Driver',
+        'heroSubtitle' => 'Isi formulir dengan data yang benar. Akun &amp; <strong>Sertifikat Mitra Driver</strong> terbit setelah lolos seleksi dan tanda tangan kontrak.',
+    ])
+@endsection
 
 @section('content')
     @include('partials.auth-friendly-styles')
     @php $draftDocs = $draftDocs ?? []; @endphp
 
     <div class="kb-friendly">
-        <h1 class="kb-f-title">Pendaftaran Mitra Driver</h1>
-        <p class="kb-f-subtitle mb-3">
-            Isi formulir di bawah ini dengan data yang benar. Kolom bertanda <span class="text-danger fw-bold">*</span> wajib diisi.
-            Setelah lolos seleksi, akun driver dan <strong>Sertifikat Mitra Driver</strong> diterbitkan setelah kontrak ditandatangani di kantor PT Natyarzaav.
-        </p>
-
-        <div class="kb-f-steps-info" aria-hidden="true">
+        <div class="kb-f-steps-info kb-stagger" data-delay="1" aria-hidden="true">
             <span><b>1</b> Data Diri</span>
             <span><b>2</b> Data SIM</span>
             <span><b>3</b> Unggah Berkas</span>
         </div>
 
+        <p class="text-muted mb-3 kb-stagger" data-delay="1" style="font-size: 0.94rem;">
+            Kolom bertanda <span class="text-danger fw-bold">*</span> wajib diisi.
+        </p>
+
         @if(! empty($draftDocs) && $errors->any())
-            <div class="alert alert-info mb-3" style="font-size: 1rem; border-radius: 12px;">
+            <div class="alert alert-info mb-3" style="font-size: 1rem; border-radius: 14px;">
                 <i class="bi bi-info-circle-fill me-1"></i>
                 Berkas yang sudah Anda unggah sebelumnya <strong>tetap tersimpan</strong>. Cukup perbaiki kolom yang berwarna merah, lalu kirim ulang.
             </div>
@@ -33,7 +41,7 @@
             @csrf
 
             {{-- ============ 1. DATA DIRI ============ --}}
-            <div class="kb-f-section">
+            <div class="kb-f-section kb-stagger" data-delay="2">
                 <div class="kb-f-section-head">
                     <span class="kb-f-step">1</span>
                     <div>
@@ -108,7 +116,7 @@
             </div>
 
             {{-- ============ 2. DATA SIM & PENGALAMAN ============ --}}
-            <div class="kb-f-section">
+            <div class="kb-f-section kb-stagger" data-delay="3">
                 <div class="kb-f-section-head">
                     <span class="kb-f-step">2</span>
                     <div>
@@ -153,7 +161,7 @@
             </div>
 
             {{-- ============ 3. UNGGAH BERKAS ============ --}}
-            <div class="kb-f-section">
+            <div class="kb-f-section kb-stagger" data-delay="4">
                 <div class="kb-f-section-head">
                     <span class="kb-f-step">3</span>
                     <div>
@@ -211,21 +219,25 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-primary w-100 kb-f-btn mt-1">
-                <i class="bi bi-send-fill"></i> Kirim Pendaftaran
-            </button>
-            <p class="text-center text-muted mt-2 mb-0" style="font-size: 0.92rem;">
-                Setelah dikirim, Anda bisa memantau hasilnya di menu <strong>Cek Status Pendaftaran</strong>.
-            </p>
+            <div class="kb-stagger" data-delay="5">
+                <button type="submit" class="btn btn-primary w-100 kb-f-btn mt-1">
+                    <i class="bi bi-send-fill"></i> Kirim Pendaftaran
+                </button>
+                <p class="text-center text-muted mt-2 mb-0" style="font-size: 0.92rem;">
+                    Setelah dikirim, Anda bisa memantau hasilnya di menu <strong>Cek Status Pendaftaran</strong>.
+                </p>
+            </div>
         </form>
 
-        <div class="d-grid gap-2 mt-4">
-            <a href="{{ route('recruitment.public.status') }}" class="btn btn-light border kb-f-btn-secondary">
+        <div class="d-grid gap-2 mt-4 kb-stagger" data-delay="6">
+            <a href="{{ route('recruitment.public.status') }}" data-wave-nav="status" class="btn btn-light border kb-f-btn-secondary">
                 <i class="bi bi-search"></i> Cek Status Pendaftaran
             </a>
-            <a href="{{ route('login') }}" class="btn btn-link kb-f-link">
-                <i class="bi bi-arrow-left me-1"></i>Kembali ke Halaman Masuk
-            </a>
+        </div>
+
+        <div class="kb-f-switch-line kb-stagger" data-delay="6">
+            Sudah punya akun Mitra Driver?
+            <a href="{{ route('login') }}" data-wave-nav="login">Masuk</a>
         </div>
     </div>
 @endsection
@@ -233,118 +245,6 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[data-name-only]').forEach((input) => {
-        const cleanName = () => {
-            const cleaned = (input.value || '').replace(/[^\p{L}\s]+/gu, '');
-            if (input.value !== cleaned) input.value = cleaned;
-        };
-        input.addEventListener('input', cleanName);
-        input.addEventListener('paste', () => setTimeout(cleanName, 0));
-    });
-
-    document.querySelectorAll('[data-digits-only]').forEach((input) => {
-        const maxLen = parseInt(input.dataset.digitsOnly || '0', 10);
-        const counterId = input.dataset.digitCounter;
-        const counterEl = counterId ? document.getElementById(counterId) : null;
-
-        const clean = () => {
-            let digits = (input.value || '').replace(/\D+/g, '');
-            if (maxLen > 0) digits = digits.slice(0, maxLen);
-            if (input.value !== digits) input.value = digits;
-            if (counterEl && maxLen > 0) {
-                counterEl.textContent = `${digits.length}/${maxLen} digit`;
-                counterEl.classList.toggle('text-success', digits.length === maxLen);
-                counterEl.classList.toggle('text-muted', digits.length !== maxLen);
-            }
-        };
-
-        input.addEventListener('input', clean);
-        input.addEventListener('paste', () => setTimeout(clean, 0));
-        clean();
-    });
-
-    const validators = {
-        phone: (v) => {
-            if (!v) return { state: 'neutral', msg: 'Hanya angka, 10–14 digit (diawali 08).' };
-            if (!/^(08|628)/.test(v)) return { state: 'invalid', msg: 'Harus diawali 08 atau 628.' };
-            if (v.length < 10) return { state: 'invalid', msg: `Minimal 10 digit (saat ini ${v.length} digit).` };
-            if (v.length > 14) return { state: 'invalid', msg: 'Maksimal 14 digit angka.' };
-            return { state: 'valid', msg: `Nomor HP sudah benar (${v.length} digit).` };
-        },
-        email: (v) => {
-            if (!v) return { state: 'neutral', msg: 'Contoh: nama@email.com' };
-            if (/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)) return { state: 'valid', msg: 'Format email sudah benar.' };
-            return { state: 'invalid', msg: 'Format email belum benar (contoh: nama@email.com).' };
-        },
-        nik: (v) => {
-            if (!v) return { state: 'neutral', msg: 'Tepat 16 digit angka sesuai KTP.' };
-            if (/^[0-9]{16}$/.test(v)) return { state: 'valid', msg: 'NIK 16 digit sudah benar.' };
-            return { state: 'invalid', msg: `Kurang ${16 - v.length} digit lagi (${v.length}/16 digit).` };
-        },
-        sim: (v) => {
-            if (!v) return { state: 'neutral', msg: '12–16 digit angka sesuai kartu SIM.' };
-            if (/^[0-9]{12,16}$/.test(v)) return { state: 'valid', msg: `Nomor SIM sudah benar (${v.length} digit).` };
-            return { state: 'invalid', msg: `Minimal 12 digit angka (saat ini ${v.length} digit).` };
-        },
-    };
-
-    document.querySelectorAll('[data-live-validate]').forEach((input) => {
-        const type = input.dataset.liveValidate;
-        const hintEl = input.dataset.liveHint ? document.getElementById(input.dataset.liveHint) : null;
-        const fn = validators[type];
-        if (!fn) return;
-
-        const runCheck = () => {
-            const res = fn((input.value || '').trim());
-            input.classList.remove('is-valid', 'is-invalid');
-            if (res.state === 'valid') {
-                input.classList.add('is-valid');
-                if (hintEl) {
-                    hintEl.className = 'form-text text-success fw-semibold';
-                    hintEl.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>' + res.msg;
-                }
-            } else if (res.state === 'invalid') {
-                input.classList.add('is-invalid');
-                if (hintEl) {
-                    hintEl.className = 'form-text text-danger fw-semibold';
-                    hintEl.innerHTML = '<i class="bi bi-exclamation-circle-fill me-1"></i>' + res.msg;
-                }
-            } else if (hintEl) {
-                hintEl.className = 'form-text text-muted';
-                hintEl.textContent = res.msg;
-            }
-        };
-
-        input.addEventListener('input', runCheck);
-        input.addEventListener('blur', runCheck);
-        if (input.value && !input.classList.contains('is-invalid')) {
-            runCheck();
-        }
-    });
-
-    // Kotak unggah: tampilkan nama berkas yang dipilih
-    document.querySelectorAll('[data-upload-tile]').forEach((tile) => {
-        const input = tile.querySelector('input[type="file"]');
-        const hint = tile.querySelector('[data-upload-hint]');
-        const icon = tile.querySelector('.kb-f-upload-icon i');
-        const wasFilled = tile.classList.contains('is-filled');
-        const initialHint = hint ? hint.textContent.trim() : '';
-
-        input?.addEventListener('change', () => {
-            const file = input.files && input.files[0];
-            tile.classList.remove('is-error');
-            if (file) {
-                tile.classList.add('is-filled');
-                if (hint) hint.textContent = 'Dipilih: ' + file.name;
-                if (icon) icon.className = 'bi bi-check-lg';
-            } else {
-                tile.classList.toggle('is-filled', wasFilled);
-                if (hint) hint.textContent = initialHint || tile.dataset.defaultHint || '';
-                if (icon) icon.className = 'bi ' + (wasFilled ? 'bi-check-lg' : (icon.dataset.defaultIcon || 'bi-upload'));
-            }
-        });
-    });
-
     const firstInvalid = document.querySelector('.is-invalid, .kb-f-upload.is-error');
     if (firstInvalid) {
         firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });

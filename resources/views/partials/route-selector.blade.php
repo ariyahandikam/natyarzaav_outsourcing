@@ -101,6 +101,8 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-route-selector]').forEach((wrap) => {
+        if (wrap.dataset.kbBoundRoute) return;
+        wrap.dataset.kbBoundRoute = '1';
         const hidden = wrap.querySelector('input[type="hidden"]');
         const presetCbs = Array.from(wrap.querySelectorAll('.kb-route-preset-cb'));
         const otherCb = wrap.querySelector('.kb-route-other-cb');

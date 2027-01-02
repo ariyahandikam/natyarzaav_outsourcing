@@ -1,18 +1,25 @@
 @extends('layouts.guest')
 
 @section('title', 'Cek Status Lamaran Mitra Driver')
+@section('wave_mode', 'status')
 @section('card_class', 'kb-auth-friendly')
 @section('wrapper_class', 'kb-auth-friendly-wrap')
 @section('card_style', 'max-width: 600px;')
+
+@section('wave_hero')
+    @include('partials.auth-wave-hero', [
+        'mode' => 'status',
+        'splash' => false,
+        'heroTitle' => 'Cek Status Pendaftaran',
+        'heroSubtitle' => 'Masukkan <strong>Kode Lamaran</strong> dan <strong>Nomor HP</strong> yang Anda pakai saat mendaftar.',
+    ])
+@endsection
 
 @section('content')
     @include('partials.auth-friendly-styles')
 
     <div class="kb-friendly">
-        <h1 class="kb-f-title">Cek Status Pendaftaran</h1>
-        <p class="kb-f-subtitle mb-3">Masukkan <strong>Kode Lamaran</strong> dan <strong>Nomor HP</strong> yang Anda pakai saat mendaftar.</p>
-
-        <form method="GET" action="{{ route('recruitment.public.status') }}" class="row g-3 mb-4">
+        <form method="GET" action="{{ route('recruitment.public.status') }}" class="row g-3 mb-4 kb-stagger" data-delay="1">
             <div class="col-sm-6">
                 <label class="form-label" for="f_code">Kode Lamaran</label>
                 <input type="text" id="f_code" name="code" class="form-control" value="{{ $code }}" placeholder="Contoh: REK-2026-0001" required>
@@ -143,13 +150,15 @@
             </div>
         @endif
 
-        <div class="d-grid gap-2 mt-4">
-            <a href="{{ route('recruitment.public.create') }}" class="btn btn-outline-primary kb-f-btn-secondary bg-white">
+        <div class="d-grid gap-2 mt-4 kb-stagger" data-delay="2">
+            <a href="{{ route('recruitment.public.create') }}" data-wave-nav="register" class="btn btn-outline-primary kb-f-btn-secondary">
                 <i class="bi bi-pencil-square"></i> Daftar Baru Mitra Driver
             </a>
-            <a href="{{ route('login') }}" class="btn btn-link kb-f-link">
-                <i class="bi bi-arrow-left me-1"></i>Kembali ke Halaman Masuk
-            </a>
+        </div>
+
+        <div class="kb-f-switch-line kb-stagger" data-delay="2">
+            Sudah punya akun?
+            <a href="{{ route('login') }}" data-wave-nav="login">Masuk</a>
         </div>
     </div>
 @endsection
