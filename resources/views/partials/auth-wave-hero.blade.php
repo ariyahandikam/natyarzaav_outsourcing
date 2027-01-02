@@ -166,6 +166,11 @@
     let isMorphing = false;
     const htmlCache = new Map();
 
+    const syncRecaptchaBadgeVisibility = (mode) => {
+        document.body.classList.toggle('kb-hide-recaptcha-badge', mode !== 'login');
+    };
+    syncRecaptchaBadgeVisibility(activeMode);
+
     // Seed current page into cache so back-morph is instant
     const buildPathD = (p) =>
         `M0,${p[0].toFixed(2)} C${p[1].toFixed(2)},${p[2].toFixed(2)} ${p[3].toFixed(2)},${p[4].toFixed(2)} 600,${p[5].toFixed(2)} L600,82 L0,82 Z`;
@@ -496,6 +501,7 @@
             const dir = (MODE_ORDER[nextMode] ?? 1) >= (MODE_ORDER[activeMode] ?? 0) ? 1 : -1;
 
             // Start 1) Liquid S-wave curve morph + 2) Hero color crossfade + 3) Card width morph simultaneously!
+            syncRecaptchaBadgeVisibility(nextMode);
             morphWaveTo(nextMode, 700);
             if (hero) {
                 hero.classList.remove('kb-wave-hero--login', 'kb-wave-hero--register', 'kb-wave-hero--status');
