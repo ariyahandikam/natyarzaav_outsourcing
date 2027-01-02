@@ -10,7 +10,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
-<body>
+<body class="{{ $isNativeDriverApp ? 'kb-native-apk' : '' }}">
 @php $useWaveShell = trim($__env->yieldContent('wave_mode')) !== ''; @endphp
 <div class="kb-auth-wrapper @yield('wrapper_class', '') {{ $useWaveShell ? 'kb-wave-wrapper' : '' }}">
     <div class="kb-auth-card @yield('card_class', '') {{ $useWaveShell ? 'kb-wave-card' : '' }}" style="@yield('card_style', '')" @if($useWaveShell) data-wave-card data-wave-mode="@yield('wave_mode')" @endif>

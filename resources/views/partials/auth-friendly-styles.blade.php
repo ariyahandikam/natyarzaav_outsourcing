@@ -1007,6 +1007,62 @@
             font-size: 0.98rem;
             border-radius: 14px;
         }
+
+        /* Khusus Android APK (layar penuh tanpa address bar browser): isi proporsional seluruh tinggi layar */
+        body.kb-native-apk .kb-wave-card[data-wave-mode="login"] .kb-wave-hero {
+            min-height: 236px;
+            padding: 1.5rem 1.25rem 3.55rem;
+        }
+        body.kb-native-apk .kb-wave-card[data-wave-mode="login"] .kb-wave-topbar {
+            margin-bottom: 1.65rem;
+        }
+        body.kb-native-apk .kb-wave-card[data-wave-mode="login"] .kb-wave-brand-logo {
+            height: 40px;
+        }
+        body.kb-native-apk .kb-wave-card[data-wave-mode="login"] .kb-wave-title {
+            font-size: 1.75rem;
+            margin-bottom: 0.3rem;
+        }
+        body.kb-native-apk .kb-wave-card[data-wave-mode="login"] .kb-wave-subtitle {
+            font-size: 0.96rem;
+        }
+        body.kb-native-apk .kb-wave-card[data-wave-mode="login"] .kb-wave-cut {
+            height: 54px;
+        }
+        body.kb-native-apk .kb-wave-card[data-wave-mode="login"] .kb-wave-body {
+            padding: 1.25rem 1.25rem 1.6rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        body.kb-native-apk .kb-wave-card[data-wave-mode="login"] .kb-friendly .form-label {
+            font-size: 0.98rem;
+            margin-bottom: 0.38rem;
+        }
+        body.kb-native-apk .kb-wave-card[data-wave-mode="login"] .kb-friendly .form-control {
+            min-height: 53px;
+            font-size: 1.03rem;
+            border-radius: 15px;
+        }
+        body.kb-native-apk .kb-wave-card[data-wave-mode="login"] .kb-friendly .mb-3 {
+            margin-bottom: 1rem !important;
+        }
+        body.kb-native-apk .kb-wave-card[data-wave-mode="login"] .kb-friendly .mb-4 {
+            margin-bottom: 1.25rem !important;
+        }
+        body.kb-native-apk .kb-wave-card[data-wave-mode="login"] .kb-friendly .kb-f-btn {
+            min-height: 55px;
+            font-size: 1.1rem;
+            border-radius: 16px;
+        }
+        body.kb-native-apk .kb-wave-card[data-wave-mode="login"] .kb-friendly .kb-f-divider {
+            margin: 1.25rem 0 1.1rem;
+        }
+        body.kb-native-apk .kb-wave-card[data-wave-mode="login"] .kb-friendly .kb-f-btn-secondary {
+            min-height: 50px;
+            font-size: 1.01rem;
+            border-radius: 15px;
+        }
     }
 </style>
 @endpush
