@@ -4,11 +4,14 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Modules\Core\Models\UserCategory;
+use App\Modules\Recruitment\Models\DriverApplication;
 use Database\Seeders\CoreMasterSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class RecaptchaLoginTest extends TestCase
@@ -103,5 +106,57 @@ class RecaptchaLoginTest extends TestCase
         ])->assertRedirect(route('dashboard'));
 
         $this->assertAuthenticatedAs($this->driver);
+    }
+
+    public function test_pendaftaran_mitra_driver_dilindungi_recaptcha_v3_saat_aktif(): void
+    {
+        Storage::fake('local');
+
+        config([
+            'services.recaptcha.enabled' => true,
+            'services.recaptcha.site_key' => 'test-site-key-123',
+            'services.recaptcha.secret_key' => 'test-secret-key-456',
+            'services.recaptcha.min_score' => 0.5,
+        ]);
+
+        // Halaman daftar memuat skrip & keterangan reCAPTCHA v3
+        $this->get(route('recruitment.public.create'))
+            ->assertOk()
+            ->assertSee('https://www.google.com/recaptcha/api.js?render=test-site-key-123', false)
+            ->assertSee('Dilindungi Google reCAPTCHA v3');
+
+        $payload = fn (array $extra = []) => array_merge([
+            'name' => 'Budi Santoso',
+            'username' => 'budi.santoso.rec',
+            'phone' => '081234567890',
+            'address' => 'Jl. Cikutra No. 10 Bandung',
+            'driver_license_type' => 'SIM A Umum',
+            'driver_license_number' => '123456789012',
+            'driver_license_expires_at' => now()->addYear()->toDateString(),
+            'ktp' => UploadedFile::fake()->image('ktp.jpg', 300, 200),
+            'sim' => UploadedFile::fake()->image('sim.jpg', 300, 200),
+        ], $extra);
+
+        // 1. Tanpa token -> ditolak & tidak menyimpan pengajuan
+        $this->from(route('recruitment.public.create'))
+            ->post(route('recruitment.public.store'), $payload())
+            ->assertSessionHasErrors('g-recaptcha-response');
+        $this->assertSame(0, DriverApplication::count());
+
+        Http::fakeSequence('https://www.google.com/recaptcha/api/siteverify')
+            ->push(['success' => true, 'score' => 0.2, 'action' => 'recruitment_register'], 200)
+            ->push(['success' => true, 'score' => 0.9, 'action' => 'recruitment_register'], 200);
+
+        // 2. Skor rendah -> ditolak & tercatat di audit_logs
+        $this->from(route('recruitment.public.create'))
+            ->post(route('recruitment.public.store'), $payload(['g-recaptcha-response' => 'low-score']))
+            ->assertSessionHasErrors('g-recaptcha-response');
+        $this->assertSame(0, DriverApplication::count());
+        $this->assertDatabaseHas('audit_logs', ['event' => 'recruitment.recaptcha_failed']);
+
+        // 3. Token valid -> pengajuan berhasil tersimpan
+        $this->post(route('recruitment.public.store'), $payload(['g-recaptcha-response' => 'good-reg-token']))
+            ->assertRedirect();
+        $this->assertSame(1, DriverApplication::count());
     }
 }

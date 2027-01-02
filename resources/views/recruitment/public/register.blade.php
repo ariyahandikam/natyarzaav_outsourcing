@@ -17,7 +17,12 @@
 
 @section('content')
     @include('partials.auth-friendly-styles')
-    @php $draftDocs = $draftDocs ?? []; @endphp
+    @php
+        $draftDocs = $draftDocs ?? [];
+        $recaptcha = app(\App\Support\RecaptchaService::class);
+        $recaptchaEnabled = $recaptcha->isEnabled();
+        $recaptchaSiteKey = $recaptcha->siteKey();
+    @endphp
 
     <div class="kb-friendly">
         <div class="kb-f-steps-info kb-stagger" data-delay="1" aria-hidden="true">
@@ -37,8 +42,16 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('recruitment.public.store') }}" enctype="multipart/form-data">
+        <form method="POST" action="{{ route('recruitment.public.store') }}" id="kbRegisterForm"
+              data-recaptcha-site-key="{{ $recaptchaEnabled ? $recaptchaSiteKey : '' }}"
+              data-recaptcha-script-src="{{ $recaptchaEnabled ? 'https://www.google.com/recaptcha/api.js?render=' . urlencode($recaptchaSiteKey) : '' }}"
+              data-recaptcha-action="recruitment_register"
+              enctype="multipart/form-data">
             @csrf
+
+            @if($recaptchaEnabled)
+                <input type="hidden" name="g-recaptcha-response" data-recaptcha-token value="">
+            @endif
 
             {{-- ============ 1. DATA DIRI ============ --}}
             <div class="kb-f-section kb-stagger" data-delay="2">
@@ -220,9 +233,19 @@
             </div>
 
             <div class="kb-stagger" data-delay="5">
-                <button type="submit" class="btn btn-primary w-100 kb-f-btn mt-1">
+                @if($recaptchaEnabled)
+                    <div data-recaptcha-error class="alert alert-danger d-none mb-3" style="font-size: 1rem; border-radius: 12px;"></div>
+                @endif
+                <button type="submit" data-recaptcha-submit class="btn btn-primary w-100 kb-f-btn mt-1">
                     <i class="bi bi-send-fill"></i> Kirim Pendaftaran
                 </button>
+                @if($recaptchaEnabled)
+                    <div class="text-muted text-center mt-2" style="font-size: 0.8rem; line-height: 1.45;">
+                        <i class="bi bi-shield-check text-success me-1"></i>Dilindungi Google reCAPTCHA v3 ·
+                        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener" class="text-muted">Privasi</a> &amp;
+                        <a href="https://policies.google.com/terms" target="_blank" rel="noopener" class="text-muted">Ketentuan</a> berlaku.
+                    </div>
+                @endif
                 <p class="text-center text-muted mt-2 mb-0" style="font-size: 0.92rem;">
                     Setelah dikirim, Anda bisa memantau hasilnya di menu <strong>Cek Status Pendaftaran</strong>.
                 </p>
@@ -243,6 +266,9 @@
 @endsection
 
 @push('scripts')
+@if($recaptchaEnabled)
+<script src="https://www.google.com/recaptcha/api.js?render={{ urlencode($recaptchaSiteKey) }}" data-kb-recaptcha="1" async defer></script>
+@endif
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const firstInvalid = document.querySelector('.is-invalid, .kb-f-upload.is-error');

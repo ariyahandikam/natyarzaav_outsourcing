@@ -27,11 +27,12 @@
         <form method="POST" action="{{ route('login') }}" id="kbLoginForm"
               data-recaptcha-site-key="{{ $recaptchaEnabled ? $recaptchaSiteKey : '' }}"
               data-recaptcha-script-src="{{ $recaptchaEnabled ? 'https://www.google.com/recaptcha/api.js?render=' . urlencode($recaptchaSiteKey) : '' }}"
+              data-recaptcha-action="login"
               novalidate>
             @csrf
 
             @if($recaptchaEnabled)
-                <input type="hidden" name="g-recaptcha-response" id="kbRecaptchaToken" value="">
+                <input type="hidden" name="g-recaptcha-response" id="kbRecaptchaToken" data-recaptcha-token value="">
             @endif
 
             <div class="mb-3 kb-stagger" data-delay="1">
@@ -68,11 +69,11 @@
             </div>
 
             @if($recaptchaEnabled)
-                <div id="kbRecaptchaClientError" class="alert alert-danger d-none mb-3" style="font-size: 1rem; border-radius: 12px;"></div>
+                <div id="kbRecaptchaClientError" data-recaptcha-error class="alert alert-danger d-none mb-3" style="font-size: 1rem; border-radius: 12px;"></div>
             @endif
 
             <div class="kb-stagger" data-delay="4">
-                <button type="submit" id="kbLoginSubmitBtn" class="btn btn-primary w-100 kb-f-btn">
+                <button type="submit" id="kbLoginSubmitBtn" data-recaptcha-submit class="btn btn-primary w-100 kb-f-btn">
                     <i class="bi bi-box-arrow-in-right"></i> Masuk
                 </button>
             </div>

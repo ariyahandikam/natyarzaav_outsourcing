@@ -8,6 +8,8 @@ use App\Modules\Recruitment\Models\DriverApplication;
 use App\Modules\Recruitment\Models\DriverApplicationDocument;
 use App\Modules\Recruitment\Services\DriverContractService;
 use App\Support\AuditLogger;
+use App\Support\RecaptchaService;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -32,8 +34,30 @@ class RecruitmentController extends Controller
     public function publicStore(
         Request $request,
         DriverContractService $contractService,
-        PrivateFileService $files
+        PrivateFileService $files,
+        RecaptchaService $recaptcha
     ): RedirectResponse {
+        if ($recaptcha->isEnabled()) {
+            $check = $recaptcha->verify(
+                token: $request->input('g-recaptcha-response'),
+                expectedAction: 'recruitment_register',
+                remoteIp: $request->ip()
+            );
+
+            if (! $check['ok']) {
+                AuditLogger::log('recruitment', 'recruitment.recaptcha_failed', null, null, [
+                    'phone' => (string) $request->input('phone'),
+                    'reason' => $check['reason'],
+                    'score' => $check['score'],
+                    'action' => $check['action'],
+                ]);
+
+                throw ValidationException::withMessages([
+                    'g-recaptcha-response' => [$check['message']],
+                ]);
+            }
+        }
+
         $application = $this->createApplicationFromRequest($request, $contractService, $files, 'self_register');
 
         return redirect()

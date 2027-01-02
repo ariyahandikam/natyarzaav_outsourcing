@@ -35,12 +35,8 @@
             opacity 0.32s ease;
     }
 
-    /* Pastikan badge resmi Google reCAPTCHA v3 tampil hanya di halaman Login (tidak menghalangi form Daftar / Status) */
+    /* Sembunyikan badge melayang Google reCAPTCHA v3 (resmi diizinkan Google karena teks Privasi & Ketentuan tampil jelas di bawah tombol submit) */
     .grecaptcha-badge {
-        z-index: 999 !important;
-        transition: opacity 0.25s ease, visibility 0.25s ease !important;
-    }
-    body.kb-hide-recaptcha-badge .grecaptcha-badge {
         opacity: 0 !important;
         visibility: hidden !important;
         pointer-events: none !important;

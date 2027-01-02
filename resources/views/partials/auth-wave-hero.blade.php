@@ -375,65 +375,68 @@
             sync();
         });
 
-        // 7) Login reCAPTCHA v3 dynamic binding (works even when morphed from Register -> Login!)
-        const loginForm = root.querySelector('#kbLoginForm[data-recaptcha-site-key]');
-        if (loginForm && !loginForm.dataset.kbBoundRecaptcha) {
-            const siteKey = (loginForm.dataset.recaptchaSiteKey || '').trim();
-            const scriptSrc = (loginForm.dataset.recaptchaScriptSrc || '').trim();
-            if (siteKey !== '') {
-                loginForm.dataset.kbBoundRecaptcha = '1';
-                // Defer dynamic injection until DOM is parsed so direct /login load never double-loads api.js
-                const ensureRecaptchaScript = () => {
-                    if (scriptSrc !== '' && typeof window.grecaptcha === 'undefined' && !document.querySelector('script[data-kb-recaptcha]')) {
-                        const sc = document.createElement('script');
-                        sc.src = scriptSrc;
-                        sc.async = true;
-                        sc.defer = true;
-                        sc.dataset.kbRecaptcha = '1';
-                        document.head.appendChild(sc);
-                    }
-                };
-                if (document.readyState === 'loading') {
-                    document.addEventListener('DOMContentLoaded', ensureRecaptchaScript, { once: true });
-                } else {
-                    ensureRecaptchaScript();
+        // 7) Universal reCAPTCHA v3 dynamic binding for Login & Recruitment Register (direct load & SPA morph!)
+        root.querySelectorAll('form[data-recaptcha-site-key]').forEach((recForm) => {
+            if (recForm.dataset.kbBoundRecaptcha) return;
+            const siteKey = (recForm.dataset.recaptchaSiteKey || '').trim();
+            const scriptSrc = (recForm.dataset.recaptchaScriptSrc || '').trim();
+            const actionName = (recForm.dataset.recaptchaAction || 'login').trim() || 'login';
+            if (siteKey === '') return;
+
+            recForm.dataset.kbBoundRecaptcha = '1';
+            const ensureRecaptchaScript = () => {
+                if (scriptSrc !== '' && typeof window.grecaptcha === 'undefined' && !document.querySelector('script[data-kb-recaptcha]')) {
+                    const sc = document.createElement('script');
+                    sc.src = scriptSrc;
+                    sc.async = true;
+                    sc.defer = true;
+                    sc.dataset.kbRecaptcha = '1';
+                    document.head.appendChild(sc);
                 }
-                const tokenInput = loginForm.querySelector('#kbRecaptchaToken');
-                const submitBtn = loginForm.querySelector('#kbLoginSubmitBtn');
-                const errBox = loginForm.querySelector('#kbRecaptchaClientError');
-                const defaultBtnHtml = submitBtn ? submitBtn.innerHTML : '';
-                let submitting = false;
-                const showErr = (msg) => {
-                    if (errBox) { errBox.textContent = msg; errBox.classList.remove('d-none'); }
-                    if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = defaultBtnHtml; }
-                    submitting = false;
-                };
-                loginForm.addEventListener('submit', (e) => {
-                    if (submitting) return;
-                    e.preventDefault();
-                    if (!loginForm.checkValidity()) { loginForm.reportValidity(); return; }
-                    submitting = true;
-                    if (errBox) errBox.classList.add('d-none');
-                    if (submitBtn) {
-                        submitBtn.disabled = true;
-                        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Mohon tunggu...';
-                    }
-                    if (typeof window.grecaptcha === 'undefined') {
-                        showErr('Skrip Google reCAPTCHA belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
-                        return;
-                    }
-                    window.grecaptcha.ready(() => {
-                        window.grecaptcha.execute(siteKey, { action: 'login' })
-                            .then((token) => {
-                                if (!token) { showErr('Gagal mendapatkan token verifikasi reCAPTCHA. Silakan coba lagi.'); return; }
-                                if (tokenInput) tokenInput.value = token;
-                                loginForm.submit();
-                            })
-                            .catch(() => showErr('Terjadi kesalahan saat memverifikasi reCAPTCHA. Muat ulang halaman lalu coba kembali.'));
-                    });
-                });
+            };
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', ensureRecaptchaScript, { once: true });
+            } else {
+                ensureRecaptchaScript();
             }
-        }
+
+            const tokenInput = recForm.querySelector('[data-recaptcha-token], #kbRecaptchaToken');
+            const submitBtn = recForm.querySelector('[data-recaptcha-submit], #kbLoginSubmitBtn, button[type="submit"]');
+            const errBox = recForm.querySelector('[data-recaptcha-error], #kbRecaptchaClientError');
+            const defaultBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+            let submitting = false;
+
+            const showErr = (msg) => {
+                if (errBox) { errBox.textContent = msg; errBox.classList.remove('d-none'); }
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = defaultBtnHtml; }
+                submitting = false;
+            };
+
+            recForm.addEventListener('submit', (e) => {
+                if (submitting) return;
+                e.preventDefault();
+                if (!recForm.checkValidity()) { recForm.reportValidity(); return; }
+                submitting = true;
+                if (errBox) errBox.classList.add('d-none');
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Mohon tunggu...';
+                }
+                if (typeof window.grecaptcha === 'undefined') {
+                    showErr('Skrip Google reCAPTCHA belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
+                    return;
+                }
+                window.grecaptcha.ready(() => {
+                    window.grecaptcha.execute(siteKey, { action: actionName })
+                        .then((token) => {
+                            if (!token) { showErr('Gagal mendapatkan token verifikasi reCAPTCHA. Silakan coba lagi.'); return; }
+                            if (tokenInput) tokenInput.value = token;
+                            recForm.submit();
+                        })
+                        .catch(() => showErr('Terjadi kesalahan saat memverifikasi reCAPTCHA. Muat ulang halaman lalu coba kembali.'));
+                });
+            });
+        });
 
         // 8) Bind zero-flash liquid morph links + silent prefetch
         root.querySelectorAll('[data-wave-nav]').forEach((link) => {
