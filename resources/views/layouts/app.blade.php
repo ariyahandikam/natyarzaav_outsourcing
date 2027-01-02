@@ -350,16 +350,7 @@
                         </li>
                         <li><a class="dropdown-item small" href="{{ route('profile.show') }}"><i class="bi bi-person me-2"></i>Profil</a></li>
                         @if($isPengguna)
-                            <li><a class="dropdown-item small" href="{{ route('recruitment.certificates.mine') }}"><i class="bi bi-award me-2"></i>Sertifikat &amp; Kontrak</a></li>
-                            <li><a class="dropdown-item small" href="{{ route('warnings.mine') }}"><i class="bi bi-exclamation-triangle me-2"></i>Surat Peringatan</a></li>
-                            <li><a class="dropdown-item small" href="{{ route('trainings.mine') }}"><i class="bi bi-mortarboard me-2"></i>Bimtek &amp; Pembinaan</a></li>
-                            <li><a class="dropdown-item small" href="{{ route('kasuistis.mine') }}"><i class="bi bi-car-front me-2"></i>Kasuistis (Kecelakaan)</a></li>
-                            <li><a class="dropdown-item small" href="{{ route('helpdesk.mine') }}"><i class="bi bi-headset me-2"></i>Helpdesk Driver</a></li>
-                            <li><a class="dropdown-item small" href="{{ route('bpjs.mine') }}"><i class="bi bi-heart-pulse me-2"></i>BPJS</a></li>
-                            <li><a class="dropdown-item small" href="{{ route('equipment.mine') }}"><i class="bi bi-bag-check me-2"></i>Kelengkapan Kerja</a></li>
-                            <li><a class="dropdown-item small" href="{{ route('announcements.feed') }}"><i class="bi bi-megaphone me-2"></i>Berita &amp; Acara</a></li>
-                            <li><a class="dropdown-item small" href="{{ route('leaves.mine') }}"><i class="bi bi-calendar2-minus me-2"></i>Izin &amp; Cuti</a></li>
-                            <li><a class="dropdown-item small" href="{{ route('attendance.face.enroll') }}"><i class="bi bi-person-bounding-box me-2"></i>Registrasi Wajah</a></li>
+                            <li><a class="dropdown-item small" href="{{ route('attendance.face.enroll') }}"><i class="bi bi-person-bounding-box me-2"></i>Verifikasi Wajah</a></li>
                         @endif
                         <li><a class="dropdown-item small" href="{{ route('password.change') }}"><i class="bi bi-key me-2"></i>Ganti Password</a></li>
                         <li><hr class="dropdown-divider"></li>
