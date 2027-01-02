@@ -206,7 +206,15 @@
     .kb-wave-ribbon {
         transform-box: fill-box;
         transform-origin: center;
-        will-change: transform;
+        animation-play-state: paused;
+    }
+    .kb-wave-hero--login .kb-wave-art--login .kb-wave-ribbon,
+    .kb-wave-hero--register .kb-wave-art--register .kb-wave-ribbon,
+    .kb-wave-hero--status .kb-wave-art--status .kb-wave-ribbon {
+        animation-play-state: running;
+    }
+    body.kb-page-hidden .kb-wave-ribbon {
+        animation-play-state: paused !important;
     }
     .kb-wave-ribbon--1 {
         animation: kbWaveDriftA 11s ease-in-out infinite alternate;
@@ -945,6 +953,15 @@
         }
         .kb-wave-brand-logo {
             height: 37px;
+            filter: none;
+        }
+        .kb-wave-splash-stage {
+            filter: none;
+        }
+        .kb-wave-home-pill {
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            background: rgba(7, 24, 32, 0.34);
         }
         .kb-wave-title {
             font-size: 1.62rem;

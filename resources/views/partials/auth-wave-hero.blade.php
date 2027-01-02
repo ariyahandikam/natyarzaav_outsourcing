@@ -592,18 +592,35 @@
         morphNavigate(window.location.href, '', false);
     });
 
-    // ============ SPLASH INTRO: N + AV OPPOSING MERGE -> TOP-LEFT FLIGHT ============
+    // Pause wave animations automatically when app/tab is backgrounded (saves battery on driver phones)
+    document.addEventListener('visibilitychange', () => {
+        document.body.classList.toggle('kb-page-hidden', document.hidden);
+    });
+
+    // ============ SPLASH INTRO: N + AV OPPOSING MERGE -> TOP-LEFT FLIGHT (1x per session + tap-to-skip) ============
+    let splashFinished = false;
+    const finishSplashImmediately = () => {
+        if (splashFinished) return;
+        splashFinished = true;
+        card.classList.remove('is-splashing', 'is-logo-in-flight');
+        card.classList.add('is-entered');
+        if (splash && splash.isConnected) splash.remove();
+    };
+
     const runSplashFlight = () => {
-        if (!splash || !splashLogo || !splashBase || !splashN || !splashAV || !splashPT || !targetLogo) return;
+        if (splashFinished || !splash || !splashLogo || !splashBase || !splashN || !splashAV || !splashPT || !targetLogo) return;
+
+        // Allow impatient users to tap anywhere on splash to skip straight into Login
+        splash.addEventListener('pointerdown', finishSplashImmediately, { once: true, passive: true });
+        // Safety watchdog: never block login on quirky old WebViews
+        window.setTimeout(finishSplashImmediately, 2800);
 
         const splashRect = splash.getBoundingClientRect();
         const logoRect = splashLogo.getBoundingClientRect();
         const targetRect = targetLogo.getBoundingClientRect();
 
         if (!logoRect.width || !logoRect.height || !targetRect.height) {
-            splash.remove();
-            card.classList.remove('is-splashing');
-            card.classList.add('is-entered');
+            finishSplashImmediately();
             return;
         }
 
@@ -634,6 +651,7 @@
         ], { duration: 480, delay: 340, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
 
         Promise.all([animN.finished, animAV.finished, animPT.finished]).then(() => {
+            if (splashFinished) return;
             splashBase.style.opacity = '1';
             animN.cancel();
             animAV.cancel();
@@ -649,6 +667,7 @@
             ], { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
 
             pulse.finished.then(() => {
+                if (splashFinished) return;
                 splash.classList.add('is-flying');
 
                 const flight = splashLogo.animate([
@@ -667,9 +686,13 @@
                 card.classList.add('is-logo-in-flight', 'is-entered');
 
                 flight.finished.then(() => {
+                    if (splashFinished) return;
+                    splashFinished = true;
                     card.classList.remove('is-logo-in-flight');
                     requestAnimationFrame(() => {
-                        requestAnimationFrame(() => splash.remove());
+                        requestAnimationFrame(() => {
+                            if (splash && splash.isConnected) splash.remove();
+                        });
                     });
                 });
             });
@@ -692,11 +715,16 @@
         });
     }, 900);
 
+    let splashAlreadyShown = false;
+    try {
+        splashAlreadyShown = sessionStorage.getItem('kb_splash_shown') === '1';
+    } catch (_) {}
+
     if (splash && splashLogo && targetLogo) {
-        if (reducedMotion || typeof splashLogo.animate !== 'function') {
-            splash.remove();
-            card.classList.add('is-entered');
+        if (splashAlreadyShown || reducedMotion || typeof splashLogo.animate !== 'function') {
+            finishSplashImmediately();
         } else {
+            try { sessionStorage.setItem('kb_splash_shown', '1'); } catch (_) {}
             card.classList.add('is-splashing');
             const start = () => requestAnimationFrame(() => requestAnimationFrame(runSplashFlight));
             const loaders = [splashBase, targetLogo]
